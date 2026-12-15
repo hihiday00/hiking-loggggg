@@ -65,11 +65,11 @@
     }
     /* 手機底部手勢條與圓角安全留白 */
     .safe-bottom-nav {
-      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
       padding-bottom: 0.25rem;
     }
     .safe-main-pad {
-      padding-bottom: calc(8.25rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
@@ -104,7 +104,7 @@
       <span id="toast-msg">已儲存</span>
     </div>
 
-    <!-- 主捲動內容區（底部留足安全空間避免被導覽列遮擋） -->
+    <!-- 主捲動內容區 -->
     <main class="flex-1 px-4 pt-4 space-y-4 overflow-y-auto no-scrollbar safe-main-pad">
 
       <!-- ==================== TAB 1: 總覽 ==================== -->
@@ -361,7 +361,7 @@
         <div class="bg-white p-3 rounded-2xl border border-stonewarm-200 space-y-2.5 shadow-sm">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="hike-search" type="text" oninput="renderLogbook()" placeholder="搜尋山名、天氣或心得筆記..." class="w-full bg-stonewarm-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pine-700" />
+            <input id="hike-search" type="text" oninput="renderLogbook()" placeholder="搜尋山名、小百岳、百岳或心得..." class="w-full bg-stonewarm-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pine-700" />
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="setHikeFilter('全部')" data-cat="全部" class="hike-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-pine-900 text-white shrink-0">全部</button>
@@ -450,7 +450,7 @@
 
     </main>
 
-    <!-- 底部四分頁導覽列（加上安全區域留白與抬高舒適度） -->
+    <!-- 底部四分頁導覽列 -->
     <nav class="fixed left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[456px] bg-white/95 backdrop-blur-md border border-stonewarm-200 rounded-2xl grid grid-cols-4 overflow-hidden z-30 shadow-[0_8px_24px_rgba(15,36,29,0.16)] safe-bottom-nav">
       <button onclick="switchTab('home')" data-tab="home" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 bg-pine-900 text-white transition">
         <i data-lucide="compass" class="w-5 h-5"></i>
@@ -555,7 +555,7 @@
           <input type="hidden" id="hf-from-plan-id" />
 
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div class="text-[11px] text-pine-950 font-bold">可直接匯入 GPX 帶入山名、日期、海拔與里程</div>
+            <div class="text-[11px] text-pine-950 font-bold">匯入 GPX 可自動帶入數據並偵測小百岳／百岳</div>
             <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-pine-950 text-xs font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">
               匯入 GPX
               <input type="file" accept=".gpx,application/gpx+xml,text/xml" onchange="handleGpxImportFromModal(event)" class="hidden" />
@@ -785,20 +785,20 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL J: 3D 地形起伏立體感軌跡飛越回顧影片 ==================== -->
+    <!-- ==================== MODAL J: 地形起伏與 3D 軌跡飛越回顧影片 ==================== -->
     <div id="video-review-modal" class="fixed inset-0 bg-pine-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
       <div class="bg-white w-full max-w-[440px] rounded-2xl overflow-hidden shadow-2xl border border-stonewarm-200">
         <div class="bg-pine-900 text-white px-4 py-3 flex items-center justify-between">
           <div>
-            <h3 class="font-black text-sm">🎬 3D 地形起伏軌跡飛越回顧</h3>
+            <h3 class="font-black text-sm">🎬 地形起伏軌跡飛越回顧</h3>
             <p id="video-modal-subtitle" class="text-[11px] text-amber-300 font-bold"></p>
           </div>
           <button onclick="closeVideoReviewModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
         </div>
         <div class="p-3.5 space-y-2.5 text-xs">
-          <!-- 真实底图 + 3D 高度抬升立體地形與軌跡畫布 -->
-          <div class="relative rounded-2xl overflow-hidden border border-stonewarm-200 bg-pine-950 h-68" style="height: 17rem;">
-            <div id="hike-video-leaflet-map" class="w-full h-full z-10 opacity-75"></div>
+          <!-- 真實地形底圖 + 起伏山體等高線／陰影與 3D 高度抬升軌跡 -->
+          <div class="relative rounded-2xl overflow-hidden border border-stonewarm-200 bg-pine-950" style="height: 17rem;">
+            <div id="hike-video-leaflet-map" class="w-full h-full z-10 opacity-85"></div>
             <canvas id="video-3d-overlay-canvas" class="absolute inset-0 w-full h-full z-15 pointer-events-none"></canvas>
 
             <div class="absolute top-2 left-2 right-2 z-20 pointer-events-none flex items-start justify-between gap-2">
@@ -891,13 +891,13 @@
       return `${m}分`;
     }
 
-    // ==================== 台灣小百岳 001～100 精準名錄 ====================
+    // ==================== 台灣小百岳 001～100 校正名錄 ====================
     const XIAO_BAI_YUE_LIST = [
       { id: '001', name: '大屯山', alt: 1092, region: '北部', lat: 25.1753, lng: 121.5214 },
       { id: '002', name: '七星山', alt: 1120, region: '北部', lat: 25.1705, lng: 121.5536 },
-      { id: '003', name: '基隆山', alt: 588, region: '北部', lat: 25.1186, lng: 121.8569 },
-      { id: '004', name: '五分山', alt: 757, region: '北部', lat: 25.0672, lng: 121.7772 },
-      { id: '005', name: '天上山', alt: 430, region: '北部', lat: 24.9481, lng: 121.4342 },
+      { id: '003', name: '大武崙山', alt: 231, region: '北部', lat: 25.1517, lng: 121.7031 },
+      { id: '004', name: '槓子寮山', alt: 163, region: '北部', lat: 25.1256, lng: 121.7667 },
+      { id: '005', name: '觀音山', alt: 616, region: '北部', lat: 25.1583, lng: 121.4306 },
       { id: '006', name: '南插天山', alt: 1907, region: '北部', lat: 24.6789, lng: 121.3944 },
       { id: '007', name: '石門山', alt: 551, region: '北部', lat: 24.8031, lng: 121.2581 },
       { id: '008', name: '拉拉山', alt: 2031, region: '北部', lat: 24.7161, lng: 121.4369 },
@@ -951,7 +951,7 @@
       { id: '056', name: '大礁溪山', alt: 1161, region: '東部', lat: 24.8286, lng: 121.6644 },
       { id: '057', name: '三角崙山', alt: 1029, region: '東部', lat: 24.6611, lng: 121.6939 },
       { id: '058', name: '中嶺山', alt: 1070, region: '東部', lat: 24.5764, lng: 121.6656 },
-      { id: '059', name: '飛虎山', alt: 553, region: '東部', lat: 24.5131, lng: 121.7778 },
+      { id: '059', name: '大塔山', alt: 2663, region: '南部', lat: 23.5117, lng: 120.7689 },
       { id: '060', name: '蘇澳北方澳山', alt: 160, region: '東部', lat: 24.5992, lng: 121.8689 },
       { id: '061', name: '月眉山', alt: 614, region: '東部', lat: 23.6217, lng: 121.3742 },
       { id: '062', name: '賀田山', alt: 189, region: '東部', lat: 23.8294, lng: 121.5681 },
@@ -977,8 +977,8 @@
       { id: '082', name: '大武崙山', alt: 231, region: '北部', lat: 25.1517, lng: 121.7031 },
       { id: '083', name: '小觀音山', alt: 1066, region: '北部', lat: 25.2119, lng: 121.5311 },
       { id: '084', name: '面天山', alt: 977, region: '北部', lat: 25.1889, lng: 121.5022 },
-      { id: '085', name: '磺嘴山', alt: 910, region: '北部', lat: 25.1717, lng: 121.5853 },
-      { id: '086', name: '竹篙山', alt: 830, region: '北部', lat: 25.1669, lng: 121.5653 },
+      { id: '085', name: '三星山', alt: 2352, region: '東部', lat: 24.5139, lng: 121.5389 },
+      { id: '086', name: '卡拉寶山', alt: 2397, region: '東部', lat: 24.5556, lng: 121.5714 },
       { id: '087', name: '紗帽山', alt: 643, region: '北部', lat: 25.1464, lng: 121.5478 },
       { id: '088', name: '瑞芳大粗坑山', alt: 575, region: '北部', lat: 25.1072, lng: 121.8256 },
       { id: '089', name: '基隆嶼', alt: 182, region: '北部', lat: 25.1917, lng: 121.7867 },
@@ -1009,8 +1009,11 @@
 
     function findMatchingXiaoBaiYue(nameStr) {
       const clean = normalizeMountainName(nameStr);
-      if (!clean) return null;
-      return XIAO_BAI_YUE_LIST.find(m => nameStr.includes(m.name) || clean.includes(m.name)) || null;
+      if (!clean && !nameStr) return null;
+      return XIAO_BAI_YUE_LIST.find(m =>
+        (nameStr && nameStr.includes(m.name)) ||
+        (clean && (clean.includes(m.name) || m.name.includes(clean)))
+      ) || null;
     }
 
     function detectMountainCategory({ name = '', peakAlt = null, distance = null }) {
@@ -1164,7 +1167,7 @@
       const el = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       el.classList.remove('opacity-0');
-      setTimeout(() => el.classList.add('opacity-0'), 2400);
+      setTimeout(() => el.classList.add('opacity-0'), 2500);
     }
 
     function syncXiaoBaiYueFromHikeName(nameStr, notify = false) {
@@ -1935,7 +1938,10 @@
         .filter(h => {
           const matchDate = !state.hikeCalSelectedDate || h.date === state.hikeCalSelectedDate;
           const matchCat = state.hikeFilter === '全部' || h.category === state.hikeFilter;
+          const xbyMatch = findMatchingXiaoBaiYue(h.name);
+          const xbyText = xbyMatch ? `小百岳 ${xbyMatch.id} ${xbyMatch.name}` : '';
           const matchKw = h.name.toLowerCase().includes(kw) ||
+                          xbyText.toLowerCase().includes(kw) ||
                           (h.notes && h.notes.toLowerCase().includes(kw)) ||
                           (h.weather && h.weather.toLowerCase().includes(kw));
           return matchDate && matchCat && matchKw;
@@ -1963,7 +1969,7 @@
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${getCategoryBadge(h.category)}">${h.category}</span>
-                  ${xbyMatch ? `<span class="text-[10px] font-black bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">小百岳 #${xbyMatch.id}</span>` : ''}
+                  ${xbyMatch ? `<span class="text-[10px] font-black bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">小百岳 #${xbyMatch.id} ${xbyMatch.name}</span>` : ''}
                   <span class="text-xs font-bold text-slate-500">${h.date} (${formatShortDateWithDay(h.date).split(' ')[1] || ''})</span>
                 </div>
                 <h3 class="text-base font-black text-pine-950 mt-1">${h.name}</h3>
@@ -2008,9 +2014,9 @@
 
               ${h.gpx && Array.isArray(h.gpx.points) && h.gpx.points.length >= 2
                 ? `<button type="button" onclick="openVideoReviewModal('${h.id}')" class="text-[11px] font-extrabold text-pine-950 bg-amber-300 hover:bg-amber-200 px-3 py-1 rounded-lg flex items-center gap-1">
-                     <span>🎬 3D 軌跡飛越影片</span>
+                     <span>🎬 地形起伏軌跡影片</span>
                    </button>`
-                : `<span class="text-[10px] text-slate-400">匯入 GPX 可生成飛越影片</span>`}
+                : `<span class="text-[10px] text-slate-400">匯入 GPX 可生成地形飛越影片</span>`}
             </div>
 
             ${h.weather ? `<div class="text-[11px] font-bold text-pine-800 flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i> ${h.weather}</div>` : ''}
@@ -2065,8 +2071,11 @@
       }
       const xby = findMatchingXiaoBaiYue(name);
       const hintEl = document.getElementById('hf-detect-hint');
+      const altNum = alt !== '' ? Number(alt) : null;
       if (xby) {
-        hintEl.textContent = `已偵測為台灣小百岳 #${xby.id} ${xby.name}（${xby.alt}m）• 自動歸類為「${cat}」`;
+        hintEl.textContent = `已偵測小百岳 #${xby.id} ${xby.name}（${xby.alt}m）• 自動分類：${cat}`;
+      } else if ((altNum !== null && altNum >= 3000) || cat === '百岳') {
+        hintEl.textContent = `已偵測百岳 • 自動分類：${cat}`;
       } else if (name || alt) {
         hintEl.textContent = `自動偵測分類：${cat}`;
       } else {
@@ -2196,6 +2205,15 @@
       };
     }
 
+    function buildPeakBadgeSummary(nameStr, peakAlt, cat) {
+      const xby = findMatchingXiaoBaiYue(nameStr);
+      const isBaiyue = cat === '百岳' || (peakAlt !== null && Number(peakAlt) >= 3000);
+      const tags = [];
+      if (xby) tags.push(`小百岳 #${xby.id} ${xby.name}`);
+      if (isBaiyue) tags.push('百岳');
+      return tags.join(' / ');
+    }
+
     function handleGpxImportFromModal(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2216,7 +2234,9 @@
           document.getElementById('hf-elev').value = parsed.elevation;
           if (parsed.duration) document.getElementById('hf-duration').value = parsed.duration;
           autoDetectHikeCategoryAndPeak();
-          showToast('已帶入 GPX 數據');
+          const cat = detectMountainCategory({ name: parsed.name, peakAlt: parsed.peakAlt, distance: parsed.distance });
+          const badgeInfo = buildPeakBadgeSummary(parsed.name, parsed.peakAlt, cat);
+          showToast(badgeInfo ? `已帶入 GPX（${badgeInfo}）` : '已帶入 GPX 數據');
         } catch (_) {
           showToast('GPX 檔案解析失敗');
         }
@@ -2242,6 +2262,7 @@
             peakAlt: parsed.peakAlt,
             distance: parsed.distance
           });
+          const badgeInfo = buildPeakBadgeSummary(parsed.name, parsed.peakAlt, cat);
           const newRecord = {
             id: 'h' + Date.now(),
             name: parsed.name,
@@ -2252,19 +2273,19 @@
             elevation: parsed.elevation,
             duration: parsed.duration,
             weather: '',
-            notes: '由 GPX 自動解析建立',
+            notes: badgeInfo ? `GPX 自動偵測：${badgeInfo}` : '由 GPX 自動解析建立',
             photos: [],
             gpx: { points: parsed.points, elevations: parsed.elevations, times: parsed.times }
           };
           state.hikes.unshift(newRecord);
           state.hikeCalMonth = parsed.date.slice(0, 7);
           state.hikeCalExpanded = true;
-          const xby = syncXiaoBaiYueFromHikeName(parsed.name, false);
+          syncXiaoBaiYueFromHikeName(parsed.name, false);
           persistState();
           renderAll();
           showToast(
-            xby
-              ? `已自動記錄「${parsed.name}」（${cat}）並勾選小百岳 #${xby.id}`
+            badgeInfo
+              ? `已自動記錄「${parsed.name}」（${badgeInfo}）`
               : `已自動記錄「${parsed.name}」（${cat}）`
           );
         } catch (_) {
@@ -2465,7 +2486,7 @@
       renderXbyModalList();
     }
 
-    // ==================== 3D 地形起伏立體感軌跡飛越回顧影片 ====================
+    // ==================== 地形起伏與 3D 軌跡飛越回顧影片 ====================
     function openVideoReviewModal(hikeId) {
       const peak = state.hikes.find(h => h.id === hikeId);
       if (!peak || !peak.gpx || !Array.isArray(peak.gpx.points) || peak.gpx.points.length < 2) {
@@ -2492,17 +2513,17 @@
           videoMapInstance = null;
         }
         const latlngs = peak.gpx.points.map(p => [p.lat, p.lng]);
-        videoMapInstance = L.map('hike-video-leaflet-map', { zoomControl: false }).fitBounds(latlngs, { padding: [22, 22] });
+        videoMapInstance = L.map('hike-video-leaflet-map', { zoomControl: false }).fitBounds(latlngs, { padding: [24, 24] });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© OpenStreetMap'
         }).addTo(videoMapInstance);
 
-        L.polyline(latlngs, { color: '#94a3b8', weight: 3, opacity: 0.65 }).addTo(videoMapInstance);
-        videoDoneLine = L.polyline([], { color: '#fbbf24', weight: 4.5, opacity: 0.95 }).addTo(videoMapInstance);
+        L.polyline(latlngs, { color: '#94a3b8', weight: 2.5, opacity: 0.55 }).addTo(videoMapInstance);
+        videoDoneLine = L.polyline([], { color: '#fbbf24', weight: 4, opacity: 0.9 }).addTo(videoMapInstance);
         videoMarker = L.circleMarker(latlngs[0], {
-          radius: 7,
+          radius: 6,
           color: '#ffffff',
-          weight: 2.5,
+          weight: 2,
           fillColor: '#10b981',
           fillOpacity: 1
         }).addTo(videoMapInstance);
@@ -2542,8 +2563,8 @@
       }
     }
 
-    // 繪製帶有海拔高度抬升（3D 透視偏移）與立體陰影投影的地形起伏軌跡帶
-    function render3DTerrainOverlay(canvas, pts, eles, activeIdx) {
+    // 繪製帶有起伏山稜坡面、等高線紋理、山體陰影與 3D 高度抬升軌跡的地形畫面
+    function renderTerrainAnd3DTrackOverlay(canvas, pts, eles, activeIdx) {
       if (!canvas || !videoMapInstance || !pts || pts.length < 2) return;
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
@@ -2557,9 +2578,8 @@
       const projected = pts.map((p, idx) => {
         const ptPx = videoMapInstance.latLngToContainerPoint([p.lat, p.lng]);
         const normEle = (Number(eles[idx] || 0) - minE) / spanE;
-        // 3D 立體高度抬升：海拔越高，向上抬升越多並略帶傾斜透視
-        const liftY = normEle * 46;
-        const liftX = normEle * 6;
+        const liftY = normEle * 48;
+        const liftX = normEle * 7;
         return {
           baseX: ptPx.x,
           baseY: ptPx.y,
@@ -2569,10 +2589,42 @@
         };
       });
 
-      // 1. 地面陰影帶（立體投影感）
+      // 1. 地形起伏山體陰影與等高線波紋（沿軌跡高低起伏生成山脊與谷地感）
       ctx.save();
-      ctx.strokeStyle = 'rgba(15, 36, 29, 0.45)';
-      ctx.lineWidth = 6;
+      for (let i = 0; i < projected.length - 1; i++) {
+        const a = projected[i];
+        const b = projected[i + 1];
+        const ridgeHeight = 16 + ((a.normEle + b.normEle) * 0.5) * 44;
+
+        // 山體起伏坡面漸層（向右下投射陰影呈現山谷立體感）
+        const grad = ctx.createLinearGradient(a.topX, a.topY - ridgeHeight, b.baseX + 24, b.baseY + 26);
+        grad.addColorStop(0, 'rgba(34, 197, 94, 0.22)');
+        grad.addColorStop(0.55, 'rgba(20, 83, 45, 0.28)');
+        grad.addColorStop(1, 'rgba(15, 23, 42, 0.42)');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(a.topX, a.topY - ridgeHeight);
+        ctx.lineTo(b.topX, b.topY - ridgeHeight);
+        ctx.lineTo(b.baseX + 22, b.baseY + 22);
+        ctx.lineTo(a.baseX + 22, a.baseY + 22);
+        ctx.closePath();
+        ctx.fill();
+
+        // 等高線起伏線條
+        ctx.strokeStyle = 'rgba(240, 253, 244, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(a.topX, a.topY - ridgeHeight * 0.5);
+        ctx.lineTo(b.topX, b.topY - ridgeHeight * 0.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. 地面投影軌跡
+      ctx.save();
+      ctx.strokeStyle = 'rgba(15, 36, 29, 0.48)';
+      ctx.lineWidth = 5.5;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
@@ -2583,13 +2635,12 @@
       ctx.stroke();
       ctx.restore();
 
-      // 2. 3D 地形起伏立體側壁（從地面投影連到抬升後的 3D 軌跡高度）
+      // 3. 3D 高度抬升側壁（連接地表投影與抬升後的稜線軌跡）
       ctx.save();
       for (let i = 0; i < projected.length - 1; i++) {
         const a = projected[i];
         const b = projected[i + 1];
-        const shade = i <= activeIdx ? 'rgba(245, 158, 11, 0.34)' : 'rgba(148, 163, 184, 0.18)';
-        ctx.fillStyle = shade;
+        ctx.fillStyle = i <= activeIdx ? 'rgba(251, 191, 36, 0.36)' : 'rgba(226, 232, 240, 0.16)';
         ctx.beginPath();
         ctx.moveTo(a.baseX, a.baseY);
         ctx.lineTo(b.baseX, b.baseY);
@@ -2600,9 +2651,9 @@
       }
       ctx.restore();
 
-      // 3. 完整 3D 起伏稜線底線
+      // 4. 完整起伏稜線底線與已飛越 3D 軌跡
       ctx.save();
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.strokeStyle = 'rgba(241, 245, 249, 0.65)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       projected.forEach((pr, i) => {
@@ -2610,11 +2661,8 @@
         else ctx.lineTo(pr.topX, pr.topY);
       });
       ctx.stroke();
-      ctx.restore();
 
-      // 4. 已行進 3D 發光軌跡與立體標記柱
       if (activeIdx >= 0 && projected[activeIdx]) {
-        ctx.save();
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 4;
         ctx.shadowColor = 'rgba(251, 191, 36, 0.85)';
@@ -2642,8 +2690,8 @@
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
-        ctx.restore();
       }
+      ctx.restore();
     }
 
     function updateHikeVideoFrame(peak, ratio) {
@@ -2666,7 +2714,7 @@
       videoMapInstance.panTo([curPt.lat, curPt.lng], { animate: false });
 
       const overlay = document.getElementById('video-3d-overlay-canvas');
-      render3DTerrainOverlay(overlay, pts, eles, idx);
+      renderTerrainAnd3DTrackOverlay(overlay, pts, eles, idx);
 
       let highestIdx = 0;
       eles.forEach((e, i) => {
@@ -2679,7 +2727,7 @@
 
       document.getElementById('video-hud-title').textContent = peak.name;
       document.getElementById('video-hud-stats').textContent = `${distNow} • 海拔 ${curEle}m • ${pct}%`;
-      document.getElementById('video-hud-event').textContent = `${milestone}3D 地形飛越 ${pct}%`;
+      document.getElementById('video-hud-event').textContent = `${milestone}地形起伏飛越 ${pct}%`;
 
       const svg = document.getElementById('video-hud-ele-svg');
       if (svg && eles.length > 1) {
@@ -2723,12 +2771,12 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${peak.name}_3D軌跡回顧.webm`;
+            a.download = `${peak.name}_地形起伏軌跡回顧.webm`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             URL.revokeObjectURL(url);
-            showToast('已匯出 3D 軌跡回顧影片');
+            showToast('已匯出地形起伏軌跡回顧影片');
           };
           recorder.start();
         } catch (_) {
@@ -2758,19 +2806,19 @@
         const to3D = (pt, eleVal) => {
           const baseX = 45 + ((pt.lng - minLng) / dLng) * (canvas.width - 90);
           const baseY = canvas.height - 65 - ((pt.lat - minLat) / dLat) * (canvas.height - 135);
-          const lift = ((Number(eleVal || 0) - minE) / spanE) * 42;
-          return { baseX, baseY, x: baseX + lift * 0.15, y: baseY - lift };
+          const lift = ((Number(eleVal || 0) - minE) / spanE) * 44;
+          return { baseX, baseY, x: baseX + lift * 0.16, y: baseY - lift };
         };
 
         for (let i = 0; i < pts.length - 1; i++) {
           const a = to3D(pts[i], eles[i]);
           const b = to3D(pts[i + 1], eles[i + 1]);
-          ctx.fillStyle = i <= idx ? 'rgba(251, 191, 36, 0.35)' : 'rgba(148, 163, 184, 0.16)';
+          ctx.fillStyle = i <= idx ? 'rgba(34, 197, 94, 0.25)' : 'rgba(148, 163, 184, 0.14)';
           ctx.beginPath();
-          ctx.moveTo(a.baseX, a.baseY);
-          ctx.lineTo(b.baseX, b.baseY);
-          ctx.lineTo(b.x, b.y);
-          ctx.lineTo(a.x, a.y);
+          ctx.moveTo(a.x, a.y - 24);
+          ctx.lineTo(b.x, b.y - 24);
+          ctx.lineTo(b.baseX + 16, b.baseY + 16);
+          ctx.lineTo(a.baseX + 16, a.baseY + 16);
           ctx.closePath();
           ctx.fill();
         }
