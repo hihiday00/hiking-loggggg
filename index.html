@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="山行日誌" />
+  <title>山行日誌 • 個人登山儀表板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#F2F6F4',
+              100: '#E1ECE7',
+              200: '#C3D9CF',
+              600: '#2D5A47',
+              700: '#214536',
+              800: '#183529',
+              900: '#0F241B'
+            },
+            stonebg: '#F6F5F0',
+            earth: '#D97736'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: #F6F5F0;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 92px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .card-shadow { box-shadow: 0 2px 12px rgba(24, 53, 41, 0.06); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 12px); }
+  </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen relative selection:bg-forest-200">
+
+  <!-- 頂部標題列 -->
+  <header class="bg-forest-800 text-white px-5 pt-6 pb-5 rounded-b-3xl shadow-md sticky top-0 z-20">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs tracking-widest text-forest-200 uppercase">Hiking & Trail Log</p>
+        <h1 class="text-xl font-bold tracking-wide mt-0.5 flex items-center gap-2">
+          <span>⛰️ 山行日誌</span>
+        </h1>
+      </div>
+      <div class="text-right">
+        <span id="header-date" class="text-xs bg-forest-700/80 text-forest-100 px-3 py-1 rounded-full border border-forest-600"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main id="app-content" class="px-4 pt-4 space-y-4">
+    <!-- 動態渲染區 -->
+  </main>
+
+  <!-- 底部導覽列 -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-gray-200 px-2 pt-2 safe-bottom z-30">
+    <div class="grid grid-cols-4 gap-1 text-center">
+      <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-forest-800 font-semibold">
+        <span class="text-lg">🧭</span>
+        <span class="text-[11px] mt-0.5">總覽</span>
+      </button>
+      <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
+        <span class="text-lg">📅</span>
+        <span class="text-[11px] mt-0.5">行程規劃</span>
+      </button>
+      <button onclick="switchTab('peaks')" id="nav-peaks" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
+        <span class="text-lg">🏔️</span>
+        <span class="text-[11px] mt-0.5">爬過的山</span>
+      </button>
+      <button onclick="switchTab('gear')" id="nav-gear" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
+        <span class="text-lg">🎒</span>
+        <span class="text-[11px] mt-0.5">行前裝備</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal：新增/編輯完登紀錄（含 GPX 解析） -->
+  <div id="peak-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="peak-modal-title" class="text-lg font-bold text-forest-900">⛰️ 記錄一座山</h3>
+        <button onclick="closePeakModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- GPX 匯入區塊 -->
+      <div class="mb-4 p-3.5 rounded-2xl bg-forest-50 border border-dashed border-forest-600/50">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-forest-800">📍 匯入 GPX 軌跡檔（自動算里程/爬升）</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">支援 Garmin、Hikingbook、健行筆記匯出之 .gpx</p>
+          </div>
+          <label class="cursor-pointer bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
+            選擇檔案
+            <input type="file" id="gpx-file-input" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="handleGPXUpload(event)" />
+          </label>
+        </div>
+        <div id="gpx-status" class="hidden mt-2.5 pt-2.5 border-t border-forest-200 text-xs text-forest-800"></div>
+      </div>
+
+      <form id="peak-form" onsubmit="savePeak(event)" class="space-y-3">
+        <input type="hidden" id="peak-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">山岳／路線名稱 *</label>
+            <input type="text" id="peak-name" required placeholder="例如：桃源谷大縱走" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">完登日期 *</label>
+            <input type="date" id="peak-date" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">分類</label>
+            <select id="peak-category" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:border-forest-600">
+              <option value="郊山">郊山</option>
+              <option value="中級山">中級山</option>
+              <option value="百岳">百岳</option>
+              <option value="縱走">縱走</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">最高海拔 (m)</label>
+            <input type="number" id="peak-elevation" placeholder="例如：616" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">總里程 (km)</label>
+            <input type="number" step="0.1" id="peak-distance" placeholder="14.2" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">總爬升 (m)</label>
+            <input type="number" id="peak-gain" placeholder="820" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">耗時</label>
+            <input type="text" id="peak-duration" placeholder="5h 30m" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">路線心得 / 交通備註</label>
+          <textarea id="peak-notes" rows="3" placeholder="記錄當天天氣、路面狀況、接駁方式或補給心得..." class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closePeakModal()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold">取消</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-700 text-white text-sm font-semibold shadow-sm">儲存紀錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal：新增日期行程 -->
+  <div id="trip-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-forest-900">📅 新增登山日期行程</h3>
+        <button onclick="closeTripModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">✕</button>
+      </div>
+      <form onsubmit="createTrip(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">出發日期 *</label>
+          <input type="date" id="new-trip-date" required class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">目標山岳／路線名稱 *</label>
+          <input type="text" id="new-trip-title" required placeholder="例如：觀音山硬漢嶺（楓櫃斗湖上）" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-forest-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">分類</label>
+            <select id="new-trip-category" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm bg-white">
+              <option value="郊山">郊山</option>
+              <option value="中級山">中級山</option>
+              <option value="百岳">百岳</option>
+              <option value="縱走">縱走</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">交通接駁備註</label>
+            <input type="text" id="new-trip-transit" placeholder="例如：橘20公車 / 騎車" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeTripModal()" class="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold">取消</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-700 text-white text-sm font-semibold">建立行程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal：軌跡大圖檢視 -->
+  <div id="gpx-detail-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="gpx-detail-title" class="text-base font-bold text-forest-900">軌跡與海拔詳情</h3>
+        <button onclick="closeGpxDetailModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">✕</button>
+      </div>
+      <div id="gpx-detail-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hiking_dashboard_v3_data';
+
+    // 預設模擬 GPX 資料（供初次開啟預覽效果）
+    const sampleTaoyuanGpx = {
+      points
