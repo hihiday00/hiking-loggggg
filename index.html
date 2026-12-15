@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="山行日誌" />
   <title>山行日誌 • 個人登山儀表板</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -35,12 +37,14 @@
       background-color: #F6F5F0;
       color: #1F2937;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: 92px;
+      padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .card-shadow { box-shadow: 0 2px 12px rgba(24, 53, 41, 0.06); }
-    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 12px); }
+    .floating-nav-wrap {
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 12px));
+    }
   </style>
 </head>
 <body class="max-w-md mx-auto min-h-screen relative selection:bg-forest-200">
@@ -65,25 +69,27 @@
     <!-- 動態渲染區 -->
   </main>
 
-  <!-- 底部導覽列 -->
-  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-gray-200 px-2 pt-2 safe-bottom z-30">
-    <div class="grid grid-cols-4 gap-1 text-center">
-      <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-forest-800 font-semibold">
-        <span class="text-lg">🧭</span>
-        <span class="text-[11px] mt-0.5">總覽</span>
-      </button>
-      <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
-        <span class="text-lg">📅</span>
-        <span class="text-[11px] mt-0.5">行程規劃</span>
-      </button>
-      <button onclick="switchTab('peaks')" id="nav-peaks" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
-        <span class="text-lg">🏔️</span>
-        <span class="text-[11px] mt-0.5">爬過的山</span>
-      </button>
-      <button onclick="switchTab('gear')" id="nav-gear" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
-        <span class="text-lg">🎒</span>
-        <span class="text-[11px] mt-0.5">行前裝備</span>
-      </button>
+  <!-- 底部導覽列（往上提一點並留出底部安全間距） -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto px-3 pt-1.5 floating-nav-wrap z-30 pointer-events-none">
+    <div class="pointer-events-auto bg-white/95 backdrop-blur-md border border-gray-200/90 rounded-2xl px-2 py-1.5 shadow-lg">
+      <div class="grid grid-cols-4 gap-1 text-center">
+        <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-forest-800 font-semibold">
+          <span class="text-lg">🧭</span>
+          <span class="text-[11px] mt-0.5">總覽</span>
+        </button>
+        <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
+          <span class="text-lg">📅</span>
+          <span class="text-[11px] mt-0.5">行程規劃</span>
+        </button>
+        <button onclick="switchTab('peaks')" id="nav-peaks" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
+          <span class="text-lg">🏔️</span>
+          <span class="text-[11px] mt-0.5">爬過的山</span>
+        </button>
+        <button onclick="switchTab('gear')" id="nav-gear" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-gray-400">
+          <span class="text-lg">🎒</span>
+          <span class="text-[11px] mt-0.5">行前裝備</span>
+        </button>
+      </div>
     </div>
   </nav>
 
@@ -244,8 +250,63 @@
     </div>
   </div>
 
+  <!-- Modal：台灣小百岳 100 座清單 -->
+  <div id="xiaobaiyue-modal" class="fixed inset-0 bg-black/55 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold text-forest-900">🏔️ 台灣小百岳名錄（001–100）</h3>
+          <p id="xby-modal-summary" class="text-[11px] text-gray-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeXiaoBaiYueModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-2 mb-3">
+        <input type="text" id="xby-search-input" oninput="renderXiaoBaiYueList()" placeholder="🔍 搜尋編號、山名或縣市..." class="w-full bg-stonebg px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-forest-600" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="xby-county-select" onchange="renderXiaoBaiYueList()" class="bg-stonebg px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-800">
+            <option value="ALL">全部縣市</option>
+          </select>
+          <select id="xby-status-select" onchange="renderXiaoBaiYueList()" class="bg-stonebg px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-800">
+            <option value="ALL">全部狀態</option>
+            <option value="DONE">只看已完登</option>
+            <option value="TODO">只看未完登</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="xby-list-container" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+        <!-- 動態渲染 100 座小百岳 -->
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'hiking_dashboard_v4_data';
+
+    // 台灣小百岳名錄（001 - 100）
+    const XIAO_BAI_YUE = [
+      ['001', '大屯山', '台北市', 1092], ['002', '七星山', '台北市', 1120], ['003', '磺嘴山', '新北市', 910], ['004', '大尖山', '新北市', 460], ['005', '觀音山', '新北市', 616],
+      ['006', '大棟山', '新北市', 405], ['007', '南勢角山', '新北市', 302], ['008', '福壽山', '新北市', 408], ['009', '大桶山', '新北市', 441], ['010', '拔刀爾山', '新北市', 1117],
+      ['011', '紅淡山', '基隆市', 210], ['012', '大武崙山', '基隆市', 231], ['013', '中正公園', '基隆市', 131], ['014', '獅頭山', '新北市', 83], ['015', '大棟山（龜山）', '桃園市', 405],
+      ['016', '石門山', '桃園市', 551], ['017', '五酒桶山', '桃園市', 180], ['018', '羊稠坑山', '桃園市', 226], ['019', '溪洲山', '桃園市', 578], ['020', '角板山', '桃園市', 640],
+      ['021', '金面山', '桃園市', 667], ['022', '拉拉山', '桃園市', 2031], ['023', '鵝公髻山', '新竹縣', 1579], ['024', '大肚山', '新竹縣', 843], ['025', '石牛山', '新竹縣', 671],
+      ['026', '鳥嘴山', '新竹縣', 1749], ['027', '高島縱走', '新竹縣', 1344], ['028', '獅頭山（新竹）', '新竹縣', 492], ['029', '仙山', '苗栗縣', 967], ['030', '加里山', '苗栗縣', 2220],
+      ['031', '火炎山', '苗栗縣', 602], ['032', '關刀山', '苗栗縣', 889], ['033', '馬那邦山', '苗栗縣', 1406], ['034', '虎頭山', '苗栗縣', 140], ['035', '大湖山', '苗栗縣', 688],
+      ['036', '鐵砧山', '台中市', 236], ['037', '大坑頭嵙山', '台中市', 859], ['038', '大肚山（台中）', '台中市', 295], ['039', '南觀音山', '台中市', 318], ['040', '大橫屏山', '台中市', 1206],
+      ['041', '阿罩霧山', '台中市', 249], ['042', '橫嶺山', '台中市', 2024], ['043', '聚興山', '台中市', 515], ['044', '九九峰', '南投縣', 779], ['045', '貓羅山', '南投縣', 449],
+      ['046', '集集大山', '南投縣', 1392], ['047', '猴探井山', '南投縣', 411], ['048', '鳳凰山', '南投縣', 1698], ['049', '水社大山', '南投縣', 2059], ['050', '後尖山', '南投縣', 1008],
+      ['051', '埔里虎頭山', '南投縣', 555], ['052', '八卦山', '彰化縣', 97], ['053', '橫山', '彰化縣', 443], ['054', '大尖山（雲林）', '雲林縣', 1295], ['055', '石壁山', '雲林縣', 1751],
+      ['056', '嘉南雲峰', '雲林縣', 1795], ['057', '獨立山', '嘉義縣', 848], ['058', '大凍山', '嘉義縣', 1976], ['059', '半天岩山', '嘉義縣', 430], ['060', '紅毛埤山', '嘉義市', 150],
+      ['061', '大凍山（台南）', '台南市', 1241], ['062', '烏山', '台南市', 488], ['063', '大棟山（台南）', '台南市', 1241], ['064', '雞籠山', '台南市', 278], ['065', '旗尾山', '高雄市', 318],
+      ['066', '大崗山', '高雄市', 312], ['067', '小崗山', '高雄市', 249], ['068', '壽山', '高雄市', 356], ['069', '觀音山（高雄）', '高雄市', 177], ['070', '靈山', '高雄市', 402],
+      ['071', '笠頂山', '屏東縣', 659], ['072', '里龍山', '屏東縣', 1062], ['073', '尾寮山', '屏東縣', 1427], ['074', '大山母山', '屏東縣', 325], ['075', '觀音山（屏東）', '屏東縣', 102],
+      ['076', '大武山（南大武）', '屏東縣', 1510], ['077', '港仔山', '屏東縣', 250], ['078', '礁溪跑馬古道', '宜蘭縣', 590], ['079', '大礁溪山', '宜蘭縣', 1161], ['080', '九寮溪山', '宜蘭縣', 1138],
+      ['081', '冷埤山', '宜蘭縣', 860], ['082', '冬山大湖山', '宜蘭縣', 385], ['083', '三星山', '宜蘭縣', 435], ['084', '蘇澳七星嶺', '宜蘭縣', 228], ['085', '龜山島401高地', '宜蘭縣', 401],
+      ['086', '美崙山', '花蓮縣', 108], ['087', '撒固兒山', '花蓮縣', 540], ['088', '鯉魚山', '花蓮縣', 601], ['089', '月眉山', '花蓮縣', 614], ['090', '初英山', '花蓮縣', 905],
+      ['091', '六十石山', '花蓮縣', 964], ['092', '八通關古道', '花蓮縣', 1440], ['093', '都蘭山', '台東縣', 1190], ['094', '卑南山', '台東縣', 322], ['095', '知本山', '台東縣', 717],
+      ['096', '太麻里山', '台東縣', 1340], ['097', '大武山（台東）', '台東縣', 950], ['098', '綠島阿眉山', '台東縣', 280], ['099', '蘭嶼紅頭山', '台東縣', 552], ['100', '天上山', '新北市', 430]
+    ].map(([code, name, county, elevation]) => ({ code, name, county, elevation }));
 
     const sampleTaoyuanGpx = {
       points: [
@@ -318,6 +379,7 @@
       gearCategory: '郊山',
       previewMode: false,
       previewCheckedIds: [],
+      manualXiaoBaiYue: {}, // { [code]: dateStr }
       powerStatus: {
         headlamp: true,
         powerbank: true
@@ -363,7 +425,13 @@
           duration: '5h 45m',
           notes: '經灣坑頭山接大溪火車站下山，草原稜線視野極佳，全程幾乎無柏油路。',
           photo: '',
-          gpx: sampleTaoyuanGpx
+          gpx: sampleTaoyuanGpx,
+          dayTimeline: [
+            { id: 'pt-101', time: '07:35', text: '草嶺古道入口起登' },
+            { id: 'pt-102', time: '09:25', text: '抵達桃源谷稜線最高點休息補給' },
+            { id: 'pt-103', time: '11:30', text: '經過灣坑頭山往大溪方向下山' },
+            { id: 'pt-104', time: '13:20', text: '抵達終點準備搭車返程' }
+          ]
         },
         {
           id: 'peak-2',
@@ -376,7 +444,12 @@
           duration: '2h 30m',
           notes: '週末早起心肺訓練路線，天氣晴朗可遠眺淡水河口與台北盆地。',
           photo: '',
-          gpx: sampleGuanyinGpx
+          gpx: sampleGuanyinGpx,
+          dayTimeline: [
+            { id: 'pt-201', time: '07:10', text: '楓櫃斗湖登山口起登' },
+            { id: 'pt-202', time: '08:30', text: '抵達硬漢嶺山頂拍照、補水' },
+            { id: 'pt-203', time: '09:40', text: '返回登山口' }
+          ]
         }
       ],
       gearLists: {
@@ -391,7 +464,10 @@
     let state = loadState();
     let tempUploadedGpx = null;
     let tempUploadedPhoto = '';
-    let activeTrackMarker = {}; // { [peakId]: { label, lat, lon, ele } }
+    let activeTrackMarker = {};
+    let expandedRudiMapPeakId = null;
+    let rudiMapInstance = null;
+    let rudiLayerMode = 'MOI_TOPO'; // 'MOI_TOPO' | 'OSM'
 
     function loadState() {
       try {
@@ -412,6 +488,15 @@
           }
           if (!merged.gearCategory || !merged.gearLists[merged.gearCategory]) {
             merged.gearCategory = '郊山';
+          }
+          if (!merged.manualXiaoBaiYue || typeof merged.manualXiaoBaiYue !== 'object') {
+            merged.manualXiaoBaiYue = {};
+          }
+          if (Array.isArray(merged.peaks)) {
+            merged.peaks = merged.peaks.map(p => ({
+              ...p,
+              dayTimeline: Array.isArray(p.dayTimeline) ? p.dayTimeline : []
+            }));
           }
           return merged;
         }
@@ -438,6 +523,7 @@
     }
 
     function switchTab(tab) {
+      destroyRudiMap();
       state.activeTab = tab;
       saveState();
       updateNavUI();
@@ -467,7 +553,6 @@
       return `已過 ${Math.abs(diff)} 天`;
     }
 
-    // 計算前後節點時間差（支援 HH:MM 或 H:MM）
     function calcDurationBetween(prevTime, currTime) {
       if (!prevTime || !currTime) return '';
       const parseHM = str => {
@@ -495,6 +580,234 @@
       return `${rem}m`;
     }
 
+    // --- 台灣小百岳完登計算與縣市統計 ---
+    function normalizeMountainName(str) {
+      return String(str || '')
+        .replace(/（.*?）|\(.*?\)/g, '')
+        .replace(/大縱走|連走|步道|古道|縱走|主峰|東峰|西峰|南峰|北峰|前峰/g, '')
+        .trim();
+    }
+
+    function getXiaoBaiYueProgress() {
+      const manual = state.manualXiaoBaiYue || {};
+      const items = XIAO_BAI_YUE.map(m => {
+        if (manual[m.code]) {
+          return { ...m, done: true, date: manual[m.code], source: '手動標記' };
+        }
+        const baseName = normalizeMountainName(m.name);
+        const matchedPeak = state.peaks.find(p => {
+          const pName = String(p.name || '');
+          const pNorm = normalizeMountainName(pName);
+          if (!baseName) return false;
+          if (pName.includes(m.name)) return true;
+          if (pNorm.includes(baseName) && !m.name.includes('（')) return true;
+          return false;
+        });
+        if (matchedPeak) {
+          return { ...m, done: true, date: matchedPeak.date || '', source: '完登紀錄' };
+        }
+        return { ...m, done: false, date: '', source: '' };
+      });
+
+      const doneCount = items.filter(i => i.done).length;
+      const countyMap = {};
+      items.forEach(item => {
+        if (!countyMap[item.county]) {
+          countyMap[item.county] = { county: item.county, total: 0, done: 0 };
+        }
+        countyMap[item.county].total += 1;
+        if (item.done) countyMap[item.county].done += 1;
+      });
+
+      const priorityCounties = ['新北市', '台北市', '基隆市', '桃園市', '宜蘭縣', '新竹縣', '苗栗縣', '台中市', '南投縣'];
+      const counties = Object.values(countyMap).sort((a, b) => {
+        const pa = priorityCounties.indexOf(a.county);
+        const pb = priorityCounties.indexOf(b.county);
+        if (pa !== -1 && pb !== -1) return pa - pb;
+        if (pa !== -1) return -1;
+        if (pb !== -1) return 1;
+        return b.total - a.total || a.county.localeCompare(b.county, 'zh-Hant');
+      });
+
+      return { items, doneCount, totalCount: items.length, counties };
+    }
+
+    function openXiaoBaiYueModal(countyFilter = 'ALL', statusFilter = 'ALL') {
+      const prog = getXiaoBaiYueProgress();
+      const countySel = document.getElementById('xby-county-select');
+      countySel.innerHTML = `<option value="ALL">全部縣市</option>` +
+        prog.counties.map(c => `<option value="${c.county}">${c.county} (${c.done}/${c.total})</option>`).join('');
+
+      countySel.value = countyFilter;
+      document.getElementById('xby-status-select').value = statusFilter;
+      document.getElementById('xby-search-input').value = '';
+
+      const modal = document.getElementById('xiaobaiyue-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderXiaoBaiYueList();
+    }
+
+    function closeXiaoBaiYueModal() {
+      const modal = document.getElementById('xiaobaiyue-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      render();
+    }
+
+    function toggleManualXiaoBaiYue(code, defaultName, currentDone) {
+      if (!state.manualXiaoBaiYue) state.manualXiaoBaiYue = {};
+      if (state.manualXiaoBaiYue[code]) {
+        delete state.manualXiaoBaiYue[code];
+        saveState();
+        renderXiaoBaiYueList();
+        return;
+      }
+      if (currentDone) {
+        alert(`「${defaultName}」已由完登紀錄自動認列；如需取消手動標記可再次點擊。`);
+        return;
+      }
+      const pickedDate = prompt(`標記「${code} ${defaultName}」已完登，請輸入日期：`, new Date().toISOString().split('T')[0]);
+      if (pickedDate) {
+        state.manualXiaoBaiYue[code] = pickedDate.trim();
+        saveState();
+        renderXiaoBaiYueList();
+      }
+    }
+
+    function renderXiaoBaiYueList() {
+      const prog = getXiaoBaiYueProgress();
+      document.getElementById('xby-modal-summary').textContent =
+        `已完登 ${prog.doneCount} / ${prog.totalCount} 座（${Math.round((prog.doneCount / prog.totalCount) * 100)}%）`;
+
+      const q = (document.getElementById('xby-search-input').value || '').trim().toLowerCase();
+      const cFilter = document.getElementById('xby-county-select').value;
+      const sFilter = document.getElementById('xby-status-select').value;
+
+      const list = prog.items.filter(item => {
+        if (cFilter !== 'ALL' && item.county !== cFilter) return false;
+        if (sFilter === 'DONE' && !item.done) return false;
+        if (sFilter === 'TODO' && item.done) return false;
+        if (q) {
+          const hay = `${item.code} ${item.name} ${item.county}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('xby-list-container');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-400 text-center py-8">找不到符合條件的小百岳</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border ${item.done ? 'bg-forest-50/80 border-forest-200' : 'bg-white border-gray-100'}">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-forest-800 text-white">#${item.code}</span>
+              <span class="text-xs font-bold text-gray-900 truncate">${item.name}</span>
+              <span class="text-[10px] text-gray-500 shrink-0">${item.county} · ${item.elevation}m</span>
+            </div>
+            ${item.done ? `
+              <p class="text-[10px] text-forest-700 font-semibold mt-1">
+                ✅ 已完登${item.date ? `（${item.date}）` : ''} ${item.source ? `· ${item.source}` : ''}
+              </p>
+            ` : `
+              <p class="text-[10px] text-gray-400 mt-1">尚未完登</p>
+            `}
+          </div>
+          <button
+            type="button"
+            onclick="toggleManualXiaoBaiYue('${item.code}', '${item.name.replace(/'/g, '&#39;')}', ${item.done})"
+            class="shrink-0 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border transition ${
+              state.manualXiaoBaiYue && state.manualXiaoBaiYue[item.code]
+                ? 'bg-amber-100 text-amber-900 border-amber-300'
+                : item.done
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-stonebg text-gray-700 border-gray-200'
+            }"
+          >
+            ${state.manualXiaoBaiYue && state.manualXiaoBaiYue[item.code] ? '取消標記' : item.done ? '已達標' : '打勾完登'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // --- 網頁內魯地圖（Leaflet + 魯地圖圖層） ---
+    function destroyRudiMap() {
+      if (rudiMapInstance) {
+        rudiMapInstance.remove();
+        rudiMapInstance = null;
+      }
+    }
+
+    function toggleRudiMap(peakId) {
+      if (expandedRudiMapPeakId === peakId) {
+        expandedRudiMapPeakId = null;
+        destroyRudiMap();
+        render();
+        return;
+      }
+      expandedRudiMapPeakId = peakId;
+      render();
+      setTimeout(() => mountRudiMap(peakId), 60);
+    }
+
+    function switchRudiLayer(peakId, mode) {
+      rudiLayerMode = mode;
+      mountRudiMap(peakId);
+      render();
+    }
+
+    function mountRudiMap(peakId) {
+      const peak = state.peaks.find(p => p.id === peakId);
+      const mapEl = document.getElementById(`rudi-map-${peakId}`);
+      if (!peak || !peak.gpx || !Array.isArray(peak.gpx.points) || peak.gpx.points.length < 2 || !mapEl || typeof L === 'undefined') {
+        return;
+      }
+
+      destroyRudiMap();
+      const pts = peak.gpx.points;
+      const map = L.map(mapEl, { zoomControl: true, attributionControl: true });
+      rudiMapInstance = map;
+
+      const moiUrl = 'https://wmts.nlsc.gov.tw/wmts/MOI_TOPO/default/GoogleMapsCompatible/{z}/{y}/{x}';
+      const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+      const tileLayer = L.tileLayer(rudiLayerMode === 'MOI_TOPO' ? moiUrl : osmUrl, {
+        maxZoom: 18,
+        attribution: rudiLayerMode === 'MOI_TOPO' ? '魯地圖 / 國土測繪圖資' : '© OpenStreetMap'
+      });
+      tileLayer.addTo(map);
+
+      const latLngs = pts.map(p => [p[0], p[1]]);
+      const polyline = L.polyline(latLngs, {
+        color: '#D97736',
+        weight: 4,
+        opacity: 0.92
+      }).addTo(map);
+
+      const start = latLngs[0];
+      const end = latLngs[latLngs.length - 1];
+      let maxIdx = 0;
+      if (Array.isArray(peak.gpx.elevations) && peak.gpx.elevations.length === pts.length) {
+        peak.gpx.elevations.forEach((ele, i) => {
+          if (ele > peak.gpx.elevations[maxIdx]) maxIdx = i;
+        });
+      }
+      const topPt = latLngs[maxIdx];
+
+      L.circleMarker(start, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#16A34A', fillOpacity: 1 })
+        .bindPopup('🟢 起點').addTo(map);
+      L.circleMarker(topPt, { radius: 7, color: '#ffffff', weight: 2, fillColor: '#D97736', fillOpacity: 1 })
+        .bindPopup(`🟠 最高點${peak.gpx.elevations && peak.gpx.elevations[maxIdx] !== undefined ? ` (${peak.gpx.elevations[maxIdx]}m)` : ''}`).addTo(map);
+      L.circleMarker(end, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#DC2626', fillOpacity: 1 })
+        .bindPopup('🔴 終點').addTo(map);
+
+      map.fitBounds(polyline.getBounds(), { padding: [18, 18] });
+    }
+
     function selectTrackPoint(peakId, label, lat, lon, ele) {
       const current = activeTrackMarker[peakId];
       if (current && current.label === label && current.lat === lat && current.lon === lon) {
@@ -505,7 +818,6 @@
       render();
     }
 
-    // 繪製 SVG 軌跡圖（起/頂/終 + 方位 + 點選看座標/海拔）+ 海拔剖面圖 + 分段摘要
     function renderGpxCharts(peak) {
       const gpx = peak.gpx;
       if (!gpx || !gpx.points || gpx.points.length < 2) return '';
@@ -552,6 +864,7 @@
 
       const wpts = Array.isArray(gpx.waypoints) ? gpx.waypoints : [];
       const selectedInfo = activeTrackMarker[peak.id] || null;
+      const isRudiOpen = expandedRudiMapPeakId === peak.id;
 
       const escapeAttr = s => String(s || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 
@@ -675,11 +988,31 @@
           </div>
         ` : ''}
 
+        <!-- 網頁內直接看魯地圖 -->
+        <div class="mt-2.5">
+          <button type="button" onclick="toggleRudiMap('${peak.id}')" class="w-full py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-between transition ${isRudiOpen ? 'bg-forest-800 text-white border-forest-800' : 'bg-forest-50 text-forest-900 border-forest-200 hover:bg-forest-100'}">
+            <span>🗺️ ${isRudiOpen ? '收合網頁內魯地圖' : '在網頁內看魯地圖（實際走過的路）'}</span>
+            <span class="text-[11px]">${isRudiOpen ? '▲' : '▼'}</span>
+          </button>
+
+          ${isRudiOpen ? `
+            <div class="mt-2 rounded-2xl border border-forest-200 bg-white p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="font-semibold text-gray-600">🟢 起點 · 🟠 最高點 · 🔴 終點</span>
+                <div class="flex gap-1">
+                  <button type="button" onclick="switchRudiLayer('${peak.id}', 'MOI_TOPO')" class="px-2 py-0.5 rounded font-bold ${rudiLayerMode === 'MOI_TOPO' ? 'bg-forest-700 text-white' : 'bg-gray-100 text-gray-600'}">魯地圖/地形</button>
+                  <button type="button" onclick="switchRudiLayer('${peak.id}', 'OSM')" class="px-2 py-0.5 rounded font-bold ${rudiLayerMode === 'OSM' ? 'bg-forest-700 text-white' : 'bg-gray-100 text-gray-600'}">OSM 底圖</button>
+                </div>
+              </div>
+              <div id="rudi-map-${peak.id}" class="w-full h-56 rounded-xl overflow-hidden border border-gray-200 z-10"></div>
+            </div>
+          ` : ''}
+        </div>
+
         ${segmentsHtml}
       `;
     }
 
-    // 計算年度／月份統計與個人亮點摘要
     function getStatsSummary() {
       const years = Array.from(new Set(
         state.peaks.map(p => (p.date || '').slice(0, 4)).filter(Boolean)
@@ -742,11 +1075,14 @@
       else if (state.activeTab === 'gear') renderGear(container);
     }
 
-    // 1. 總覽分頁
+    // 1. 總覽分頁（含台灣小百岳 100 座與各縣市進度卡片）
     function renderOverview(container) {
       const totalPeaks = state.peaks.length;
       const totalDist = state.peaks.reduce((sum, p) => sum + (Number(p.distance) || 0), 0).toFixed(1);
       const totalGain = state.peaks.reduce((sum, p) => sum + (Number(p.gain) || 0), 0);
+
+      const xby = getXiaoBaiYueProgress();
+      const xbyPct = Math.round((xby.doneCount / xby.totalCount) * 100);
 
       const stats = getStatsSummary();
       const sortedTrips = [...state.trips].sort((a, b) => a.date.localeCompare(b.date));
@@ -777,6 +1113,44 @@
               <p class="text-[11px] text-gray-500">總里程</p>
               <p class="text-xl font-extrabold text-gray-800 mt-0.5">${totalDist} <span class="text-[11px] font-normal text-gray-500">km</span></p>
             </div>
+          </div>
+        </section>
+
+        <!-- 台灣小百岳 100 座完登進度與各縣市卡片 -->
+        <section class="bg-white rounded-3xl p-4 card-shadow border border-gray-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-forest-900">🏔️ 台灣小百岳完登進度</h2>
+              <p class="text-[11px] text-gray-400">點選縣市小卡可篩選該縣市清單</p>
+            </div>
+            <button onclick="openXiaoBaiYueModal('ALL', 'ALL')" class="text-xs bg-forest-50 text-forest-800 border border-forest-200 px-2.5 py-1 rounded-xl font-bold">
+              全部 100 座 ›
+            </button>
+          </div>
+
+          <div class="bg-forest-50/80 rounded-2xl p-3 border border-forest-100">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs font-bold text-forest-900">全台小百岳進度</span>
+              <span class="text-sm font-extrabold text-forest-800">${xby.doneCount} <span class="text-xs font-normal text-gray-500">/ ${xby.totalCount} 座（${xbyPct}%）</span></span>
+            </div>
+            <div class="w-full bg-forest-200/70 h-2 rounded-full mt-2 overflow-hidden">
+              <div class="bg-forest-700 h-full rounded-full transition-all duration-300" style="width: ${xbyPct}%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            ${xby.counties.map(c => {
+              const cpct = c.total ? Math.round((c.done / c.total) * 100) : 0;
+              return `
+                <button type="button" onclick="openXiaoBaiYueModal('${c.county}', 'ALL')" class="text-left bg-stonebg/80 hover:bg-forest-50 border border-gray-100 rounded-2xl p-2.5 transition active:scale-[0.98]">
+                  <p class="text-[11px] font-bold text-gray-800 truncate">${c.county}</p>
+                  <p class="text-xs font-extrabold text-forest-800 mt-0.5">${c.done}<span class="text-[10px] font-normal text-gray-400">/${c.total}</span></p>
+                  <div class="w-full bg-gray-200 h-1 rounded-full mt-1.5 overflow-hidden">
+                    <div class="bg-earth h-full rounded-full" style="width: ${cpct}%"></div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
           </div>
         </section>
 
@@ -925,7 +1299,6 @@
       `;
     }
 
-    // 渲染當月預訂爬山行程月曆 + 當月已完登紀錄
     function renderMonthCalendar(ymStr, monthTrips, monthPeaks) {
       const [yStr, mStr] = ymStr.split('-');
       const year = Number(yStr);
@@ -1017,7 +1390,6 @@
             <p class="text-[11px] text-gray-400 text-center py-1.5">這個月份目前還沒有預訂的爬山行程</p>
           `}
 
-          <!-- 當月爬過的山紀錄對照 -->
           <div class="pt-2.5 border-t border-gray-100 space-y-1.5">
             <div class="flex items-center justify-between">
               <p class="text-[10px] font-bold text-forest-800">🏔️ 本月已爬過的山（${monthPeaks.length} 趟）</p>
@@ -1156,7 +1528,7 @@
       `;
     }
 
-    // 3. 爬過的山分頁
+    // 3. 爬過的山分頁（含當天「幾點幾分到哪裡」行程時間軸 + 網頁內魯地圖）
     function renderPeaks(container) {
       const categories = ['全部', '郊山', '中級山', '百岳', '縱走'];
       const availableMonths = Array.from(new Set(
@@ -1183,7 +1555,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-bold text-forest-900">🏔️ 完登紀錄簿 (${state.peaks.length})</h2>
-            <p class="text-[11px] text-gray-500">可依月份查看當月爬的山、軌跡航點與登頂相片</p>
+            <p class="text-[11px] text-gray-500">可記錄當天幾點到哪裡、看魯地圖與登頂相片</p>
           </div>
           <button onclick="openPeakModal()" class="bg-forest-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">+ 記一座山</button>
         </div>
@@ -1226,55 +1598,88 @@
             <div class="bg-white rounded-3xl p-8 text-center text-sm text-gray-400 card-shadow">
               ${state.peakMonthFilter !== 'ALL' ? `${state.peakMonthFilter} 尚無完登紀錄，可切換其他月份或新增紀錄。` : '找不到符合條件的登山紀錄'}
             </div>
-          ` : filtered.map(peak => `
-            <article class="bg-white rounded-3xl p-4 card-shadow border border-gray-100">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-forest-100 text-forest-800">${peak.category}</span>
-                    <span class="text-xs text-gray-400">${peak.date}</span>
-                    ${peak.gpx ? '<span class="text-[10px] bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded font-semibold">GPX 軌跡</span>' : ''}
-                    ${peak.photo ? '<span class="text-[10px] bg-forest-50 text-forest-700 border border-forest-200 px-1.5 py-0.5 rounded font-semibold">📷 有登頂照</span>' : ''}
+          ` : filtered.map(peak => {
+            const dTimeline = Array.isArray(peak.dayTimeline) ? peak.dayTimeline : [];
+            return `
+              <article class="bg-white rounded-3xl p-4 card-shadow border border-gray-100">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-forest-100 text-forest-800">${peak.category}</span>
+                      <span class="text-xs text-gray-400">${peak.date}</span>
+                      ${peak.gpx ? '<span class="text-[10px] bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded font-semibold">GPX 軌跡</span>' : ''}
+                      ${peak.photo ? '<span class="text-[10px] bg-forest-50 text-forest-700 border border-forest-200 px-1.5 py-0.5 rounded font-semibold">📷 有登頂照</span>' : ''}
+                    </div>
+                    <h3 class="text-base font-bold text-gray-900 mt-1">${peak.name}</h3>
                   </div>
-                  <h3 class="text-base font-bold text-gray-900 mt-1">${peak.name}</h3>
+                  <div class="flex gap-1 shrink-0">
+                    <button onclick="openPeakModal('${peak.id}')" class="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg font-medium">編輯</button>
+                    <button onclick="deletePeak('${peak.id}')" class="text-xs text-red-400 bg-red-50 px-2 py-1 rounded-lg">刪</button>
+                  </div>
                 </div>
-                <div class="flex gap-1 shrink-0">
-                  <button onclick="openPeakModal('${peak.id}')" class="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg font-medium">編輯</button>
-                  <button onclick="deletePeak('${peak.id}')" class="text-xs text-red-400 bg-red-50 px-2 py-1 rounded-lg">刪</button>
-                </div>
-              </div>
 
-              ${peak.photo ? `
-                <div onclick="openPhotoLightbox('${peak.id}')" class="mt-3 relative rounded-2xl overflow-hidden border border-gray-100 cursor-pointer group">
-                  <img src="${peak.photo}" alt="${peak.name} 登頂相片" class="w-full h-44 object-cover" />
-                  <span class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] px-2.5 py-1 rounded-full">🔍 點擊放大</span>
-                </div>
-              ` : ''}
+                ${peak.photo ? `
+                  <div onclick="openPhotoLightbox('${peak.id}')" class="mt-3 relative rounded-2xl overflow-hidden border border-gray-100 cursor-pointer group">
+                    <img src="${peak.photo}" alt="${peak.name} 登頂相片" class="w-full h-44 object-cover" />
+                    <span class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] px-2.5 py-1 rounded-full">🔍 點擊放大</span>
+                  </div>
+                ` : ''}
 
-              <div class="grid grid-cols-4 gap-1.5 mt-3 bg-stonebg rounded-2xl p-2.5 text-center">
-                <div>
-                  <p class="text-[10px] text-gray-400">海拔</p>
-                  <p class="text-xs font-bold text-gray-800">${peak.elevation ? peak.elevation + 'm' : '-'}</p>
+                <div class="grid grid-cols-4 gap-1.5 mt-3 bg-stonebg rounded-2xl p-2.5 text-center">
+                  <div>
+                    <p class="text-[10px] text-gray-400">海拔</p>
+                    <p class="text-xs font-bold text-gray-800">${peak.elevation ? peak.elevation + 'm' : '-'}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-gray-400">里程</p>
+                    <p class="text-xs font-bold text-forest-800">${peak.distance ? peak.distance + 'km' : '-'}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-gray-400">總爬升</p>
+                    <p class="text-xs font-bold text-earth">${peak.gain ? '+' + peak.gain + 'm' : '-'}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-gray-400">耗時</p>
+                    <p class="text-xs font-bold text-gray-800">${peak.duration || '-'}</p>
+                  </div>
                 </div>
-                <div>
-                  <p class="text-[10px] text-gray-400">里程</p>
-                  <p class="text-xs font-bold text-forest-800">${peak.distance ? peak.distance + 'km' : '-'}</p>
-                </div>
-                <div>
-                  <p class="text-[10px] text-gray-400">總爬升</p>
-                  <p class="text-xs font-bold text-earth">${peak.gain ? '+' + peak.gain + 'm' : '-'}</p>
-                </div>
-                <div>
-                  <p class="text-[10px] text-gray-400">耗時</p>
-                  <p class="text-xs font-bold text-gray-800">${peak.duration || '-'}</p>
-                </div>
-              </div>
 
-              ${peak.gpx ? renderGpxCharts(peak) : ''}
+                ${peak.gpx ? renderGpxCharts(peak) : ''}
 
-              ${peak.notes ? `<p class="text-xs text-gray-600 mt-3 leading-relaxed bg-gray-50 p-2.5 rounded-xl">${peak.notes}</p>` : ''}
-            </article>
-          `).join('')}
+                <!-- 當天「幾點幾分到哪裡」行程時間軸 -->
+                <div class="mt-3 pt-3 border-t border-gray-100">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-forest-900">🕒 當日行程時間軸（幾點到哪裡）</span>
+                    <button type="button" onclick="addPeakTimelineNode('${peak.id}')" class="text-[11px] text-forest-700 font-bold">+ 加時間點</button>
+                  </div>
+                  ${dTimeline.length > 0 ? `
+                    <div class="space-y-1.5">
+                      ${dTimeline.map((node, i) => {
+                        const prev = i > 0 ? dTimeline[i - 1] : null;
+                        const span = prev ? calcDurationBetween(prev.time, node.time) : '';
+                        return `
+                          <div>
+                            ${span ? `<p class="text-[10px] font-mono text-forest-700 pl-5 py-0.5">↳ 經過 ${span}</p>` : ''}
+                            <div class="flex items-center justify-between gap-2 bg-stonebg/75 px-3 py-2 rounded-xl text-xs">
+                              <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-mono font-bold text-forest-800 shrink-0">${node.time}</span>
+                                <span class="text-gray-800 truncate">${node.text}</span>
+                              </div>
+                              <button type="button" onclick="deletePeakTimelineNode('${peak.id}', '${node.id}')" class="text-gray-300 hover:text-red-500 text-xs shrink-0">✕</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-[11px] text-gray-400">尚未記錄當天幾點到哪裡，點右上角「+ 加時間點」開始記錄。</p>
+                  `}
+                </div>
+
+                ${peak.notes ? `<p class="text-xs text-gray-600 mt-3 leading-relaxed bg-gray-50 p-2.5 rounded-xl">${peak.notes}</p>` : ''}
+              </article>
+            `;
+          }).join('')}
         </div>
       `;
     }
@@ -1352,6 +1757,30 @@
     }
 
     // --- 互動功能邏輯 ---
+    function addPeakTimelineNode(peakId) {
+      const time = prompt('請輸入時間（例如 08:45）：', '08:45');
+      if (!time) return;
+      const text = prompt('請輸入當時到了哪裡或做了什麼（例如 抵達山頂休息）：');
+      if (!text) return;
+      const peak = state.peaks.find(p => p.id === peakId);
+      if (peak) {
+        if (!Array.isArray(peak.dayTimeline)) peak.dayTimeline = [];
+        peak.dayTimeline.push({ id: 'pt-' + Date.now(), time: time.trim(), text: text.trim() });
+        peak.dayTimeline.sort((a, b) => a.time.localeCompare(b.time));
+        saveState();
+        render();
+      }
+    }
+
+    function deletePeakTimelineNode(peakId, nodeId) {
+      const peak = state.peaks.find(p => p.id === peakId);
+      if (peak && Array.isArray(peak.dayTimeline)) {
+        peak.dayTimeline = peak.dayTimeline.filter(n => n.id !== nodeId);
+        saveState();
+        render();
+      }
+    }
+
     function switchGearCategory(cat) {
       state.gearCategory = cat;
       state.previewCheckedIds = [];
@@ -1474,9 +1903,15 @@
       document.getElementById('peak-date').value = trip.date;
       document.getElementById('peak-category').value = trip.category;
       document.getElementById('peak-notes').value = trip.notes || '';
+      if (Array.isArray(trip.timeline) && trip.timeline.length > 0) {
+        window._pendingConvertedTimeline = trip.timeline.map(t => ({
+          id: 'pt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          time: t.time,
+          text: t.text
+        }));
+      }
     }
 
-    // --- 登頂相片壓縮與處理 ---
     function updatePhotoPreviewUI() {
       const box = document.getElementById('photo-preview-box');
       const img = document.getElementById('photo-preview-img');
@@ -1546,7 +1981,6 @@
       modal.classList.remove('flex');
     }
 
-    // --- 完登紀錄與 GPX 解析器（含航點與自動分段）---
     function openPeakModal(editId = null) {
       tempUploadedGpx = null;
       tempUploadedPhoto = '';
@@ -1557,6 +1991,7 @@
       document.getElementById('peak-photo-input').value = '';
 
       if (editId) {
+        window._pendingConvertedTimeline = null;
         const peak = state.peaks.find(p => p.id === editId);
         if (!peak) return;
         document.getElementById('peak-modal-title').textContent = '✏️ 編輯登山紀錄';
@@ -1594,6 +2029,7 @@
     }
 
     function closePeakModal() {
+      window._pendingConvertedTimeline = null;
       document.getElementById('peak-modal').classList.add('hidden');
       document.getElementById('peak-modal').classList.remove('flex');
     }
@@ -1612,7 +2048,6 @@
       if (!Array.isArray(trackRows) || trackRows.length < 2) return [];
       const targetSegDist = totalDistMeters > 8000 ? 3000 : 2200;
       const segments = [];
-      let segStartIdx = 0;
       let segDist = 0;
       let segGain = 0;
       let segMins = 0;
@@ -1621,8 +2056,7 @@
       for (let i = 1; i < trackRows.length; i++) {
         const prev = trackRows[i - 1];
         const curr = trackRows[i];
-        const stepDist = curr.stepDist || 0;
-        segDist += stepDist;
+        segDist += (curr.stepDist || 0);
 
         if (curr.ele !== null && !isNaN(curr.ele)) {
           if (smoothEle === null || isNaN(smoothEle)) {
@@ -1654,7 +2088,6 @@
             gainM: Math.round(segGain),
             durationText: formatMinutesDuration(segMins)
           });
-          segStartIdx = i;
           segDist = 0;
           segGain = 0;
           segMins = 0;
@@ -1814,6 +2247,8 @@
     function savePeak(e) {
       e.preventDefault();
       const id = document.getElementById('peak-id').value;
+      const existing = id ? state.peaks.find(p => p.id === id) : null;
+
       const peakData = {
         id: id || 'peak-' + Date.now(),
         name: document.getElementById('peak-name').value.trim(),
@@ -1825,7 +2260,10 @@
         duration: document.getElementById('peak-duration').value.trim(),
         notes: document.getElementById('peak-notes').value.trim(),
         photo: tempUploadedPhoto,
-        gpx: tempUploadedGpx
+        gpx: tempUploadedGpx,
+        dayTimeline: existing && Array.isArray(existing.dayTimeline)
+          ? existing.dayTimeline
+          : (Array.isArray(window._pendingConvertedTimeline) ? window._pendingConvertedTimeline : [])
       };
 
       if (id) {
@@ -1835,6 +2273,7 @@
         state.peaks.unshift(peakData);
       }
 
+      window._pendingConvertedTimeline = null;
       saveState();
       closePeakModal();
       switchTab('peaks');
@@ -1842,12 +2281,15 @@
 
     function deletePeak(id) {
       if (!confirm('確定要刪除這筆完登紀錄嗎？')) return;
+      if (expandedRudiMapPeakId === id) {
+        expandedRudiMapPeakId = null;
+        destroyRudiMap();
+      }
       state.peaks = state.peaks.filter(p => p.id !== id);
       saveState();
       render();
     }
 
-    // --- 裝備清單與備份功能 ---
     function togglePreviewMode() {
       state.previewMode = !state.previewMode;
       if (state.previewMode) {
@@ -1935,6 +2377,15 @@
           '郊山': Array.isArray(parsed.gearList) && parsed.gearList.length > 0 ? parsed.gearList : defaultGearSuburban,
           '高山': defaultGearAlpine
         };
+      }
+      if (!merged.manualXiaoBaiYue || typeof merged.manualXiaoBaiYue !== 'object') {
+        merged.manualXiaoBaiYue = {};
+      }
+      if (Array.isArray(merged.peaks)) {
+        merged.peaks = merged.peaks.map(p => ({
+          ...p,
+          dayTimeline: Array.isArray(p.dayTimeline) ? p.dayTimeline : []
+        }));
       }
       return merged;
     }
