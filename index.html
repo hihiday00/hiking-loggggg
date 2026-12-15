@@ -99,7 +99,7 @@
       <div class="mb-4 p-3.5 rounded-2xl bg-forest-50 border border-dashed border-forest-600/50">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-xs font-bold text-forest-800">📍 匯入 GPX 軌跡檔（自動算里程/爬升）</p>
+            <p class="text-xs font-bold text-forest-800">📍 匯入 GPX 軌跡檔（自動算里程/爬升/分段）</p>
             <p class="text-[11px] text-gray-500 mt-0.5">支援 Garmin、Hikingbook、健行筆記匯出之 .gpx</p>
           </div>
           <label class="cursor-pointer bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
@@ -245,7 +245,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'hiking_dashboard_v5_data';
+    const STORAGE_KEY = 'hiking_dashboard_v4_data';
 
     const sampleTaoyuanGpx = {
       points: [
@@ -255,6 +255,16 @@
         [24.967, 121.897], [24.962, 121.901]
       ],
       elevations: [45, 120, 240, 360, 410, 485, 616, 560, 530, 510, 420, 290, 140, 25],
+      waypoints: [
+        { name: '草嶺古道入口', lat: 24.971, lon: 121.918, ele: 45 },
+        { name: '桃源谷稜線最高點', lat: 24.995, lon: 121.899, ele: 616 },
+        { name: '灣坑頭山岔路', lat: 24.984, lon: 121.887, ele: 510 }
+      ],
+      segments: [
+        { label: '第 1 段（起登至稜線）', distKm: '5.4', gainM: 440, durationText: '1h 50m' },
+        { label: '第 2 段（草原稜線連走）', distKm: '5.8', gainM: 260, durationText: '2h 05m' },
+        { label: '第 3 段（下山接大溪線）', distKm: '4.6', gainM: 140, durationText: '1h 50m' }
+      ],
       minEle: 25,
       maxEle: 616
     };
@@ -265,12 +275,38 @@
         [25.136, 121.425], [25.134, 121.427], [25.131, 121.430], [25.128, 121.432]
       ],
       elevations: [180, 270, 390, 510, 616, 480, 310, 180],
+      waypoints: [
+        { name: '楓櫃斗湖登山口', lat: 25.128, lon: 121.432, ele: 180 },
+        { name: '硬漢嶺山頂', lat: 25.136, lon: 121.425, ele: 616 }
+      ],
+      segments: [
+        { label: '第 1 段（陡上石階至硬漢嶺）', distKm: '3.2', gainM: 436, durationText: '1h 20m' },
+        { label: '第 2 段（下山返程）', distKm: '3.2', gainM: 29, durationText: '1h 10m' }
+      ],
       minEle: 180,
       maxEle: 616
     };
 
     const nowObj = new Date();
     const currentYM = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}`;
+
+    const defaultGearSuburban = [
+      { id: 'sub-1', text: '水壺／保溫瓶（裝滿 1000ml 以上）', checked: false },
+      { id: 'sub-2', text: '行動糧（無籽梅肉、芭蕉、三明治）', checked: false },
+      { id: 'sub-3', text: '防風外套 / 輕量雨具', checked: false },
+      { id: 'sub-4', text: '悠遊卡 / 健保卡 / 少量現金', checked: true },
+      { id: 'sub-5', text: '頭燈或手電筒（備用電池）', checked: true },
+      { id: 'sub-6', text: '離線地圖下載確認', checked: false }
+    ];
+
+    const defaultGearAlpine = [
+      { id: 'alp-1', text: '保暖中層／羽絨衣 + 防水外層', checked: false },
+      { id: 'alp-2', text: '頭燈（主燈 + 備用電池／行動電源）', checked: true },
+      { id: 'alp-3', text: '行動糧與電解質／熱飲補給', checked: false },
+      { id: 'alp-4', text: '緊急求生毯 / 哨子 / 個人醫藥包', checked: false },
+      { id: 'alp-5', text: '入山／入園／山屋證件與離線 GPX', checked: false },
+      { id: 'alp-6', text: '登山杖 / 護膝 / 備用襪子', checked: false }
+    ];
 
     const defaultData = {
       activeTab: 'overview',
@@ -279,6 +315,7 @@
       peakMonthFilter: 'ALL',
       selectedStatYear: 'ALL',
       selectedStatMonth: 'ALL',
+      gearCategory: '郊山',
       previewMode: false,
       previewCheckedIds: [],
       powerStatus: {
@@ -342,16 +379,11 @@
           gpx: sampleGuanyinGpx
         }
       ],
-      gearList: [
-        { id: 'g1', text: '頭燈（BD Spot 400 + Eneloop 電池）', checked: true },
-        { id: 'g2', text: '行動電源 + 充電線', checked: true },
-        { id: 'g3', text: '水壺（裝滿 1000ml 以上）', checked: false },
-        { id: 'g4', text: '行動糧（無籽梅肉、芭蕉、三明治）', checked: false },
-        { id: 'g5', text: '防風防水外套 / 備用保暖層', checked: false },
-        { id: 'g6', text: '悠遊卡 / 健保卡 / 少量現金', checked: true },
-        { id: 'g7', text: '雨具 / 背包防雨套', checked: false },
-        { id: 'g8', text: '離線地圖下載確認（健行筆記 / Hikingbook）', checked: false }
-      ],
+      gearLists: {
+        '郊山': defaultGearSuburban,
+        '高山': defaultGearAlpine
+      },
+      gearList: defaultGearSuburban,
       peakFilter: '全部',
       peakSearch: ''
     };
@@ -359,12 +391,29 @@
     let state = loadState();
     let tempUploadedGpx = null;
     let tempUploadedPhoto = '';
+    let activeTrackMarker = {}; // { [peakId]: { label, lat, lon, ele } }
 
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          return { ...defaultData, ...JSON.parse(saved) };
+          const parsed = JSON.parse(saved);
+          const merged = { ...defaultData, ...parsed };
+          if (!merged.gearLists) {
+            merged.gearLists = {
+              '郊山': Array.isArray(parsed.gearList) && parsed.gearList.length > 0 ? parsed.gearList : defaultGearSuburban,
+              '高山': defaultGearAlpine
+            };
+          } else {
+            merged.gearLists = {
+              '郊山': Array.isArray(merged.gearLists['郊山']) ? merged.gearLists['郊山'] : defaultGearSuburban,
+              '高山': Array.isArray(merged.gearLists['高山']) ? merged.gearLists['高山'] : defaultGearAlpine
+            };
+          }
+          if (!merged.gearCategory || !merged.gearLists[merged.gearCategory]) {
+            merged.gearCategory = '郊山';
+          }
+          return merged;
         }
       } catch (e) {
         console.error('讀取儲存資料失敗', e);
@@ -374,6 +423,7 @@
 
     function saveState() {
       try {
+        state.gearList = state.gearLists[state.gearCategory] || [];
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         alert('儲存空間已滿，建議先匯出備份檔，或移除部分較大的登頂相片／GPX 軌跡。');
@@ -417,8 +467,47 @@
       return `已過 ${Math.abs(diff)} 天`;
     }
 
-    // 繪製 SVG 軌跡圖 + 海拔高度剖面圖
-    function renderGpxCharts(gpx) {
+    // 計算前後節點時間差（支援 HH:MM 或 H:MM）
+    function calcDurationBetween(prevTime, currTime) {
+      if (!prevTime || !currTime) return '';
+      const parseHM = str => {
+        const m = str.trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return null;
+        return Number(m[1]) * 60 + Number(m[2]);
+      };
+      const a = parseHM(prevTime);
+      const b = parseHM(currTime);
+      if (a === null || b === null || b <= a) return '';
+      const mins = b - a;
+      const h = Math.floor(mins / 60);
+      const rem = mins % 60;
+      if (h > 0 && rem > 0) return `${h}h ${rem}m`;
+      if (h > 0) return `${h}h`;
+      return `${rem}m`;
+    }
+
+    function formatMinutesDuration(mins) {
+      if (!mins || mins <= 0) return '';
+      const h = Math.floor(mins / 60);
+      const rem = Math.round(mins % 60);
+      if (h > 0 && rem > 0) return `${h}h ${rem}m`;
+      if (h > 0) return `${h}h`;
+      return `${rem}m`;
+    }
+
+    function selectTrackPoint(peakId, label, lat, lon, ele) {
+      const current = activeTrackMarker[peakId];
+      if (current && current.label === label && current.lat === lat && current.lon === lon) {
+        delete activeTrackMarker[peakId];
+      } else {
+        activeTrackMarker[peakId] = { label, lat, lon, ele };
+      }
+      render();
+    }
+
+    // 繪製 SVG 軌跡圖（起/頂/終 + 方位 + 點選看座標/海拔）+ 海拔剖面圖 + 分段摘要
+    function renderGpxCharts(peak) {
+      const gpx = peak.gpx;
       if (!gpx || !gpx.points || gpx.points.length < 2) return '';
 
       const lats = gpx.points.map(p => p[0]);
@@ -428,21 +517,28 @@
       const latSpan = Math.max(maxLat - minLat, 0.001);
       const lonSpan = Math.max(maxLon - minLon, 0.001);
 
-      const pad = 12;
-      const w = 160, h = 90;
+      const pad = 14;
+      const w = 160, h = 96;
       const scale = Math.min((w - pad * 2) / lonSpan, (h - pad * 2) / latSpan);
       const offsetX = (w - lonSpan * scale) / 2;
       const offsetY = (h - latSpan * scale) / 2;
 
-      const coords = gpx.points.map(p => {
-        const x = offsetX + (p[1] - minLon) * scale;
-        const y = h - (offsetY + (p[0] - minLat) * scale);
-        return [x.toFixed(1), y.toFixed(1)];
-      });
+      const project = (lat, lon) => {
+        const x = offsetX + (lon - minLon) * scale;
+        const y = h - (offsetY + (lat - minLat) * scale);
+        return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+      };
 
+      const coords = gpx.points.map(p => project(p[0], p[1]));
       const polyPoints = coords.map(c => `${c[0]},${c[1]}`).join(' ');
+
       const startPt = coords[0];
+      const startRaw = gpx.points[0];
+      const startEle = gpx.elevations && gpx.elevations[0] !== undefined ? gpx.elevations[0] : null;
+
       const endPt = coords[coords.length - 1];
+      const endRaw = gpx.points[gpx.points.length - 1];
+      const endEle = gpx.elevations && gpx.elevations[gpx.elevations.length - 1] !== undefined ? gpx.elevations[gpx.elevations.length - 1] : null;
 
       let maxIdx = 0;
       if (gpx.elevations && gpx.elevations.length === coords.length) {
@@ -451,6 +547,13 @@
         });
       }
       const peakPt = coords[maxIdx];
+      const peakRaw = gpx.points[maxIdx];
+      const peakEle = gpx.elevations && gpx.elevations[maxIdx] !== undefined ? gpx.elevations[maxIdx] : null;
+
+      const wpts = Array.isArray(gpx.waypoints) ? gpx.waypoints : [];
+      const selectedInfo = activeTrackMarker[peak.id] || null;
+
+      const escapeAttr = s => String(s || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 
       let eleSvg = '';
       if (gpx.elevations && gpx.elevations.length >= 2) {
@@ -458,52 +561,121 @@
         const minE = Math.min(...eles);
         const maxE = Math.max(...eles);
         const eSpan = Math.max(maxE - minE, 10);
-        const ew = 160, eh = 90;
-        const epad = 10;
+        const ew = 160, eh = 96;
+        const epad = 11;
 
         const eCoords = eles.map((e, i) => {
           const x = epad + (i / (eles.length - 1)) * (ew - epad * 2);
           const y = eh - epad - ((e - minE) / eSpan) * (eh - epad * 2.2);
-          return `${x.toFixed(1)},${y.toFixed(1)}`;
+          return [Number(x.toFixed(1)), Number(y.toFixed(1))];
         });
 
-        const areaPoints = `${epad},${eh - epad} ${eCoords.join(' ')} ${ew - epad},${eh - epad}`;
+        const polylineStr = eCoords.map(c => `${c[0]},${c[1]}`).join(' ');
+        const areaPoints = `${epad},${eh - epad} ${polylineStr} ${ew - epad},${eh - epad}`;
+        const peakEleCoord = eCoords[maxIdx] || eCoords[0];
+        const peakPosPct = Math.round((maxIdx / Math.max(1, eles.length - 1)) * 100);
+        const totalDistLabel = peak.distance ? `${peak.distance}km` : '終點';
+
         eleSvg = `
-          <div class="bg-forest-50/80 rounded-xl p-2 border border-forest-100">
-            <div class="flex justify-between items-center text-[10px] text-gray-500 mb-1">
+          <div class="bg-forest-50/80 rounded-xl p-2 border border-forest-100 flex flex-col justify-between">
+            <div class="flex justify-between items-center text-[10px] text-gray-500 mb-0.5">
               <span>📈 海拔剖面</span>
               <span class="font-semibold text-forest-800">${Math.round(minE)}m → ${Math.round(maxE)}m</span>
             </div>
             <svg viewBox="0 0 ${ew} ${eh}" class="w-full h-20 overflow-visible">
               <defs>
-                <linearGradient id="eleGrad" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="eleGrad-${peak.id}" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#2D5A47" stop-opacity="0.35"/>
                   <stop offset="100%" stop-color="#2D5A47" stop-opacity="0.02"/>
                 </linearGradient>
               </defs>
-              <polygon points="${areaPoints}" fill="url(#eleGrad)" />
-              <polyline points="${eCoords.join(' ')}" fill="none" stroke="#2D5A47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <line x1="${peakEleCoord[0]}" y1="${peakEleCoord[1]}" x2="${peakEleCoord[0]}" y2="${eh - epad}" stroke="#D97736" stroke-width="1" stroke-dasharray="2,2" />
+              <polygon points="${areaPoints}" fill="url(#eleGrad-${peak.id})" />
+              <polyline points="${polylineStr}" fill="none" stroke="#2D5A47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="${peakEleCoord[0]}" cy="${peakEleCoord[1]}" r="2.8" fill="#D97736" />
+              <text x="${peakEleCoord[0]}" y="${Math.max(8, peakEleCoord[1] - 4)}" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#D97736">${Math.round(maxE)}m</text>
             </svg>
+            <div class="flex justify-between text-[9px] text-gray-400 mt-0.5">
+              <span>0km</span>
+              <span>最高約 ${peakPosPct}%</span>
+              <span>${totalDistLabel}</span>
+            </div>
           </div>
         `;
       }
 
+      const segmentsHtml = Array.isArray(gpx.segments) && gpx.segments.length > 0 ? `
+        <div class="mt-2 bg-stonebg/80 rounded-xl p-2 border border-gray-100">
+          <p class="text-[10px] font-bold text-forest-900 mb-1">✂️ GPX 自動分段摘要</p>
+          <div class="space-y-1">
+            ${gpx.segments.map(seg => `
+              <div class="flex items-center justify-between text-[10px] text-gray-600">
+                <span class="truncate pr-2 font-medium">${seg.label}</span>
+                <span class="shrink-0 font-mono text-forest-800">
+                  ${seg.distKm ? seg.distKm + 'km' : ''}${seg.gainM ? ` · +${seg.gainM}m` : ''}${seg.durationText ? ` · ${seg.durationText}` : ''}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
       return `
         <div class="grid grid-cols-2 gap-2 mt-3">
           <div class="bg-forest-50/80 rounded-xl p-2 border border-forest-100">
-            <div class="flex justify-between items-center text-[10px] text-gray-500 mb-1">
-              <span>🗺️ 路線軌跡</span>
-              <span class="text-[9px] text-forest-700">🟢起 🟠頂 🔴終</span>
+            <div class="flex justify-between items-center text-[10px] text-gray-500 mb-0.5">
+              <span>🗺️ 路線軌跡（點圓點看位置）</span>
+              <span class="text-[9px] font-bold text-forest-700">N↑</span>
             </div>
-            <svg viewBox="0 0 ${w} ${h}" class="w-full h-20 overflow-visible">
-              <polyline points="${polyPoints}" fill="none" stroke="#183529" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="${startPt[0]}" cy="${startPt[1]}" r="3" fill="#16A34A" />
-              <circle cx="${peakPt[0]}" cy="${peakPt[1]}" r="3.2" fill="#D97736" />
-              <circle cx="${endPt[0]}" cy="${endPt[1]}" r="3" fill="#DC2626" />
-            </svg>
+            <div class="relative">
+              <span class="absolute top-0 left-1/2 -translate-x-1/2 text-[8px] text-gray-400 font-bold pointer-events-none">N</span>
+              <span class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[8px] text-gray-400 font-bold pointer-events-none">S</span>
+              <span class="absolute left-0 top-1/2 -translate-y-1/2 text-[8px] text-gray-400 font-bold pointer-events-none">W</span>
+              <span class="absolute right-0 top-1/2 -translate-y-1/2 text-[8px] text-gray-400 font-bold pointer-events-none">E</span>
+              <svg viewBox="0 0 ${w} ${h}" class="w-full h-20 overflow-visible">
+                <polyline points="${polyPoints}" fill="none" stroke="#183529" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+                ${wpts.map(wp => {
+                  const pt = project(wp.lat, wp.lon);
+                  return `
+                    <g class="cursor-pointer" onclick="selectTrackPoint('${peak.id}', '${escapeAttr(wp.name || '航點')}', ${wp.lat}, ${wp.lon}, ${wp.ele !== undefined && wp.ele !== null ? wp.ele : 'null'})">
+                      <circle cx="${pt[0]}" cy="${pt[1]}" r="3.4" fill="#2563EB" stroke="#FFFFFF" stroke-width="1" />
+                    </g>
+                  `;
+                }).join('')}
+
+                <g class="cursor-pointer" onclick="selectTrackPoint('${peak.id}', '起點', ${startRaw[0]}, ${startRaw[1]}, ${startEle !== null ? startEle : 'null'})">
+                  <circle cx="${startPt[0]}" cy="${startPt[1]}" r="3.6" fill="#16A34A" stroke="#FFFFFF" stroke-width="1" />
+                  <text x="${startPt[0]}" y="${Math.max(7, startPt[1] - 4)}" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#15803D">起</text>
+                </g>
+
+                <g class="cursor-pointer" onclick="selectTrackPoint('${peak.id}', '最高點', ${peakRaw[0]}, ${peakRaw[1]}, ${peakEle !== null ? peakEle : 'null'})">
+                  <circle cx="${peakPt[0]}" cy="${peakPt[1]}" r="3.8" fill="#D97736" stroke="#FFFFFF" stroke-width="1" />
+                  <text x="${peakPt[0]}" y="${Math.max(7, peakPt[1] - 4)}" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#D97736">頂</text>
+                </g>
+
+                <g class="cursor-pointer" onclick="selectTrackPoint('${peak.id}', '終點', ${endRaw[0]}, ${endRaw[1]}, ${endEle !== null ? endEle : 'null'})">
+                  <circle cx="${endPt[0]}" cy="${endPt[1]}" r="3.6" fill="#DC2626" stroke="#FFFFFF" stroke-width="1" />
+                  <text x="${endPt[0]}" y="${Math.min(h - 1, endPt[1] + 8)}" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#B91C1C">終</text>
+                </g>
+              </svg>
+            </div>
           </div>
           ${eleSvg}
         </div>
+
+        ${selectedInfo ? `
+          <div class="mt-2 bg-amber-50/90 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
+            <div class="min-w-0 pr-2">
+              <span class="font-bold text-amber-900">📍 ${selectedInfo.label}</span>
+              <span class="text-gray-600 font-mono ml-1.5">${Number(selectedInfo.lat).toFixed(5)}, ${Number(selectedInfo.lon).toFixed(5)}</span>
+              ${selectedInfo.ele !== null && selectedInfo.ele !== undefined ? `<span class="font-bold text-forest-800 ml-1.5">｜ ${Math.round(selectedInfo.ele)}m</span>` : ''}
+            </div>
+            <button type="button" onclick="selectTrackPoint('${peak.id}', '${escapeAttr(selectedInfo.label)}', ${selectedInfo.lat}, ${selectedInfo.lon}, ${selectedInfo.ele !== null && selectedInfo.ele !== undefined ? selectedInfo.ele : 'null'})" class="text-gray-400 hover:text-gray-600 shrink-0">✕</button>
+          </div>
+        ` : ''}
+
+        ${segmentsHtml}
       `;
     }
 
@@ -580,8 +752,9 @@
       const sortedTrips = [...state.trips].sort((a, b) => a.date.localeCompare(b.date));
       const nextTrip = sortedTrips[0];
 
-      const checkedGearCount = state.gearList.filter(g => g.checked).length;
-      const totalGearCount = state.gearList.length;
+      const currentGearList = state.gearLists[state.gearCategory] || [];
+      const checkedGearCount = currentGearList.filter(g => g.checked).length;
+      const totalGearCount = currentGearList.length;
 
       const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 
@@ -709,7 +882,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="bg-amber-400 text-amber-950 text-[11px] font-bold px-2 py-0.5 rounded-md">出門檢查</span>
-              <span class="text-sm font-bold text-gray-800">裝備都帶齊了嗎？ ${checkedGearCount}/${totalGearCount}</span>
+              <span class="text-sm font-bold text-gray-800">${state.gearCategory}裝備檢查 ${checkedGearCount}/${totalGearCount}</span>
             </div>
             <span class="text-gray-400 text-sm">›</span>
           </div>
@@ -752,8 +925,8 @@
       `;
     }
 
-    // 渲染當月預訂爬山行程月曆
-    function renderMonthCalendar(ymStr, monthTrips) {
+    // 渲染當月預訂爬山行程月曆 + 當月已完登紀錄
+    function renderMonthCalendar(ymStr, monthTrips, monthPeaks) {
       const [yStr, mStr] = ymStr.split('-');
       const year = Number(yStr);
       const monthIndex = Number(mStr) - 1;
@@ -761,7 +934,7 @@
 
       const firstDay = new Date(year, monthIndex, 1);
       const lastDay = new Date(year, monthIndex + 1, 0);
-      const startWeekday = firstDay.getDay(); // 0=日
+      const startWeekday = firstDay.getDay();
       const totalDays = lastDay.getDate();
 
       const tripByDay = {};
@@ -810,10 +983,10 @@
       }
 
       return `
-        <div class="bg-white rounded-3xl p-4 card-shadow border border-gray-100 space-y-2.5">
+        <div class="bg-white rounded-3xl p-4 card-shadow border border-gray-100 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold text-forest-900">🗓️ ${year} 年 ${monthIndex + 1} 月預訂爬山月曆</h3>
-            <span class="text-[11px] font-semibold text-earth">本月排定 ${monthTrips.length} 趟</span>
+            <span class="text-[11px] font-semibold text-earth">預訂 ${monthTrips.length} 趟</span>
           </div>
 
           <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-gray-400">
@@ -826,6 +999,7 @@
 
           ${monthTrips.length > 0 ? `
             <div class="pt-2 border-t border-gray-100 space-y-1.5">
+              <p class="text-[10px] font-bold text-gray-500">📌 本月預訂行程</p>
               ${monthTrips.map(t => {
                 const active = t.id === state.selectedTripId;
                 return `
@@ -840,8 +1014,29 @@
               }).join('')}
             </div>
           ` : `
-            <p class="text-[11px] text-gray-400 text-center py-2">這個月份目前還沒有預訂的爬山行程</p>
+            <p class="text-[11px] text-gray-400 text-center py-1.5">這個月份目前還沒有預訂的爬山行程</p>
           `}
+
+          <!-- 當月爬過的山紀錄對照 -->
+          <div class="pt-2.5 border-t border-gray-100 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <p class="text-[10px] font-bold text-forest-800">🏔️ 本月已爬過的山（${monthPeaks.length} 趟）</p>
+              <button onclick="state.peakMonthFilter='${ymStr}'; switchTab('peaks')" class="text-[10px] text-forest-700 font-semibold">去紀錄簿看 →</button>
+            </div>
+            ${monthPeaks.length > 0 ? monthPeaks.map(p => `
+              <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-forest-50/70 border border-forest-100 text-xs">
+                <span class="truncate pr-2 font-medium text-gray-800">
+                  <span class="font-mono text-[11px] text-forest-700 mr-1.5">${p.date.slice(5)}</span>
+                  ${p.name}
+                </span>
+                <span class="text-[10px] font-mono text-gray-600 shrink-0">
+                  ${p.distance ? p.distance + 'km' : ''}${p.gain ? ` · +${p.gain}m` : ''}
+                </span>
+              </div>
+            `).join('') : `
+              <p class="text-[11px] text-gray-400 py-1">這個月份尚無完登紀錄</p>
+            `}
+          </div>
         </div>
       `;
     }
@@ -854,11 +1049,15 @@
       render();
     }
 
-    // 2. 行程規劃分頁（含一個月預訂爬山行程顯示）
+    // 2. 行程規劃分頁
     function renderPlan(container) {
       const activeYM = state.planMonth || currentYM;
       const monthTrips = [...state.trips]
         .filter(t => (t.date || '').startsWith(activeYM))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const monthPeaks = [...state.peaks]
+        .filter(p => (p.date || '').startsWith(activeYM))
         .sort((a, b) => a.date.localeCompare(b.date));
 
       const sortedTrips = [...state.trips].sort((a, b) => a.date.localeCompare(b.date));
@@ -875,7 +1074,6 @@
           <button onclick="openTripModal()" class="bg-forest-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm">+ 新增日期行程</button>
         </div>
 
-        <!-- 月份切換列 -->
         <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-2xl card-shadow border border-gray-100">
           <button onclick="shiftPlanMonth(-1)" class="px-2.5 py-1 rounded-xl bg-stonebg text-xs font-bold text-gray-700">‹ 上月</button>
           <div class="flex items-center gap-2">
@@ -885,8 +1083,7 @@
           <button onclick="shiftPlanMonth(1)" class="px-2.5 py-1 rounded-xl bg-stonebg text-xs font-bold text-gray-700">下月 ›</button>
         </div>
 
-        <!-- 當月預訂行程月曆與清單 -->
-        ${renderMonthCalendar(activeYM, monthTrips)}
+        ${renderMonthCalendar(activeYM, monthTrips, monthPeaks)}
 
         ${currentTrip ? `
           <div class="bg-white rounded-3xl p-4 card-shadow border border-gray-100 space-y-4">
@@ -919,18 +1116,29 @@
 
             <div>
               <div class="flex items-center justify-between mb-2">
-                <h4 class="text-xs font-bold text-gray-700">⏱️ 當日時間軸節點</h4>
+                <h4 class="text-xs font-bold text-gray-700">⏱️ 當日時間軸節點（自動算前後時距）</h4>
                 <button onclick="addTimelineNode('${currentTrip.id}')" class="text-xs text-forest-700 font-bold">+ 新增節點</button>
               </div>
               <div class="space-y-2">
-                ${currentTrip.timeline.map(item => `
-                  <div class="flex items-center gap-2.5 p-2.5 rounded-2xl border ${item.done ? 'bg-gray-50 border-gray-100' : 'bg-white border-gray-200'}">
-                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTimelineNode('${currentTrip.id}', '${item.id}')" class="w-4 h-4 accent-forest-700 rounded" />
-                    <span class="text-xs font-mono font-bold text-forest-700 shrink-0">${item.time}</span>
-                    <span class="text-xs flex-1 ${item.done ? 'line-through text-gray-400' : 'text-gray-800'}">${item.text}</span>
-                    <button onclick="deleteTimelineNode('${currentTrip.id}', '${item.id}')" class="text-gray-300 hover:text-red-500 text-xs px-1">✕</button>
-                  </div>
-                `).join('')}
+                ${currentTrip.timeline.map((item, idx) => {
+                  const prevItem = idx > 0 ? currentTrip.timeline[idx - 1] : null;
+                  const diffLabel = prevItem ? calcDurationBetween(prevItem.time, item.time) : '';
+                  return `
+                    <div>
+                      ${diffLabel ? `
+                        <div class="flex items-center gap-2 pl-6 py-0.5 text-[10px] text-forest-700 font-mono">
+                          <span>↳ 歷時 ${diffLabel}</span>
+                        </div>
+                      ` : ''}
+                      <div class="flex items-center gap-2.5 p-2.5 rounded-2xl border ${item.done ? 'bg-gray-50 border-gray-100' : 'bg-white border-gray-200'}">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTimelineNode('${currentTrip.id}', '${item.id}')" class="w-4 h-4 accent-forest-700 rounded" />
+                        <span class="text-xs font-mono font-bold text-forest-700 shrink-0">${item.time}</span>
+                        <span class="text-xs flex-1 ${item.done ? 'line-through text-gray-400' : 'text-gray-800'}">${item.text}</span>
+                        <button onclick="deleteTimelineNode('${currentTrip.id}', '${item.id}')" class="text-gray-300 hover:text-red-500 text-xs px-1">✕</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </div>
 
@@ -948,7 +1156,7 @@
       `;
     }
 
-    // 3. 爬過的山分頁（含當月篩選 + 登頂相片 + GPX 軌跡圖與海拔剖面圖）
+    // 3. 爬過的山分頁
     function renderPeaks(container) {
       const categories = ['全部', '郊山', '中級山', '百岳', '縱走'];
       const availableMonths = Array.from(new Set(
@@ -975,12 +1183,11 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-bold text-forest-900">🏔️ 完登紀錄簿 (${state.peaks.length})</h2>
-            <p class="text-[11px] text-gray-500">可依月份查看當月爬的山與登頂相片</p>
+            <p class="text-[11px] text-gray-500">可依月份查看當月爬的山、軌跡航點與登頂相片</p>
           </div>
           <button onclick="openPeakModal()" class="bg-forest-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">+ 記一座山</button>
         </div>
 
-        <!-- 月份篩選與當月摘要 -->
         <div class="bg-white rounded-3xl p-3.5 card-shadow border border-gray-100 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-forest-900">🗓️ 依月份查看</span>
@@ -1063,7 +1270,7 @@
                 </div>
               </div>
 
-              ${peak.gpx ? renderGpxCharts(peak.gpx) : ''}
+              ${peak.gpx ? renderGpxCharts(peak) : ''}
 
               ${peak.notes ? `<p class="text-xs text-gray-600 mt-3 leading-relaxed bg-gray-50 p-2.5 rounded-xl">${peak.notes}</p>` : ''}
             </article>
@@ -1072,18 +1279,29 @@
       `;
     }
 
-    // 4. 行前裝備與資料備份分頁
+    // 4. 行前裝備分頁（郊山 / 高山切換標籤）
     function renderGear(container) {
+      const cat = state.gearCategory || '郊山';
+      const currentList = state.gearLists[cat] || [];
       const isPreview = state.previewMode;
       const checkedCount = isPreview
         ? state.previewCheckedIds.length
-        : state.gearList.filter(g => g.checked).length;
+        : currentList.filter(g => g.checked).length;
 
       container.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl card-shadow border border-gray-100">
+          <button onclick="switchGearCategory('郊山')" class="py-2 rounded-xl text-xs font-bold transition ${cat === '郊山' ? 'bg-forest-800 text-white shadow-sm' : 'text-gray-600'}">
+            🌿 郊山裝備
+          </button>
+          <button onclick="switchGearCategory('高山')" class="py-2 rounded-xl text-xs font-bold transition ${cat === '高山' ? 'bg-forest-800 text-white shadow-sm' : 'text-gray-600'}">
+            🏔️ 高山行程裝備
+          </button>
+        </div>
+
         <div class="bg-forest-900 text-white rounded-3xl p-4 shadow-md">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold">🎒 出門前再三檢查</h2>
-            <span class="text-xs bg-forest-700 px-2.5 py-1 rounded-full">完成 ${checkedCount}/${state.gearList.length}</span>
+            <h2 class="text-base font-bold">🎒 ${cat}出門前再三檢查</h2>
+            <span class="text-xs bg-forest-700 px-2.5 py-1 rounded-full">完成 ${checkedCount}/${currentList.length}</span>
           </div>
 
           <div class="mt-3 p-3 rounded-2xl border border-dashed ${isPreview ? 'bg-amber-100/95 border-amber-400 text-amber-950' : 'bg-forest-800/80 border-forest-600 text-forest-100'}">
@@ -1100,7 +1318,7 @@
         </div>
 
         <div class="space-y-2">
-          ${state.gearList.map(item => {
+          ${currentList.map(item => {
             const isChecked = isPreview ? state.previewCheckedIds.includes(item.id) : item.checked;
             return `
               <div class="flex items-center gap-3 bg-white p-3.5 rounded-2xl card-shadow border border-gray-100">
@@ -1113,7 +1331,7 @@
         </div>
 
         <form onsubmit="addGear(event)" class="flex gap-2">
-          <input type="text" id="new-gear-input" placeholder="新增必帶裝備（例如：登山杖、護膝）..." class="flex-1 bg-white px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs focus:outline-none focus:border-forest-600" />
+          <input type="text" id="new-gear-input" placeholder="新增${cat}必帶裝備（例如：登山杖、護膝）..." class="flex-1 bg-white px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs focus:outline-none focus:border-forest-600" />
           <button type="submit" class="bg-forest-700 text-white text-xs font-bold px-4 py-2.5 rounded-2xl">新增</button>
         </form>
 
@@ -1134,6 +1352,13 @@
     }
 
     // --- 互動功能邏輯 ---
+    function switchGearCategory(cat) {
+      state.gearCategory = cat;
+      state.previewCheckedIds = [];
+      saveState();
+      render();
+    }
+
     function togglePower(type) {
       state.powerStatus[type] = !state.powerStatus[type];
       saveState();
@@ -1152,9 +1377,7 @@
 
     function openTripModal() {
       const ym = state.planMonth || currentYM;
-      const defaultDate = ym.startsWith(currentYM.slice(0, 4)) && ym === currentYM
-        ? new Date().toISOString().split('T')[0]
-        : `${ym}-01`;
+      const defaultDate = ym === currentYM ? new Date().toISOString().split('T')[0] : `${ym}-01`;
       document.getElementById('new-trip-date').value = defaultDate;
       document.getElementById('new-trip-title').value = '';
       document.getElementById('new-trip-transit').value = '';
@@ -1323,7 +1546,7 @@
       modal.classList.remove('flex');
     }
 
-    // --- 完登紀錄與 GPX 解析器 ---
+    // --- 完登紀錄與 GPX 解析器（含航點與自動分段）---
     function openPeakModal(editId = null) {
       tempUploadedGpx = null;
       tempUploadedPhoto = '';
@@ -1385,6 +1608,71 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function buildGpxSegments(trackRows, totalDistMeters) {
+      if (!Array.isArray(trackRows) || trackRows.length < 2) return [];
+      const targetSegDist = totalDistMeters > 8000 ? 3000 : 2200;
+      const segments = [];
+      let segStartIdx = 0;
+      let segDist = 0;
+      let segGain = 0;
+      let segMins = 0;
+      let smoothEle = trackRows[0].ele;
+
+      for (let i = 1; i < trackRows.length; i++) {
+        const prev = trackRows[i - 1];
+        const curr = trackRows[i];
+        const stepDist = curr.stepDist || 0;
+        segDist += stepDist;
+
+        if (curr.ele !== null && !isNaN(curr.ele)) {
+          if (smoothEle === null || isNaN(smoothEle)) {
+            smoothEle = curr.ele;
+          } else if (curr.ele - smoothEle >= 3) {
+            segGain += (curr.ele - smoothEle);
+            smoothEle = curr.ele;
+          } else if (smoothEle - curr.ele >= 3) {
+            smoothEle = curr.ele;
+          }
+        }
+
+        let gapMins = 0;
+        if (prev.time && curr.time) {
+          const diffMin = (curr.time - prev.time) / 60000;
+          if (diffMin > 0 && diffMin < 180) {
+            gapMins = diffMin;
+            segMins += diffMin;
+          }
+        }
+
+        const longPause = gapMins >= 15 && segDist >= 400;
+        const reachedDist = segDist >= targetSegDist && (trackRows.length - 1 - i) > 3;
+
+        if (longPause || reachedDist) {
+          segments.push({
+            label: `第 ${segments.length + 1} 段`,
+            distKm: (segDist / 1000).toFixed(1),
+            gainM: Math.round(segGain),
+            durationText: formatMinutesDuration(segMins)
+          });
+          segStartIdx = i;
+          segDist = 0;
+          segGain = 0;
+          segMins = 0;
+        }
+      }
+
+      if (segDist > 50 || segments.length === 0) {
+        segments.push({
+          label: `第 ${segments.length + 1} 段`,
+          distKm: (segDist / 1000).toFixed(1),
+          gainM: Math.round(segGain),
+          durationText: formatMinutesDuration(segMins)
+        });
+      }
+
+      return segments.slice(0, 6);
+    }
+
     function handleGPXUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1406,12 +1694,27 @@
             document.getElementById('peak-name').value = nameTag.textContent.trim();
           }
 
+          const wptEls = Array.from(xmlDoc.getElementsByTagName('wpt'));
+          const waypoints = wptEls.slice(0, 12).map((w, idx) => {
+            const wLat = parseFloat(w.getAttribute('lat'));
+            const wLon = parseFloat(w.getAttribute('lon'));
+            const wNameEl = w.getElementsByTagName('name')[0];
+            const wEleEl = w.getElementsByTagName('ele')[0];
+            return {
+              name: wNameEl && wNameEl.textContent.trim() ? wNameEl.textContent.trim() : `航點 ${idx + 1}`,
+              lat: wLat,
+              lon: wLon,
+              ele: wEleEl ? parseFloat(wEleEl.textContent) : null
+            };
+          }).filter(wp => !isNaN(wp.lat) && !isNaN(wp.lon));
+
           let totalDistMeters = 0;
           let totalGainMeters = 0;
           let maxEle = -Infinity;
           let minEle = Infinity;
           let lastSmoothEle = null;
 
+          const trackRows = [];
           const rawPoints = [];
           const rawEles = [];
           let firstTime = null;
@@ -1424,21 +1727,28 @@
             const timeTag = pt.getElementsByTagName('time')[0];
 
             const ele = eleTag ? parseFloat(eleTag.textContent) : null;
+            let parsedTime = null;
             if (timeTag) {
               const t = new Date(timeTag.textContent);
               if (!isNaN(t)) {
+                parsedTime = t;
                 if (!firstTime) firstTime = t;
                 lastTime = t;
               }
             }
 
+            let stepDist = 0;
             if (idx > 0) {
               const prev = rawPoints[rawPoints.length - 1];
               const d = haversineDistance(prev[0], prev[1], lat, lon);
-              if (d < 500) totalDistMeters += d;
+              if (d < 500) {
+                stepDist = d;
+                totalDistMeters += d;
+              }
             }
 
             rawPoints.push([lat, lon]);
+            trackRows.push({ lat, lon, ele, time: parsedTime, stepDist });
 
             if (ele !== null && !isNaN(ele)) {
               rawEles.push(ele);
@@ -1465,9 +1775,13 @@
             if (rawEles[i] !== undefined) sampledEles.push(Math.round(rawEles[i]));
           }
 
+          const segments = buildGpxSegments(trackRows, totalDistMeters);
+
           tempUploadedGpx = {
             points: sampledPoints,
             elevations: sampledEles,
+            waypoints,
+            segments,
             minEle: minEle === Infinity ? 0 : Math.round(minEle),
             maxEle: maxEle === -Infinity ? 0 : Math.round(maxEle)
           };
@@ -1488,7 +1802,7 @@
 
           const statusBox = document.getElementById('gpx-status');
           statusBox.classList.remove('hidden');
-          statusBox.innerHTML = `✅ 解析成功！共 ${trkpts.length} 個軌跡點 → 里程 <b>${distKm} km</b>、總爬升 <b>+${gainM} m</b>`;
+          statusBox.innerHTML = `✅ 解析成功！共 ${trkpts.length} 點（${segments.length} 段）→ 里程 <b>${distKm} km</b>、總爬升 <b>+${gainM} m</b>`;
         } catch (err) {
           console.error(err);
           alert('GPX 解析失敗，請確認檔案格式是否正確。');
@@ -1544,6 +1858,8 @@
     }
 
     function toggleGear(id) {
+      const cat = state.gearCategory || '郊山';
+      const list = state.gearLists[cat] || [];
       if (state.previewMode) {
         if (state.previewCheckedIds.includes(id)) {
           state.previewCheckedIds = state.previewCheckedIds.filter(i => i !== id);
@@ -1551,7 +1867,7 @@
           state.previewCheckedIds.push(id);
         }
       } else {
-        const item = state.gearList.find(g => g.id === id);
+        const item = list.find(g => g.id === id);
         if (item) item.checked = !item.checked;
       }
       saveState();
@@ -1563,14 +1879,18 @@
       const input = document.getElementById('new-gear-input');
       const text = input.value.trim();
       if (!text) return;
-      state.gearList.push({ id: 'g-' + Date.now(), text, checked: false });
+      const cat = state.gearCategory || '郊山';
+      if (!state.gearLists[cat]) state.gearLists[cat] = [];
+      state.gearLists[cat].push({ id: 'g-' + Date.now(), text, checked: false });
       input.value = '';
       saveState();
       render();
     }
 
     function deleteGear(id) {
-      state.gearList = state.gearList.filter(g => g.id !== id);
+      const cat = state.gearCategory || '郊山';
+      if (!state.gearLists[cat]) return;
+      state.gearLists[cat] = state.gearLists[cat].filter(g => g.id !== id);
       saveState();
       render();
     }
@@ -1594,7 +1914,7 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && Array.isArray(imported.peaks)) {
-            state = { ...defaultData, ...imported };
+            state = loadStateFromObject(imported);
             saveState();
             render();
             alert('備份還原成功！');
@@ -1606,6 +1926,17 @@
         }
       };
       reader.readAsText(file);
+    }
+
+    function loadStateFromObject(parsed) {
+      const merged = { ...defaultData, ...parsed };
+      if (!merged.gearLists) {
+        merged.gearLists = {
+          '郊山': Array.isArray(parsed.gearList) && parsed.gearList.length > 0 ? parsed.gearList : defaultGearSuburban,
+          '高山': defaultGearAlpine
+        };
+      }
+      return merged;
     }
 
     initHeader();
