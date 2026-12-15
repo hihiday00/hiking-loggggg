@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>山行日誌 • 個人登山儀表板</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -63,12 +63,19 @@
       -webkit-appearance: none;
       min-height: 40px;
     }
+    /* 手機底部手勢條與圓角安全留白 */
+    .safe-bottom-nav {
+      padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    }
+    .safe-main-pad {
+      padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px));
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center items-start text-stonewarm-800">
 
   <!-- 主行動端外框 -->
-  <div id="app" class="w-full max-w-[480px] min-h-screen bg-stonewarm-50 shadow-2xl relative flex flex-col pb-24 sm:my-4 sm:min-h-[850px] sm:rounded-[32px] sm:overflow-hidden sm:border sm:border-stonewarm-200">
+  <div id="app" class="w-full max-w-[480px] min-h-screen bg-stonewarm-50 shadow-2xl relative flex flex-col sm:my-4 sm:min-h-[850px] sm:rounded-[32px] sm:overflow-hidden sm:border sm:border-stonewarm-200">
 
     <!-- 頂部標題列 -->
     <header class="bg-pine-900 text-stonewarm-50 px-5 pt-5 pb-4 rounded-b-[26px] shadow-md relative z-10">
@@ -96,8 +103,8 @@
       <span id="toast-msg">已儲存</span>
     </div>
 
-    <!-- 主捲動內容區 -->
-    <main class="flex-1 px-4 pt-4 space-y-4 overflow-y-auto no-scrollbar">
+    <!-- 主捲動內容區（底部留足安全空間避免被導覽列遮擋） -->
+    <main class="flex-1 px-4 pt-4 space-y-4 overflow-y-auto no-scrollbar safe-main-pad">
 
       <!-- ==================== TAB 1: 總覽 ==================== -->
       <section id="tab-home" class="tab-animate space-y-4">
@@ -442,21 +449,21 @@
 
     </main>
 
-    <!-- 底部四分頁導覽列 -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-stonewarm-200 grid grid-cols-4 z-30 sm:rounded-b-[32px] shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
-      <button onclick="switchTab('home')" data-tab="home" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 bg-pine-900 text-white transition">
+    <!-- 底部四分頁導覽列（加上安全區域留白與抬高舒適度） -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-stonewarm-200 grid grid-cols-4 z-30 sm:rounded-b-[32px] shadow-[0_-4px_15px_rgba(0,0,0,0.06)] safe-bottom-nav">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn pt-2.5 pb-1 flex flex-col items-center justify-center gap-1 bg-pine-900 text-white transition">
         <i data-lucide="compass" class="w-5 h-5"></i>
         <span class="text-[11px] font-extrabold">總覽</span>
       </button>
-      <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-600 hover:bg-stonewarm-50 transition border-l border-stonewarm-200">
+      <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn pt-2.5 pb-1 flex flex-col items-center justify-center gap-1 text-slate-600 hover:bg-stonewarm-50 transition border-l border-stonewarm-200">
         <i data-lucide="calendar-days" class="w-5 h-5"></i>
         <span class="text-[11px] font-bold">行程規劃</span>
       </button>
-      <button onclick="switchTab('logbook')" data-tab="logbook" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-600 hover:bg-stonewarm-50 transition border-l border-stonewarm-200">
+      <button onclick="switchTab('logbook')" data-tab="logbook" class="nav-btn pt-2.5 pb-1 flex flex-col items-center justify-center gap-1 text-slate-600 hover:bg-stonewarm-50 transition border-l border-stonewarm-200">
         <i data-lucide="mountain-snow" class="w-5 h-5"></i>
         <span class="text-[11px] font-bold">爬過的山</span>
       </button>
-      <button onclick="switchTab('gear')" data-tab="gear" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-slate-600 hover:bg-stonewarm-50 transition border-l border-stonewarm-200">
+      <button onclick="switchTab('gear')" data-tab="gear" class="nav-btn pt-2.5 pb-1 flex flex-col items-center justify-center gap-1 text-slate-600 hover:bg-stonewarm-50 transition border-l border-stonewarm-200">
         <i data-lucide="backpack" class="w-5 h-5"></i>
         <span class="text-[11px] font-bold">行前裝備</span>
       </button>
@@ -777,19 +784,22 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL J: 真實地圖動態飛越回顧影片 ==================== -->
-    <div id="video-review-modal" class="fixed inset-0 bg-pine-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <!-- ==================== MODAL J: 3D 地形起伏立體感軌跡飛越回顧影片 ==================== -->
+    <div id="video-review-modal" class="fixed inset-0 bg-pine-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
       <div class="bg-white w-full max-w-[440px] rounded-2xl overflow-hidden shadow-2xl border border-stonewarm-200">
         <div class="bg-pine-900 text-white px-4 py-3 flex items-center justify-between">
           <div>
-            <h3 class="font-black text-sm">🎬 真實地圖軌跡飛越回顧</h3>
+            <h3 class="font-black text-sm">🎬 3D 地形起伏軌跡飛越回顧</h3>
             <p id="video-modal-subtitle" class="text-[11px] text-amber-300 font-bold"></p>
           </div>
           <button onclick="closeVideoReviewModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
         </div>
         <div class="p-3.5 space-y-2.5 text-xs">
-          <div class="relative rounded-2xl overflow-hidden border border-stonewarm-200 bg-pine-950 h-64">
-            <div id="hike-video-leaflet-map" class="w-full h-full z-10"></div>
+          <!-- 真实底图 + 3D 高度抬升立體地形與軌跡畫布 -->
+          <div class="relative rounded-2xl overflow-hidden border border-stonewarm-200 bg-pine-950 h-68" style="height: 17rem;">
+            <div id="hike-video-leaflet-map" class="w-full h-full z-10 opacity-75"></div>
+            <canvas id="video-3d-overlay-canvas" class="absolute inset-0 w-full h-full z-15 pointer-events-none"></canvas>
+
             <div class="absolute top-2 left-2 right-2 z-20 pointer-events-none flex items-start justify-between gap-2">
               <div class="bg-pine-950/85 text-white px-2.5 py-1.5 rounded-xl border border-white/15">
                 <div id="video-hud-title" class="text-xs font-black truncate max-w-[200px]"></div>
@@ -797,6 +807,7 @@
               </div>
               <img id="video-hud-photo" src="" alt="山行照" class="hidden w-12 h-12 object-cover rounded-xl border-2 border-amber-400 shadow" />
             </div>
+
             <div class="absolute bottom-2 left-2 right-2 z-20 pointer-events-none bg-pine-950/85 text-white px-2.5 py-1.5 rounded-xl border border-white/15 space-y-1">
               <svg id="video-hud-ele-svg" viewBox="0 0 260 32" class="w-full h-8 overflow-visible"></svg>
               <div id="video-hud-event" class="text-[11px] font-bold text-emerald-300 truncate"></div>
@@ -1262,6 +1273,7 @@
       if (nearest) {
         state.selectedPlanId = nearest.id;
         state.planCalMonth = nearest.date.slice(0, 7);
+        state.planCalExpanded = true;
         persistState();
         switchTab('plan');
       } else {
@@ -1325,6 +1337,7 @@
 
     function shiftPlanMonth(delta) {
       state.planCalMonth = shiftYM(state.planCalMonth, delta);
+      state.planCalExpanded = true;
       renderPlanner();
       lucide.createIcons();
     }
@@ -1362,7 +1375,7 @@
           if (!e.changedTouches || !e.changedTouches.length) return;
           const dx = e.changedTouches[0].clientX - startX;
           const dy = e.changedTouches[0].clientY - startY;
-          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
             if (dx < 0) onLeft();
             else onRight();
           }
@@ -1578,6 +1591,7 @@
       state.selectedPlanId = id;
       const target = state.plans.find(p => p.id === id);
       if (target && target.date) state.planCalMonth = target.date.slice(0, 7);
+      state.planCalExpanded = true;
       persistState();
       renderPlanner();
       lucide.createIcons();
@@ -1662,6 +1676,7 @@
       }
 
       state.planCalMonth = dateVal.slice(0, 7);
+      state.planCalExpanded = true;
       persistState();
       closePlanFormModal();
       renderAll();
@@ -1740,6 +1755,7 @@
       });
       state.selectedPlanId = newId;
       state.planCalMonth = targetDate.slice(0, 7);
+      state.planCalExpanded = true;
       persistState();
       closeTemplateModal();
       renderAll();
@@ -1825,6 +1841,7 @@
     // ==================== 3. 爬過的山、月曆、GPX、照片與歷次對比 ====================
     function shiftHikeMonth(delta) {
       state.hikeCalMonth = shiftYM(state.hikeCalMonth, delta);
+      state.hikeCalExpanded = true;
       renderLogbook();
       lucide.createIcons();
     }
@@ -1990,7 +2007,7 @@
 
               ${h.gpx && Array.isArray(h.gpx.points) && h.gpx.points.length >= 2
                 ? `<button type="button" onclick="openVideoReviewModal('${h.id}')" class="text-[11px] font-extrabold text-pine-950 bg-amber-300 hover:bg-amber-200 px-3 py-1 rounded-lg flex items-center gap-1">
-                     <span>🎬 軌跡飛越影片</span>
+                     <span>🎬 3D 軌跡飛越影片</span>
                    </button>`
                 : `<span class="text-[10px] text-slate-400">匯入 GPX 可生成飛越影片</span>`}
             </div>
@@ -2240,6 +2257,7 @@
           };
           state.hikes.unshift(newRecord);
           state.hikeCalMonth = parsed.date.slice(0, 7);
+          state.hikeCalExpanded = true;
           const xby = syncXiaoBaiYueFromHikeName(parsed.name, false);
           persistState();
           renderAll();
@@ -2355,6 +2373,7 @@
       }
 
       state.hikeCalMonth = record.date.slice(0, 7);
+      state.hikeCalExpanded = true;
       syncXiaoBaiYueFromHikeName(record.name, true);
       persistState();
       closeHikeModal();
@@ -2445,7 +2464,7 @@
       renderXbyModalList();
     }
 
-    // ==================== 真實地圖動態飛越回顧影片 ====================
+    // ==================== 3D 地形起伏立體感軌跡飛越回顧影片 ====================
     function openVideoReviewModal(hikeId) {
       const peak = state.hikes.find(h => h.id === hikeId);
       if (!peak || !peak.gpx || !Array.isArray(peak.gpx.points) || peak.gpx.points.length < 2) {
@@ -2472,13 +2491,13 @@
           videoMapInstance = null;
         }
         const latlngs = peak.gpx.points.map(p => [p.lat, p.lng]);
-        videoMapInstance = L.map('hike-video-leaflet-map', { zoomControl: false }).fitBounds(latlngs, { padding: [18, 18] });
+        videoMapInstance = L.map('hike-video-leaflet-map', { zoomControl: false }).fitBounds(latlngs, { padding: [22, 22] });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© OpenStreetMap'
         }).addTo(videoMapInstance);
 
-        L.polyline(latlngs, { color: '#94a3b8', weight: 3, opacity: 0.7 }).addTo(videoMapInstance);
-        videoDoneLine = L.polyline([], { color: '#f59e0b', weight: 4.5, opacity: 0.98 }).addTo(videoMapInstance);
+        L.polyline(latlngs, { color: '#94a3b8', weight: 3, opacity: 0.65 }).addTo(videoMapInstance);
+        videoDoneLine = L.polyline([], { color: '#fbbf24', weight: 4.5, opacity: 0.95 }).addTo(videoMapInstance);
         videoMarker = L.circleMarker(latlngs[0], {
           radius: 7,
           color: '#ffffff',
@@ -2486,6 +2505,13 @@
           fillColor: '#10b981',
           fillOpacity: 1
         }).addTo(videoMapInstance);
+
+        const overlay = document.getElementById('video-3d-overlay-canvas');
+        const mapBox = document.getElementById('hike-video-leaflet-map');
+        if (overlay && mapBox) {
+          overlay.width = mapBox.clientWidth || 380;
+          overlay.height = mapBox.clientHeight || 272;
+        }
 
         updateHikeVideoFrame(peak, 0);
       }, 60);
@@ -2515,6 +2541,110 @@
       }
     }
 
+    // 繪製帶有海拔高度抬升（3D 透視偏移）與立體陰影投影的地形起伏軌跡帶
+    function render3DTerrainOverlay(canvas, pts, eles, activeIdx) {
+      if (!canvas || !videoMapInstance || !pts || pts.length < 2) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const minE = Math.min(...eles);
+      const maxE = Math.max(...eles);
+      const spanE = Math.max(15, maxE - minE);
+
+      const projected = pts.map((p, idx) => {
+        const ptPx = videoMapInstance.latLngToContainerPoint([p.lat, p.lng]);
+        const normEle = (Number(eles[idx] || 0) - minE) / spanE;
+        // 3D 立體高度抬升：海拔越高，向上抬升越多並略帶傾斜透視
+        const liftY = normEle * 46;
+        const liftX = normEle * 6;
+        return {
+          baseX: ptPx.x,
+          baseY: ptPx.y,
+          topX: ptPx.x + liftX,
+          topY: ptPx.y - liftY,
+          normEle
+        };
+      });
+
+      // 1. 地面陰影帶（立體投影感）
+      ctx.save();
+      ctx.strokeStyle = 'rgba(15, 36, 29, 0.45)';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      projected.forEach((pr, i) => {
+        if (i === 0) ctx.moveTo(pr.baseX + 4, pr.baseY + 5);
+        else ctx.lineTo(pr.baseX + 4, pr.baseY + 5);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 3D 地形起伏立體側壁（從地面投影連到抬升後的 3D 軌跡高度）
+      ctx.save();
+      for (let i = 0; i < projected.length - 1; i++) {
+        const a = projected[i];
+        const b = projected[i + 1];
+        const shade = i <= activeIdx ? 'rgba(245, 158, 11, 0.34)' : 'rgba(148, 163, 184, 0.18)';
+        ctx.fillStyle = shade;
+        ctx.beginPath();
+        ctx.moveTo(a.baseX, a.baseY);
+        ctx.lineTo(b.baseX, b.baseY);
+        ctx.lineTo(b.topX, b.topY);
+        ctx.lineTo(a.topX, a.topY);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. 完整 3D 起伏稜線底線
+      ctx.save();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      projected.forEach((pr, i) => {
+        if (i === 0) ctx.moveTo(pr.topX, pr.topY);
+        else ctx.lineTo(pr.topX, pr.topY);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. 已行進 3D 發光軌跡與立體標記柱
+      if (activeIdx >= 0 && projected[activeIdx]) {
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.85)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        projected.slice(0, activeIdx + 1).forEach((pr, i) => {
+          if (i === 0) ctx.moveTo(pr.topX, pr.topY);
+          else ctx.lineTo(pr.topX, pr.topY);
+        });
+        ctx.stroke();
+
+        const cur = projected[activeIdx];
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cur.baseX, cur.baseY);
+        ctx.lineTo(cur.topX, cur.topY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(cur.topX, cur.topY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     function updateHikeVideoFrame(peak, ratio) {
       if (!peak || !peak.gpx || !videoMapInstance) return;
       const pts = peak.gpx.points;
@@ -2534,6 +2664,9 @@
       videoMarker.setLatLng([curPt.lat, curPt.lng]);
       videoMapInstance.panTo([curPt.lat, curPt.lng], { animate: false });
 
+      const overlay = document.getElementById('video-3d-overlay-canvas');
+      render3DTerrainOverlay(overlay, pts, eles, idx);
+
       let highestIdx = 0;
       eles.forEach((e, i) => {
         if (Number(e) > Number(eles[highestIdx])) highestIdx = i;
@@ -2545,7 +2678,7 @@
 
       document.getElementById('video-hud-title').textContent = peak.name;
       document.getElementById('video-hud-stats').textContent = `${distNow} • 海拔 ${curEle}m • ${pct}%`;
-      document.getElementById('video-hud-event').textContent = `${milestone}軌跡進度 ${pct}%`;
+      document.getElementById('video-hud-event').textContent = `${milestone}3D 地形飛越 ${pct}%`;
 
       const svg = document.getElementById('video-hud-ele-svg');
       if (svg && eles.length > 1) {
@@ -2589,12 +2722,12 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${peak.name}_軌跡回顧.webm`;
+            a.download = `${peak.name}_3D軌跡回顧.webm`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             URL.revokeObjectURL(url);
-            showToast('已匯出軌跡回顧影片');
+            showToast('已匯出 3D 軌跡回顧影片');
           };
           recorder.start();
         } catch (_) {
@@ -2604,6 +2737,9 @@
 
       const drawExportCanvas = ratio => {
         const pts = peak.gpx.points;
+        const eles = Array.isArray(peak.gpx.elevations) && peak.gpx.elevations.length === pts.length
+          ? peak.gpx.elevations
+          : pts.map(() => peak.peakAlt || 0);
         const idx = Math.min(pts.length - 1, Math.round(ratio * (pts.length - 1)));
         ctx.fillStyle = '#0f241d';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2614,42 +2750,49 @@
         const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
         const dLat = Math.max(0.0005, maxLat - minLat);
         const dLng = Math.max(0.0005, maxLng - minLng);
+        const minE = Math.min(...eles);
+        const maxE = Math.max(...eles);
+        const spanE = Math.max(10, maxE - minE);
 
-        const toXY = pt => {
-          const x = 40 + ((pt.lng - minLng) / dLng) * (canvas.width - 80);
-          const y = canvas.height - 65 - ((pt.lat - minLat) / dLat) * (canvas.height - 130);
-          return [x, y];
+        const to3D = (pt, eleVal) => {
+          const baseX = 45 + ((pt.lng - minLng) / dLng) * (canvas.width - 90);
+          const baseY = canvas.height - 65 - ((pt.lat - minLat) / dLat) * (canvas.height - 135);
+          const lift = ((Number(eleVal || 0) - minE) / spanE) * 42;
+          return { baseX, baseY, x: baseX + lift * 0.15, y: baseY - lift };
         };
 
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        pts.forEach((p, i) => {
-          const [x, y] = toXY(p);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = to3D(pts[i], eles[i]);
+          const b = to3D(pts[i + 1], eles[i + 1]);
+          ctx.fillStyle = i <= idx ? 'rgba(251, 191, 36, 0.35)' : 'rgba(148, 163, 184, 0.16)';
+          ctx.beginPath();
+          ctx.moveTo(a.baseX, a.baseY);
+          ctx.lineTo(b.baseX, b.baseY);
+          ctx.lineTo(b.x, b.y);
+          ctx.lineTo(a.x, a.y);
+          ctx.closePath();
+          ctx.fill();
+        }
 
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 5;
         ctx.beginPath();
         pts.slice(0, idx + 1).forEach((p, i) => {
-          const [x, y] = toXY(p);
+          const { x, y } = to3D(p, eles[i]);
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
         ctx.stroke();
 
-        const [mx, my] = toXY(pts[idx]);
+        const cur3D = to3D(pts[idx], eles[idx]);
         ctx.fillStyle = '#10b981';
         ctx.beginPath();
-        ctx.arc(mx, my, 7, 0, Math.PI * 2);
+        ctx.arc(cur3D.x, cur3D.y, 8, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(`${peak.name} (${Math.round(ratio * 100)}%)`, 24, 34);
+        ctx.fillText(`${peak.name} • 海拔 ${Math.round(eles[idx] || 0)}m (${Math.round(ratio * 100)}%)`, 24, 34);
       };
 
       const step = now => {
@@ -2854,6 +2997,14 @@
         document.getElementById(`tab-${t}`).classList.add('hidden');
       });
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      if (tab === 'plan') {
+        state.planCalExpanded = true;
+        renderPlanner();
+      } else if (tab === 'logbook') {
+        state.hikeCalExpanded = true;
+        renderLogbook();
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tab) {
