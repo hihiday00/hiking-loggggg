@@ -65,11 +65,11 @@
     }
     /* 手機底部手勢條與圓角安全留白 */
     .safe-bottom-nav {
-      bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+      bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
       padding-bottom: 0.25rem;
     }
     .safe-main-pad {
-      padding-bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
@@ -186,38 +186,24 @@
           </div>
         </div>
 
-        <!-- 3. 台灣小百岳 001~100 與百岳完登進度 -->
-        <div class="bg-white rounded-2xl border border-stonewarm-200 p-3.5 shadow-sm space-y-3">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
-                <span class="text-xs font-black text-pine-950">台灣小百岳完登進度</span>
-              </div>
-              <button onclick="openXbyModal()" class="text-xs font-extrabold text-pine-800 bg-pine-50 hover:bg-pine-100 px-2.5 py-1 rounded-lg border border-pine-200 flex items-center gap-1">
-                <span>名錄與地圖</span>
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-              </button>
+        <!-- 3. 台灣小百岳 001~100 完登進度條 -->
+        <div class="bg-white rounded-2xl border border-stonewarm-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
+              <span class="text-xs font-black text-pine-950">台灣小百岳完登進度</span>
             </div>
-            <div class="flex items-baseline justify-between text-xs">
-              <span class="font-bold text-slate-600">已完成 <span id="xby-done-count" class="text-base font-black text-pine-950">0</span> / 100 座</span>
-              <span id="xby-pct-label" class="font-extrabold text-amber-700">0%</span>
-            </div>
-            <div class="w-full bg-stonewarm-100 h-2.5 rounded-full overflow-hidden border border-stonewarm-200">
-              <div id="xby-progress-bar" class="bg-emerald-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-stonewarm-200/80 flex items-center justify-between gap-2">
-            <div class="text-xs">
-              <span class="font-black text-pine-950">百岳完登進度：</span>
-              <span id="baiyue-done-count" class="font-black text-amber-700">0</span>
-              <span class="text-slate-500 font-bold">/ 100 座</span>
-            </div>
-            <button onclick="openBaiyueModal()" class="text-[11px] font-extrabold text-amber-900 bg-amber-100 hover:bg-amber-200 px-2.5 py-1 rounded-lg border border-amber-300 flex items-center gap-1">
-              <span>百岳名錄</span>
+            <button onclick="openXbyModal()" class="text-xs font-extrabold text-pine-800 bg-pine-50 hover:bg-pine-100 px-2.5 py-1 rounded-lg border border-pine-200 flex items-center gap-1">
+              <span>名錄與地圖</span>
               <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
             </button>
+          </div>
+          <div class="flex items-baseline justify-between text-xs">
+            <span class="font-bold text-slate-600">已完成 <span id="xby-done-count" class="text-base font-black text-pine-950">0</span> / 100 座</span>
+            <span id="xby-pct-label" class="font-extrabold text-amber-700">0%</span>
+          </div>
+          <div class="w-full bg-stonewarm-100 h-2.5 rounded-full overflow-hidden border border-stonewarm-200">
+            <div id="xby-progress-bar" class="bg-emerald-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
 
@@ -337,7 +323,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-black text-pine-950">爬過的山 • 完登紀錄簿</h2>
-            <p class="text-xs text-slate-500">月曆預設展開可左右滑動，支援 GPX 航點與多張照片</p>
+            <p class="text-xs text-slate-500">月曆預設展開可左右滑動，支援 GPX 與多張照片</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 active:scale-95 transition text-pine-950 text-xs font-extrabold px-2.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1">
@@ -437,20 +423,14 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-stonewarm-200 p-4 space-y-3 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-xl bg-pine-50 text-pine-800 flex items-center justify-center">
-                <i data-lucide="database-backup" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <h3 class="text-sm font-black text-pine-950">手機資料備份與還原</h3>
-                <p id="storage-usage-text" class="text-[11px] text-slate-500">本機儲存使用量計算中...</p>
-              </div>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-pine-50 text-pine-800 flex items-center justify-center">
+              <i data-lucide="database-backup" class="w-4 h-4"></i>
             </div>
-          </div>
-
-          <div class="w-full bg-stonewarm-100 h-2 rounded-full overflow-hidden border border-stonewarm-200">
-            <div id="storage-usage-bar" class="bg-pine-700 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+            <div>
+              <h3 class="text-sm font-black text-pine-950">手機資料備份與還原</h3>
+              <p class="text-[11px] text-slate-500">資料皆保留於本機，建議定期匯出備份</p>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -470,7 +450,7 @@
 
     </main>
 
-    <!-- 底部四分頁導覽列（懸浮膠囊＋安全留白，避免貼底被切到） -->
+    <!-- 底部四分頁導覽列 -->
     <nav class="fixed left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[456px] bg-white/95 backdrop-blur-md border border-stonewarm-200 rounded-2xl grid grid-cols-4 overflow-hidden z-30 shadow-[0_8px_24px_rgba(15,36,29,0.16)] safe-bottom-nav">
       <button onclick="switchTab('home')" data-tab="home" class="nav-btn py-2.5 flex flex-col items-center justify-center gap-1 bg-pine-900 text-white transition">
         <i data-lucide="compass" class="w-5 h-5"></i>
@@ -575,7 +555,7 @@
           <input type="hidden" id="hf-from-plan-id" />
 
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <div class="text-[11px] text-pine-950 font-bold">匯入 GPX 自動解析分段、航點、小百岳與百岳</div>
+            <div class="text-[11px] text-pine-950 font-bold">匯入 GPX 可自動帶入數據並偵測小百岳／百岳</div>
             <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-pine-950 text-xs font-extrabold px-2.5 py-1.5 rounded-lg shrink-0">
               匯入 GPX
               <input type="file" accept=".gpx,application/gpx+xml,text/xml" onchange="handleGpxImportFromModal(event)" class="hidden" />
@@ -632,7 +612,7 @@
 
           <div class="bg-stonewarm-100 border border-stonewarm-200 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-pine-900">山行照片（可選多張，自動壓縮省空間）</span>
+              <span class="text-xs font-extrabold text-pine-900">山行照片（可選多張）</span>
               <label class="cursor-pointer bg-pine-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">
                 + 選擇照片
                 <input type="file" accept="image/*" multiple onchange="handleHikePhotosSelected(event)" class="hidden" />
@@ -816,6 +796,7 @@
           <button onclick="closeVideoReviewModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
         </div>
         <div class="p-3.5 space-y-2.5 text-xs">
+          <!-- 真實地形底圖 + 起伏山體等高線／陰影與 3D 高度抬升軌跡 -->
           <div class="relative rounded-2xl overflow-hidden border border-stonewarm-200 bg-pine-950" style="height: 17rem;">
             <div id="hike-video-leaflet-map" class="w-full h-full z-10 opacity-85"></div>
             <canvas id="video-3d-overlay-canvas" class="absolute inset-0 w-full h-full z-15 pointer-events-none"></canvas>
@@ -848,23 +829,6 @@
             <button type="button" onclick="playHikeVideoPreview(false)" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">▶ 播放飛越預覽</button>
             <button type="button" id="video-record-btn" onclick="playHikeVideoPreview(true)" class="py-2.5 rounded-xl bg-pine-900 hover:bg-pine-800 text-amber-300 font-extrabold">⏺ 錄製並下載影片</button>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== MODAL K: 台灣百岳名錄與完登進度 ==================== -->
-    <div id="baiyue-modal" class="fixed inset-0 bg-pine-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-      <div class="bg-white w-full max-w-[440px] rounded-2xl overflow-hidden shadow-2xl border border-stonewarm-200">
-        <div class="bg-pine-900 text-white px-4 py-3.5 flex items-center justify-between">
-          <div>
-            <h3 class="font-black text-base">台灣百岳名錄（100 座）</h3>
-            <p id="baiyue-modal-sub" class="text-[11px] text-amber-300 font-bold">已完登 0 / 100 座</p>
-          </div>
-          <button onclick="closeBaiyueModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
-        </div>
-        <div class="p-3.5 space-y-2.5 max-h-[82vh] overflow-y-auto text-xs">
-          <input id="baiyue-search-input" type="text" oninput="renderBaiyueModalList()" placeholder="搜尋百岳名稱（如：玉山、雪山、合歡）..." class="w-full bg-stonewarm-100 border border-stonewarm-200 rounded-xl px-3 py-2" />
-          <div id="baiyue-list-container" class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5"></div>
         </div>
       </div>
     </div>
@@ -1031,22 +995,9 @@
       { id: '100', name: '阿姆坪山', alt: 450, region: '北部', lat: 24.8356, lng: 121.3128 }
     ];
 
-    // 台灣百岳代表名錄（共 100 座，供自動偵測與完登進度檢視）
-    const BAI_YUE_LIST = [
-      { id: '001', name: '玉山主峰', alt: 3952 }, { id: '002', name: '玉山東峰', alt: 3869 }, { id: '003', name: '玉山北峰', alt: 3858 },
-      { id: '004', name: '玉山西峰', alt: 3518 }, { id: '005', name: '玉山南峰', alt: 3844 }, { id: '006', name: '雪山主峰', alt: 3886 },
-      { id: '007', name: '雪山東峰', alt: 3201 }, { id: '008', name: '雪山北峰', alt: 3703 }, { id: '009', name: '雪山西峰', alt: 3261 },
-      { id: '010', name: '雪山南峰', alt: 3505 }, { id: '011', name: '大霸尖山', alt: 3492 }, { id: '012', name: '小霸尖山', alt: 3445 },
-      { id: '013', name: '合歡山主峰', alt: 3417 }, { id: '014', name: '合歡山東峰', alt: 3421 }, { id: '015', name: '合歡山北峰', alt: 3422 },
-      { id: '016', name: '合歡山西峰', alt: 3145 }, { id: '017', name: '石門山', alt: 3237 }, { id: '018', name: '奇萊主峰', alt: 3560 },
-      { id: '019', name: '奇萊北峰', alt: 3607 }, { id: '020', name: '奇萊南峰', alt: 3358 }, { id: '021', name: '南華山', alt: 3184 },
-      { id: '022', name: '南湖大山', alt: 3742 }, { id: '023', name: '南湖東峰', alt: 3632 }, { id: '024', name: '南湖南峰', alt: 3516 },
-      { id: '025', name: '中央尖山', alt: 3703 }, { id: '026', name: '秀姑巒山', alt: 3825 }, { id: '027', name: '馬博拉斯山', alt: 3785 },
-      { id: '028', name: '北大武山', alt: 3092 }, { id: '029', name: '關山', alt: 3668 }, { id: '030', name: '向陽山', alt: 3603 },
-      { id: '031', name: '三叉山', alt: 3496 }, { id: '032', name: '畢祿山', alt: 3371 }, { id: '033', name: '羊頭山', alt: 3035 },
-      { id: '034', name: '郡大山', alt: 3265 }, { id: '035', name: '鹿山', alt: 2981 }, { id: '036', name: '東郡大山', alt: 3619 },
-      { id: '037', name: '無明山', alt: 3451 }, { id: '038', name: '甘薯峰', alt: 3158 }, { id: '039', name: '卑南主山', alt: 3295 },
-      { id: '040', name: '太魯閣大山', alt: 3283 }
+    const BAIYUE_KEYWORDS = [
+      '玉山', '雪山', '合歡', '奇萊', '南湖', '中央尖', '嘉明湖', '北大武', '秀姑巒',
+      '馬博拉斯', '關山', '向陽', '畢祿', '羊頭', '郡大山', '鹿山', '東郡', '無明', '甘薯'
     ];
 
     function normalizeMountainName(str) {
@@ -1065,19 +1016,6 @@
       ) || null;
     }
 
-    function findMatchingBaiYue(nameStr, peakAlt = null) {
-      const clean = normalizeMountainName(nameStr);
-      const byMatch = BAI_YUE_LIST.find(m =>
-        (nameStr && nameStr.includes(m.name)) ||
-        (clean && (clean.includes(m.name) || m.name.includes(clean)))
-      );
-      if (byMatch) return byMatch;
-      if (peakAlt !== null && peakAlt !== '' && !Number.isNaN(Number(peakAlt)) && Number(peakAlt) >= 3000) {
-        return { id: '3000+', name: clean || nameStr, alt: Number(peakAlt) };
-      }
-      return null;
-    }
-
     function detectMountainCategory({ name = '', peakAlt = null, distance = null }) {
       const n = String(name || '');
       const altNum = peakAlt !== null && peakAlt !== '' && !Number.isNaN(Number(peakAlt)) ? Number(peakAlt) : null;
@@ -1086,7 +1024,7 @@
       if (n.includes('縱走') || n.includes('連走') || (distNum !== null && distNum >= 12)) {
         return '縱走';
       }
-      if ((altNum !== null && altNum >= 3000) || findMatchingBaiYue(n, altNum)) {
+      if ((altNum !== null && altNum >= 3000) || BAIYUE_KEYWORDS.some(k => n.includes(k))) {
         return '百岳';
       }
       if (altNum !== null && altNum >= 1500) {
@@ -1164,7 +1102,6 @@
             emergency: parsed.emergency || { name: '', phone: '', insurance: '' },
             note: typeof parsed.note === 'string' ? parsed.note : '',
             completedXbyIds: Array.isArray(parsed.completedXbyIds) ? parsed.completedXbyIds : [],
-            completedBaiyueIds: Array.isArray(parsed.completedBaiyueIds) ? parsed.completedBaiyueIds : [],
             hikeFilter: '全部',
             planCalMonth: getTodayISO().slice(0, 7),
             planCalExpanded: true,
@@ -1186,7 +1123,6 @@
         emergency: { name: '', phone: '', insurance: '' },
         note: '',
         completedXbyIds: [],
-        completedBaiyueIds: [],
         hikeFilter: '全部',
         planCalMonth: getTodayISO().slice(0, 7),
         planCalExpanded: true,
@@ -1219,31 +1155,11 @@
           power: state.power,
           emergency: state.emergency,
           note: state.note,
-          completedXbyIds: state.completedXbyIds,
-          completedBaiyueIds: state.completedBaiyueIds
+          completedXbyIds: state.completedXbyIds
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
       } catch (_) {
-        showToast('本機儲存空間已滿，建議減少照片或匯出 JSON 備份');
-      }
-      updateStorageUsageUI();
-    }
-
-    function updateStorageUsageUI() {
-      const txtEl = document.getElementById('storage-usage-text');
-      const barEl = document.getElementById('storage-usage-bar');
-      if (!txtEl || !barEl) return;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || '';
-        const kb = (new Blob([raw]).size / 1024).toFixed(1);
-        const pct = Math.min(100, Math.round((Number(kb) / 5120) * 100));
-        txtEl.textContent = `本機儲存已用約 ${kb} KB（建議上限約 5 MB）`;
-        barEl.style.width = `${pct}%`;
-        barEl.className = pct > 80
-          ? 'bg-red-500 h-full rounded-full transition-all duration-300'
-          : 'bg-pine-700 h-full rounded-full transition-all duration-300';
-      } catch (_) {
-        txtEl.textContent = '資料皆保留於本機，建議定期匯出備份';
+        showToast('本機儲存空間已滿，部分照片可能未存入');
       }
     }
 
@@ -1254,29 +1170,14 @@
       setTimeout(() => el.classList.add('opacity-0'), 2500);
     }
 
-    function syncPeaksFromHike(nameStr, peakAlt = null, notify = false) {
-      const xby = findMatchingXiaoBaiYue(nameStr);
-      let addedXby = false;
-      if (xby && !state.completedXbyIds.includes(xby.id)) {
-        state.completedXbyIds.push(xby.id);
-        addedXby = true;
-      }
-      const by = findMatchingBaiYue(nameStr, peakAlt);
-      let addedBy = false;
-      if (by && by.id !== '3000+' && !state.completedBaiyueIds.includes(by.id)) {
-        state.completedBaiyueIds.push(by.id);
-        addedBy = true;
-      }
-      if (addedXby || addedBy) {
+    function syncXiaoBaiYueFromHikeName(nameStr, notify = false) {
+      const matched = findMatchingXiaoBaiYue(nameStr);
+      if (matched && !state.completedXbyIds.includes(matched.id)) {
+        state.completedXbyIds.push(matched.id);
         persistState();
-        if (notify) {
-          const msg = addedXby
-            ? `已自動勾選小百岳 #${xby.id} ${xby.name}`
-            : `已自動勾選百岳 #${by.id} ${by.name}`;
-          showToast(msg);
-        }
+        if (notify) showToast(`已自動勾選台灣小百岳 #${matched.id} ${matched.name}`);
       }
-      return { xby, by };
+      return matched;
     }
 
     // ==================== 初始化與渲染 ====================
@@ -1292,7 +1193,6 @@
       renderPlanner();
       renderLogbook();
       renderGearSection();
-      updateStorageUsageUI();
       lucide.createIcons();
     }
 
@@ -1341,9 +1241,6 @@
       document.getElementById('xby-done-count').textContent = xbyCount;
       document.getElementById('xby-pct-label').textContent = `${xbyCount}%`;
       document.getElementById('xby-progress-bar').style.width = `${xbyCount}%`;
-
-      const byCount = state.completedBaiyueIds.length;
-      document.getElementById('baiyue-done-count').textContent = byCount;
 
       const totalG = state.gear.length;
       const doneG = state.gear.filter(g => g.checked).length;
@@ -1945,7 +1842,7 @@
       openHikeModal(null, plan);
     }
 
-    // ==================== 3. 爬過的山、月曆、GPX 航點、摘要複製與歷次對比 ====================
+    // ==================== 3. 爬過的山、月曆、GPX、照片與歷次對比 ====================
     function shiftHikeMonth(delta) {
       state.hikeCalMonth = shiftYM(state.hikeCalMonth, delta);
       state.hikeCalExpanded = true;
@@ -1991,33 +1888,6 @@
         case '縱走': return 'bg-sky-100 text-sky-900 border border-sky-300';
         default: return 'bg-stonewarm-200 text-stonewarm-800';
       }
-    }
-
-    function copyHikeSummary(hikeId) {
-      const h = state.hikes.find(item => item.id === hikeId);
-      if (!h) return;
-      const badgeInfo = buildPeakBadgeSummary(h.name, h.peakAlt, h.category);
-      const lines = [
-        `⛰️ ${h.name}（${h.date}）`,
-        badgeInfo ? `🏷️ ${badgeInfo}｜${h.category}` : `🏷️ ${h.category}`,
-        `📏 里程 ${h.distance} km｜爬升 +${h.elevation} m${h.peakAlt ? `｜最高 ${h.peakAlt}m` : ''}${h.duration ? `｜耗時 ${h.duration}` : ''}`,
-        h.weather ? `🌤️ ${h.weather}` : '',
-        h.notes ? `📝 ${h.notes}` : ''
-      ].filter(Boolean).join('\n');
-
-      const ta = document.createElement('textarea');
-      ta.value = lines;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('已複製山行摘要');
-      } catch (_) {
-        showToast('無法自動複製，請手動選取');
-      }
-      ta.remove();
     }
 
     function renderLogbook() {
@@ -2069,10 +1939,9 @@
           const matchDate = !state.hikeCalSelectedDate || h.date === state.hikeCalSelectedDate;
           const matchCat = state.hikeFilter === '全部' || h.category === state.hikeFilter;
           const xbyMatch = findMatchingXiaoBaiYue(h.name);
-          const byMatch = findMatchingBaiYue(h.name, h.peakAlt);
-          const tagText = `${xbyMatch ? `小百岳 ${xbyMatch.id} ${xbyMatch.name}` : ''} ${byMatch ? `百岳 ${byMatch.name}` : ''}`;
+          const xbyText = xbyMatch ? `小百岳 ${xbyMatch.id} ${xbyMatch.name}` : '';
           const matchKw = h.name.toLowerCase().includes(kw) ||
-                          tagText.toLowerCase().includes(kw) ||
+                          xbyText.toLowerCase().includes(kw) ||
                           (h.notes && h.notes.toLowerCase().includes(kw)) ||
                           (h.weather && h.weather.toLowerCase().includes(kw));
           return matchDate && matchCat && matchKw;
@@ -2088,16 +1957,9 @@
         const key = normalizeMountainName(h.name) || h.name;
         const visits = visitMap[key] || [h];
         const xbyMatch = findMatchingXiaoBaiYue(h.name);
-        const byMatch = findMatchingBaiYue(h.name, h.peakAlt);
         const photosHtml = Array.isArray(h.photos) && h.photos.length
           ? `<div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
                ${h.photos.map(src => `<img src="${src}" alt="${h.name}" class="w-20 h-20 object-cover rounded-xl border border-stonewarm-200 shrink-0" />`).join('')}
-             </div>`
-          : '';
-
-        const wptHtml = h.gpx && Array.isArray(h.gpx.waypoints) && h.gpx.waypoints.length
-          ? `<div class="flex flex-wrap gap-1 pt-0.5">
-               ${h.gpx.waypoints.slice(0, 6).map(w => `<span class="text-[10px] font-bold bg-stonewarm-100 text-pine-900 px-2 py-0.5 rounded-md border border-stonewarm-200">📍 ${w.name}${w.ele ? ` (${w.ele}m)` : ''}</span>`).join('')}
              </div>`
           : '';
 
@@ -2108,15 +1970,11 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${getCategoryBadge(h.category)}">${h.category}</span>
                   ${xbyMatch ? `<span class="text-[10px] font-black bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">小百岳 #${xbyMatch.id} ${xbyMatch.name}</span>` : ''}
-                  ${byMatch ? `<span class="text-[10px] font-black bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">百岳${byMatch.id !== '3000+' ? ` #${byMatch.id}` : ''}</span>` : ''}
                   <span class="text-xs font-bold text-slate-500">${h.date} (${formatShortDateWithDay(h.date).split(' ')[1] || ''})</span>
                 </div>
                 <h3 class="text-base font-black text-pine-950 mt-1">${h.name}</h3>
               </div>
-              <div class="flex items-center gap-0.5 shrink-0">
-                <button onclick="copyHikeSummary('${h.id}')" title="複製分享摘要" class="p-1.5 text-slate-400 hover:text-pine-800 transition">
-                  <i data-lucide="copy" class="w-4 h-4"></i>
-                </button>
+              <div class="flex items-center gap-1 shrink-0">
                 <button onclick="openHikeModal('${h.id}')" title="編輯紀錄" class="p-1.5 text-slate-400 hover:text-pine-800 transition">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
@@ -2145,7 +2003,6 @@
               </div>
             </div>
 
-            ${wptHtml}
             ${photosHtml}
 
             <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
@@ -2213,13 +2070,12 @@
         document.getElementById('hf-category').value = cat;
       }
       const xby = findMatchingXiaoBaiYue(name);
-      const by = findMatchingBaiYue(name, alt);
       const hintEl = document.getElementById('hf-detect-hint');
-      const tags = [];
-      if (xby) tags.push(`小百岳 #${xby.id} ${xby.name}`);
-      if (by) tags.push(`百岳${by.id !== '3000+' ? ` #${by.id} ${by.name}` : ''}`);
-      if (tags.length) {
-        hintEl.textContent = `已偵測 ${tags.join(' / ')} • 自動分類：${cat}`;
+      const altNum = alt !== '' ? Number(alt) : null;
+      if (xby) {
+        hintEl.textContent = `已偵測小百岳 #${xby.id} ${xby.name}（${xby.alt}m）• 自動分類：${cat}`;
+      } else if ((altNum !== null && altNum >= 3000) || cat === '百岳') {
+        hintEl.textContent = `已偵測百岳 • 自動分類：${cat}`;
       } else if (name || alt) {
         hintEl.textContent = `自動偵測分類：${cat}`;
       } else {
@@ -2246,7 +2102,7 @@
       renderDraftPhotosPreview();
     }
 
-    function compressImageFileToDataURL(file, maxSide = 840, quality = 0.68) {
+    function compressImageFileToDataURL(file, maxSide = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = evt => {
@@ -2292,14 +2148,9 @@
       showToast(`已加入 ${files.length} 張照片`);
     }
 
-    // 支援多段航跡（trkseg）與航點（wpt）解析
     function parseGpxXmlText(xmlText, fallbackName = 'GPX 路線') {
       const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
-      const trksegs = Array.from(xml.getElementsByTagName('trkseg'));
-      const trkpts = trksegs.length
-        ? trksegs.flatMap(seg => Array.from(seg.getElementsByTagName('trkpt')))
-        : Array.from(xml.getElementsByTagName('trkpt'));
-
+      const trkpts = Array.from(xml.getElementsByTagName('trkpt'));
       const points = [];
       const elevations = [];
       const times = [];
@@ -2332,20 +2183,6 @@
         elevations.push(Number.isNaN(ele) ? 0 : Math.round(ele));
       });
 
-      const waypoints = Array.from(xml.getElementsByTagName('wpt')).map(w => {
-        const lat = parseFloat(w.getAttribute('lat'));
-        const lng = parseFloat(w.getAttribute('lon'));
-        const wNameNode = w.getElementsByTagName('name')[0];
-        const wEleNode = w.getElementsByTagName('ele')[0];
-        const wEle = wEleNode ? Math.round(parseFloat(wEleNode.textContent)) : null;
-        return {
-          lat,
-          lng,
-          name: (wNameNode && wNameNode.textContent.trim()) || '航點',
-          ele: Number.isNaN(wEle) ? null : wEle
-        };
-      }).filter(w => !Number.isNaN(w.lat) && !Number.isNaN(w.lng));
-
       const nameNode = xml.getElementsByTagName('name')[0];
       const rawName = (nameNode && nameNode.textContent.trim()) || fallbackName.replace(/\.gpx$/i, '');
       const firstTime = times.find(Boolean) || '';
@@ -2359,8 +2196,6 @@
         points,
         elevations,
         times,
-        waypoints,
-        segmentCount: Math.max(1, trksegs.length),
         name: rawName,
         date: dateStr,
         peakAlt: maxAlt,
@@ -2372,11 +2207,10 @@
 
     function buildPeakBadgeSummary(nameStr, peakAlt, cat) {
       const xby = findMatchingXiaoBaiYue(nameStr);
-      const by = findMatchingBaiYue(nameStr, peakAlt);
-      const isBaiyue = cat === '百岳' || !!by;
+      const isBaiyue = cat === '百岳' || (peakAlt !== null && Number(peakAlt) >= 3000);
       const tags = [];
       if (xby) tags.push(`小百岳 #${xby.id} ${xby.name}`);
-      if (isBaiyue) tags.push(`百岳${by && by.id !== '3000+' ? ` #${by.id} ${by.name}` : ''}`);
+      if (isBaiyue) tags.push('百岳');
       return tags.join(' / ');
     }
 
@@ -2392,12 +2226,7 @@
             e.target.value = '';
             return;
           }
-          draftHikeGpx = {
-            points: parsed.points,
-            elevations: parsed.elevations,
-            times: parsed.times,
-            waypoints: parsed.waypoints
-          };
+          draftHikeGpx = { points: parsed.points, elevations: parsed.elevations, times: parsed.times };
           document.getElementById('hf-name').value = parsed.name;
           document.getElementById('hf-date').value = parsed.date;
           if (parsed.peakAlt !== null) document.getElementById('hf-alt').value = parsed.peakAlt;
@@ -2407,8 +2236,7 @@
           autoDetectHikeCategoryAndPeak();
           const cat = detectMountainCategory({ name: parsed.name, peakAlt: parsed.peakAlt, distance: parsed.distance });
           const badgeInfo = buildPeakBadgeSummary(parsed.name, parsed.peakAlt, cat);
-          const extraInfo = parsed.waypoints.length ? `・${parsed.waypoints.length} 個航點` : '';
-          showToast(badgeInfo ? `已帶入 GPX（${badgeInfo}${extraInfo}）` : `已帶入 GPX 數據${extraInfo}`);
+          showToast(badgeInfo ? `已帶入 GPX（${badgeInfo}）` : '已帶入 GPX 數據');
         } catch (_) {
           showToast('GPX 檔案解析失敗');
         }
@@ -2447,17 +2275,12 @@
             weather: '',
             notes: badgeInfo ? `GPX 自動偵測：${badgeInfo}` : '由 GPX 自動解析建立',
             photos: [],
-            gpx: {
-              points: parsed.points,
-              elevations: parsed.elevations,
-              times: parsed.times,
-              waypoints: parsed.waypoints
-            }
+            gpx: { points: parsed.points, elevations: parsed.elevations, times: parsed.times }
           };
           state.hikes.unshift(newRecord);
           state.hikeCalMonth = parsed.date.slice(0, 7);
           state.hikeCalExpanded = true;
-          syncPeaksFromHike(parsed.name, parsed.peakAlt, false);
+          syncXiaoBaiYueFromHikeName(parsed.name, false);
           persistState();
           renderAll();
           showToast(
@@ -2573,7 +2396,7 @@
 
       state.hikeCalMonth = record.date.slice(0, 7);
       state.hikeCalExpanded = true;
-      syncPeaksFromHike(record.name, record.peakAlt, true);
+      syncXiaoBaiYueFromHikeName(record.name, true);
       persistState();
       closeHikeModal();
       renderAll();
@@ -2586,7 +2409,7 @@
       showToast('已刪除該筆紀錄');
     }
 
-    // ==================== 台灣小百岳與百岳名錄 ====================
+    // ==================== 台灣小百岳名錄與地圖 ====================
     function openXbyModal() {
       const m = document.getElementById('xby-modal');
       m.classList.remove('hidden');
@@ -2661,53 +2484,6 @@
       persistState();
       renderDashboard();
       renderXbyModalList();
-    }
-
-    function openBaiyueModal() {
-      const m = document.getElementById('baiyue-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      renderBaiyueModalList();
-    }
-
-    function closeBaiyueModal() {
-      const m = document.getElementById('baiyue-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function renderBaiyueModalList() {
-      const kw = (document.getElementById('baiyue-search-input').value || '').trim().toLowerCase();
-      document.getElementById('baiyue-modal-sub').textContent = `已完登 ${state.completedBaiyueIds.length} / 100 座`;
-
-      const items = BAI_YUE_LIST.filter(m =>
-        !kw || m.id.includes(kw) || m.name.toLowerCase().includes(kw)
-      );
-
-      document.getElementById('baiyue-list-container').innerHTML = items.map(m => {
-        const checked = state.completedBaiyueIds.includes(m.id);
-        return `
-          <div onclick="toggleBaiyueCheck('${m.id}')" class="cursor-pointer flex items-center justify-between p-2 rounded-xl border ${
-            checked ? 'bg-amber-50 border-amber-300' : 'bg-white border-stonewarm-200'
-          }">
-            <div class="flex items-center gap-2">
-              <input type="checkbox" ${checked ? 'checked' : ''} class="pointer-events-none accent-amber-600" />
-              <span class="font-black text-pine-950">#${m.id} ${m.name}</span>
-              <span class="text-[10px] text-slate-400">${m.alt}m</span>
-            </div>
-            <span class="text-[10px] font-bold ${checked ? 'text-amber-800' : 'text-slate-400'}">${checked ? '已完登' : '未完登'}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleBaiyueCheck(id) {
-      const idx = state.completedBaiyueIds.indexOf(id);
-      if (idx === -1) state.completedBaiyueIds.push(id);
-      else state.completedBaiyueIds.splice(idx, 1);
-      persistState();
-      renderDashboard();
-      renderBaiyueModalList();
     }
 
     // ==================== 地形起伏與 3D 軌跡飛越回顧影片 ====================
@@ -2787,6 +2563,7 @@
       }
     }
 
+    // 繪製帶有起伏山稜坡面、等高線紋理、山體陰影與 3D 高度抬升軌跡的地形畫面
     function renderTerrainAnd3DTrackOverlay(canvas, pts, eles, activeIdx) {
       if (!canvas || !videoMapInstance || !pts || pts.length < 2) return;
       const ctx = canvas.getContext('2d');
@@ -2812,12 +2589,14 @@
         };
       });
 
+      // 1. 地形起伏山體陰影與等高線波紋（沿軌跡高低起伏生成山脊與谷地感）
       ctx.save();
       for (let i = 0; i < projected.length - 1; i++) {
         const a = projected[i];
         const b = projected[i + 1];
         const ridgeHeight = 16 + ((a.normEle + b.normEle) * 0.5) * 44;
 
+        // 山體起伏坡面漸層（向右下投射陰影呈現山谷立體感）
         const grad = ctx.createLinearGradient(a.topX, a.topY - ridgeHeight, b.baseX + 24, b.baseY + 26);
         grad.addColorStop(0, 'rgba(34, 197, 94, 0.22)');
         grad.addColorStop(0.55, 'rgba(20, 83, 45, 0.28)');
@@ -2832,6 +2611,7 @@
         ctx.closePath();
         ctx.fill();
 
+        // 等高線起伏線條
         ctx.strokeStyle = 'rgba(240, 253, 244, 0.22)';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -2841,6 +2621,7 @@
       }
       ctx.restore();
 
+      // 2. 地面投影軌跡
       ctx.save();
       ctx.strokeStyle = 'rgba(15, 36, 29, 0.48)';
       ctx.lineWidth = 5.5;
@@ -2854,6 +2635,7 @@
       ctx.stroke();
       ctx.restore();
 
+      // 3. 3D 高度抬升側壁（連接地表投影與抬升後的稜線軌跡）
       ctx.save();
       for (let i = 0; i < projected.length - 1; i++) {
         const a = projected[i];
@@ -2869,6 +2651,7 @@
       }
       ctx.restore();
 
+      // 4. 完整起伏稜線底線與已飛越 3D 軌跡
       ctx.save();
       ctx.strokeStyle = 'rgba(241, 245, 249, 0.65)';
       ctx.lineWidth = 2.5;
@@ -2942,15 +2725,9 @@
       else if (Math.abs(idx - highestIdx) <= 1) milestone = '🏔️ 抵達本日最高點 · ';
       else if (idx >= pts.length - 1) milestone = '🎉 順利完成路線 · ';
 
-      let nearWpt = '';
-      if (Array.isArray(peak.gpx.waypoints) && peak.gpx.waypoints.length) {
-        const hit = peak.gpx.waypoints.find(w => calcHaversineKm(curPt, w) <= 0.12);
-        if (hit) nearWpt = `📍 經過航點：${hit.name} · `;
-      }
-
       document.getElementById('video-hud-title').textContent = peak.name;
       document.getElementById('video-hud-stats').textContent = `${distNow} • 海拔 ${curEle}m • ${pct}%`;
-      document.getElementById('video-hud-event').textContent = `${milestone}${nearWpt}地形起伏飛越 ${pct}%`;
+      document.getElementById('video-hud-event').textContent = `${milestone}地形起伏飛越 ${pct}%`;
 
       const svg = document.getElementById('video-hud-ele-svg');
       if (svg && eles.length > 1) {
@@ -3224,8 +3001,7 @@
         power: state.power,
         emergency: state.emergency,
         note: state.note,
-        completedXbyIds: state.completedXbyIds,
-        completedBaiyueIds: state.completedBaiyueIds
+        completedXbyIds: state.completedXbyIds
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3253,7 +3029,6 @@
           if (data.emergency) state.emergency = data.emergency;
           if (typeof data.note === 'string') state.note = data.note;
           if (Array.isArray(data.completedXbyIds)) state.completedXbyIds = data.completedXbyIds;
-          if (Array.isArray(data.completedBaiyueIds)) state.completedBaiyueIds = data.completedBaiyueIds;
           persistState();
           renderAll();
           showToast('成功還原備份資料！');
@@ -3278,8 +3053,6 @@
       } else if (tab === 'logbook') {
         state.hikeCalExpanded = true;
         renderLogbook();
-      } else if (tab === 'gear') {
-        updateStorageUsageUI();
       }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
