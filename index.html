@@ -78,6 +78,10 @@
     .safe-lightbox-bottom {
       padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     }
+    .safe-modal-overlay {
+      padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
+    }
     .relive-pin {
       width: 28px;
       height: 28px;
@@ -126,6 +130,11 @@
       align-items: center;
       cursor: pointer;
       transform: translate(-50%, -50%);
+      transition: transform 0.15s ease;
+    }
+    .county-pin-wrap:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 999 !important;
     }
     .route-callout-tag {
       background: rgba(255, 255, 255, 0.94);
@@ -460,7 +469,7 @@
         <div class="bg-white p-3 rounded-2xl border border-stonewarm-200 space-y-2.5 shadow-sm">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="hike-search" type="text" oninput="renderLogbook()" placeholder="搜尋山名、縣市、小百岳、百岳或心得..." class="w-full bg-stonewarm-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pine-700" />
+            <input id="hike-search" type="text" oninput="renderLogbook()" placeholder="搜尋山名、別名、縣市、小百岳或心得..." class="w-full bg-stonewarm-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pine-700" />
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="setHikeFilter('全部')" data-cat="全部" class="hike-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-pine-900 text-white shrink-0">全部</button>
@@ -860,11 +869,16 @@
         <!-- 主體區：制霸地圖＋縣市徽章輪播 + 可展開清單 / 照片牆 -->
         <div class="flex-1 relative overflow-hidden flex flex-col">
           <!-- 互動台灣制霸地圖 -->
-          <div id="conquest-map-wrap" class="relative flex-1 min-h-[240px]">
+          <div id="conquest-map-wrap" class="relative flex-1 min-h-[260px] bg-[#b8d8f0]">
             <div id="conquest-leaflet-map" class="w-full h-full z-10"></div>
-            <button type="button" onclick="resetConquestCountyFilter()" class="absolute top-2.5 right-2.5 z-20 bg-white/95 hover:bg-white text-pine-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full shadow-md border border-slate-200">
-              全台視角
-            </button>
+            <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+              <button type="button" onclick="resetConquestCountyFilter(true)" class="bg-white/95 hover:bg-white text-pine-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full shadow-md border border-slate-200">
+                含離島全景
+              </button>
+              <button type="button" onclick="resetConquestCountyFilter(false)" class="bg-pine-900 hover:bg-pine-800 text-amber-300 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full shadow-md">
+                台灣本島
+              </button>
+            </div>
           </div>
 
           <!-- 底部浮動縣市六角形徽章輪播區 -->
@@ -1004,8 +1018,8 @@
     </div>
 
     <!-- ==================== MODAL M: 圖二、圖三風格路線分析與分享圖卡 ==================== -->
-    <div id="route-analysis-modal" class="fixed inset-0 bg-pine-950/85 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
-      <div class="bg-[#f4f6f4] text-stonewarm-800 w-full max-w-[460px] h-[92vh] max-h-[820px] rounded-3xl overflow-hidden shadow-2xl border border-stonewarm-200 flex flex-col">
+    <div id="route-analysis-modal" class="fixed inset-0 bg-pine-950/85 backdrop-blur-xs z-50 hidden items-center justify-center px-2 sm:p-4 safe-modal-overlay">
+      <div class="bg-[#f4f6f4] text-stonewarm-800 w-full max-w-[460px] h-full max-h-[820px] rounded-3xl overflow-hidden shadow-2xl border border-stonewarm-200 flex flex-col">
         <!-- 頂部工具列（路線 / 圖層切換 / 匯出圖卡 / 完成） -->
         <div class="px-3.5 py-2.5 bg-white border-b border-stonewarm-200 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-1.5">
@@ -1151,134 +1165,134 @@
       }
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
-
-    // ==================== 逐號校正台灣小百岳 001～100 標準名錄（含台灣各縣市歸屬） ====================
+    // ==================== 逐號校正台灣小百岳 001～100 標準名錄（依據台北市山岳協會官方列表） ====================
     const XIAO_BAI_YUE_LIST = [
-      { id: '001', name: '大屯山', alt: 1092, county: '台北市', region: '北部', lat: 25.1767, lng: 121.5219 },
-      { id: '002', name: '七星山', alt: 1120, county: '台北市', region: '北部', lat: 25.1705, lng: 121.5536 },
-      { id: '003', name: '大武崙山', alt: 231, county: '基隆市', region: '北部', lat: 25.1567, lng: 121.7097 },
-      { id: '004', name: '槓子寮山', alt: 163, county: '基隆市', region: '北部', lat: 25.1436, lng: 121.7867 },
-      { id: '005', name: '觀音山', alt: 616, county: '新北市', region: '北部', lat: 25.1361, lng: 121.4267 },
-      { id: '006', name: '基隆山', alt: 588, county: '新北市', region: '北部', lat: 25.1181, lng: 121.8492 },
-      { id: '007', name: '紅淡山', alt: 210, county: '基隆市', region: '北部', lat: 25.1156, lng: 121.7517 },
-      { id: '008', name: '大崙頭山', alt: 476, county: '台北市', region: '北部', lat: 25.1072, lng: 121.5881 },
-      { id: '009', name: '劍潭山', alt: 153, county: '台北市', region: '北部', lat: 25.0839, lng: 121.5311 },
-      { id: '010', name: '五分山', alt: 757, county: '新北市', region: '北部', lat: 25.0706, lng: 121.7811 },
-      { id: '011', name: '姜子寮山', alt: 729, county: '基隆市', region: '北部', lat: 25.0619, lng: 121.7322 },
-      { id: '012', name: '汐止大尖山', alt: 460, county: '新北市', region: '北部', lat: 25.0481, lng: 121.6689 },
-      { id: '013', name: '南港山', alt: 375, county: '台北市', region: '北部', lat: 25.0267, lng: 121.5861 },
-      { id: '014', name: '土庫岳', alt: 389, county: '新北市', region: '北部', lat: 25.0211, lng: 121.6461 },
-      { id: '015', name: '大棟山', alt: 405, county: '新北市', region: '北部', lat: 24.9711, lng: 121.3672 },
-      { id: '016', name: '南勢角山', alt: 302, county: '新北市', region: '北部', lat: 24.9764, lng: 121.5003 },
-      { id: '017', name: '二格山', alt: 678, county: '新北市', region: '北部', lat: 24.9628, lng: 121.6061 },
-      { id: '018', name: '天上山', alt: 429, county: '新北市', region: '北部', lat: 24.9503, lng: 121.4511 },
-      { id: '019', name: '福德坑山', alt: 321, county: '桃園市', region: '北部', lat: 24.9189, lng: 121.3911 },
-      { id: '020', name: '獅仔頭山', alt: 858, county: '新北市', region: '北部', lat: 24.9061, lng: 121.4861 },
-      { id: '021', name: '金面山', alt: 667, county: '桃園市', region: '北部', lat: 24.8761, lng: 121.3189 },
-      { id: '022', name: '東眼山', alt: 1212, county: '桃園市', region: '北部', lat: 24.8317, lng: 121.4189 },
-      { id: '023', name: '溪洲山', alt: 577, county: '桃園市', region: '北部', lat: 24.8139, lng: 121.2511 },
-      { id: '024', name: '石門山', alt: 551, county: '桃園市', region: '北部', lat: 24.8031, lng: 121.2581 },
-      { id: '025', name: '石牛山', alt: 671, county: '新竹縣', region: '北部', lat: 24.7861, lng: 121.2389 },
-      { id: '026', name: '飛鳳山', alt: 423, county: '新竹縣', region: '北部', lat: 24.7853, lng: 121.1322 },
-      { id: '027', name: '十八尖山', alt: 132, county: '新竹市', region: '北部', lat: 24.7911, lng: 120.9858 },
-      { id: '028', name: '李崠山', alt: 1914, county: '新竹縣', region: '北部', lat: 24.6811, lng: 121.3189 },
-      { id: '029', name: '獅頭山', alt: 492, county: '苗栗縣', region: '北部', lat: 24.6486, lng: 121.0089 },
-      { id: '030', name: '五指山', alt: 1062, county: '新竹縣', region: '北部', lat: 24.6611, lng: 121.0911 },
-      { id: '031', name: '鵝公髻山', alt: 1579, county: '新竹縣', region: '北部', lat: 24.6022, lng: 121.0936 },
-      { id: '032', name: '向天湖山', alt: 1225, county: '苗栗縣', region: '北部', lat: 24.5397, lng: 120.9589 },
-      { id: '033', name: '仙山', alt: 967, county: '苗栗縣', region: '北部', lat: 24.5411, lng: 120.9458 },
-      { id: '034', name: '加里山', alt: 2220, county: '苗栗縣', region: '北部', lat: 24.5139, lng: 121.0119 },
-      { id: '035', name: '火炎山', alt: 602, county: '苗栗縣', region: '北部', lat: 24.3761, lng: 120.7311 },
-      { id: '036', name: '關刀山', alt: 889, county: '苗栗縣', region: '北部', lat: 24.3839, lng: 120.8228 },
-      { id: '037', name: '馬那邦山', alt: 1407, county: '苗栗縣', region: '北部', lat: 24.3761, lng: 120.9161 },
-      { id: '038', name: '鐵砧山', alt: 236, county: '台中市', region: '中部', lat: 24.3561, lng: 120.6311 },
-      { id: '039', name: '稍來山', alt: 2307, county: '台中市', region: '中部', lat: 24.2411, lng: 120.9611 },
-      { id: '040', name: '聚興山', alt: 500, county: '台中市', region: '中部', lat: 24.2061, lng: 120.7361 },
-      { id: '041', name: '頭嵙山', alt: 859, county: '台中市', region: '中部', lat: 24.1761, lng: 120.7858 },
-      { id: '042', name: '南觀音山', alt: 318, county: '台中市', region: '中部', lat: 24.1611, lng: 120.7311 },
-      { id: '043', name: '三汀山', alt: 480, county: '台中市', region: '中部', lat: 24.1358, lng: 120.7433 },
-      { id: '044', name: '大橫屏山', alt: 1206, county: '台中市', region: '中部', lat: 24.0839, lng: 120.8303 },
-      { id: '045', name: '阿罩霧山', alt: 249, county: '台中市', region: '中部', lat: 24.0619, lng: 120.7089 },
-      { id: '046', name: '九份二山', alt: 1174, county: '南投縣', region: '中部', lat: 23.9561, lng: 120.8461 },
-      { id: '047', name: '橫山', alt: 443, county: '南投縣', region: '中部', lat: 23.9108, lng: 120.6247 },
-      { id: '048', name: '松柏坑山', alt: 430, county: '彰化縣', region: '中部', lat: 23.8361, lng: 120.6311 },
-      { id: '049', name: '集集大山', alt: 1392, county: '南投縣', region: '中部', lat: 23.8567, lng: 120.7911 },
-      { id: '050', name: '後尖山', alt: 1008, county: '南投縣', region: '中部', lat: 23.8261, lng: 120.8961 },
-      { id: '051', name: '貓囒山', alt: 1020, county: '南投縣', region: '中部', lat: 23.8761, lng: 120.9111 },
-      { id: '052', name: '水社大山', alt: 2059, county: '南投縣', region: '中部', lat: 23.8475, lng: 120.9475 },
-      { id: '053', name: '鳳凰山', alt: 1698, county: '南投縣', region: '中部', lat: 23.6792, lng: 120.7931 },
-      { id: '054', name: '金柑樹山', alt: 2091, county: '南投縣', region: '中部', lat: 23.6461, lng: 120.7861 },
-      { id: '055', name: '石壁山', alt: 1751, county: '雲林縣', region: '中部', lat: 23.5914, lng: 120.7117 },
-      { id: '056', name: '雲嘉大尖山', alt: 1305, county: '雲林縣', region: '中部', lat: 23.5936, lng: 120.6431 },
-      { id: '057', name: '梨子腳山', alt: 1176, county: '嘉義縣', region: '南部', lat: 23.5672, lng: 120.6294 },
-      { id: '058', name: '獨立山', alt: 840, county: '嘉義縣', region: '南部', lat: 23.5314, lng: 120.6081 },
-      { id: '059', name: '大塔山', alt: 2663, county: '嘉義縣', region: '南部', lat: 23.5217, lng: 120.8089 },
-      { id: '060', name: '大凍山', alt: 1976, county: '嘉義縣', region: '南部', lat: 23.4972, lng: 120.7003 },
-      { id: '061', name: '大湖尖山', alt: 1359, county: '嘉義縣', region: '南部', lat: 23.4378, lng: 120.6164 },
-      { id: '062', name: '紅毛埤山', alt: 150, county: '嘉義市', region: '南部', lat: 23.4656, lng: 120.4919 },
-      { id: '063', name: '大凍山（台南）', alt: 1241, county: '台南市', region: '南部', lat: 23.3172, lng: 120.5203 },
-      { id: '064', name: '崁頭山', alt: 844, county: '台南市', region: '南部', lat: 23.2661, lng: 120.5061 },
-      { id: '065', name: '西阿里關山', alt: 973, county: '台南市', region: '南部', lat: 23.1661, lng: 120.5761 },
-      { id: '066', name: '竹子尖山', alt: 1110, county: '台南市', region: '南部', lat: 23.1961, lng: 120.5581 },
-      { id: '067', name: '刣牛湖山', alt: 799, county: '台南市', region: '南部', lat: 23.0761, lng: 120.5161 },
-      { id: '068', name: '大岡山', alt: 312, county: '高雄市', region: '南部', lat: 22.8617, lng: 120.3389 },
-      { id: '069', name: '觀音山（高雄）', alt: 177, county: '高雄市', region: '南部', lat: 22.7422, lng: 120.3861 },
-      { id: '070', name: '美濃山', alt: 388, county: '高雄市', region: '南部', lat: 22.9125, lng: 120.5256 },
-      { id: '071', name: '鳴海山', alt: 1411, county: '高雄市', region: '南部', lat: 22.9461, lng: 120.7361 },
-      { id: '072', name: '旗尾山', alt: 318, county: '高雄市', region: '南部', lat: 22.8925, lng: 120.5156 },
-      { id: '073', name: '尾寮山', alt: 1427, county: '屏東縣', region: '南部', lat: 22.8744, lng: 120.6772 },
-      { id: '074', name: '壽山', alt: 356, county: '高雄市', region: '南部', lat: 22.6444, lng: 120.2647 },
-      { id: '075', name: '大武壠山', alt: 1261, county: '高雄市', region: '南部', lat: 22.8261, lng: 120.6561 },
-      { id: '076', name: '笠頂山', alt: 659, county: '屏東縣', region: '南部', lat: 22.6606, lng: 120.6539 },
-      { id: '077', name: '棚集山', alt: 899, county: '屏東縣', region: '南部', lat: 22.4614, lng: 120.6589 },
-      { id: '078', name: '女仍山', alt: 804, county: '屏東縣', region: '南部', lat: 22.2406, lng: 120.7669 },
-      { id: '079', name: '里龍山', alt: 1062, county: '屏東縣', region: '南部', lat: 22.1764, lng: 120.7339 },
-      { id: '080', name: '大山母山', alt: 325, county: '屏東縣', region: '南部', lat: 21.9656, lng: 120.7708 },
-      { id: '081', name: '灣坑頭山', alt: 616, county: '宜蘭縣', region: '東部', lat: 24.9839, lng: 121.9189 },
-      { id: '082', name: '鵲子山', alt: 679, county: '宜蘭縣', region: '東部', lat: 24.8286, lng: 121.7444 },
-      { id: '083', name: '三角崙山', alt: 1029, county: '宜蘭縣', region: '東部', lat: 24.8311, lng: 121.7239 },
-      { id: '084', name: '阿玉山', alt: 1420, county: '新北市', region: '東部', lat: 24.7864, lng: 121.5856 },
-      { id: '085', name: '三星山', alt: 2352, county: '宜蘭縣', region: '東部', lat: 24.5139, lng: 121.5389 },
-      { id: '086', name: '卡拉寶山', alt: 2397, county: '花蓮縣', region: '東部', lat: 24.1856, lng: 121.3314 },
-      { id: '087', name: '立霧山', alt: 1274, county: '花蓮縣', region: '東部', lat: 24.1872, lng: 121.6256 },
-      { id: '088', name: '初音山', alt: 905, county: '花蓮縣', region: '東部', lat: 23.9978, lng: 121.5269 },
-      { id: '089', name: '鯉魚山', alt: 601, county: '花蓮縣', region: '東部', lat: 23.9206, lng: 121.5031 },
-      { id: '090', name: '月眉山', alt: 614, county: '花蓮縣', region: '東部', lat: 23.8417, lng: 121.5342 },
-      { id: '091', name: '八里灣山', alt: 924, county: '花蓮縣', region: '東部', lat: 23.6208, lng: 121.4819 },
-      { id: '092', name: '萬人山', alt: 886, county: '花蓮縣', region: '東部', lat: 23.2103, lng: 121.2594 },
-      { id: '093', name: '都蘭山', alt: 1190, county: '台東縣', region: '東部', lat: 22.9053, lng: 121.1789 },
-      { id: '094', name: '太麻里山', alt: 1340, county: '台東縣', region: '東部', lat: 22.6419, lng: 120.9569 },
-      { id: '095', name: '加奈美山', alt: 780, county: '台東縣', region: '東部', lat: 22.4231, lng: 120.9022 },
-      { id: '096', name: '巴蘭山', alt: 619, county: '台東縣', region: '東部', lat: 22.7919, lng: 121.0661 },
-      { id: '097', name: '紅頭山', alt: 552, county: '台東縣', region: '東部', lat: 22.0542, lng: 121.5478 },
-      { id: '098', name: '蛇頭山', alt: 20, county: '澎湖縣', region: '南部', lat: 23.5489, lng: 119.5461 },
-      { id: '099', name: '太武山', alt: 253, county: '金門縣', region: '南部', lat: 24.4606, lng: 118.4189 },
-      { id: '100', name: '雲台山', alt: 248, county: '連江縣', region: '北部', lat: 26.1506, lng: 119.9219 }
+      { id: '001', name: '大屯山', alt: 1092, county: '台北市', town: '北投區', lat: 25.1767, lng: 121.5219 },
+      { id: '002', name: '七星山', alt: 1120, county: '台北市', town: '北投區', lat: 25.1705, lng: 121.5536 },
+      { id: '003', name: '大武崙山', alias: '砲台山', alt: 231, county: '基隆市', town: '安樂區', lat: 25.1567, lng: 121.7097 },
+      { id: '004', name: '槓子寮山', alt: 162, county: '基隆市', town: '中正區', lat: 25.1436, lng: 121.7867 },
+      { id: '005', name: '觀音山', alias: '硬漢嶺', alt: 616, county: '新北市', town: '八里區', lat: 25.1361, lng: 121.4267 },
+      { id: '006', name: '基隆山', alias: '大肚美人山', alt: 587, county: '新北市', town: '瑞芳區', lat: 25.1181, lng: 121.8492 },
+      { id: '007', name: '紅淡山', alt: 208, county: '基隆市', town: '仁愛區', lat: 25.1156, lng: 121.7517 },
+      { id: '008', name: '大崙頭山', alt: 476, county: '台北市', town: '內湖區', lat: 25.1072, lng: 121.5881 },
+      { id: '009', name: '劍潭山', alt: 152, county: '台北市', town: '士林區', lat: 25.0839, lng: 121.5311 },
+      { id: '010', name: '五分山', alt: 757, county: '新北市', town: '平溪區', lat: 25.0706, lng: 121.7811 },
+      { id: '011', name: '姜子寮山', alias: '三角架山', alt: 729, county: '基隆市', town: '七堵區', lat: 25.0619, lng: 121.7322 },
+      { id: '012', name: '汐止大尖山', alt: 459, county: '新北市', town: '汐止區', lat: 25.0481, lng: 121.6689 },
+      { id: '013', name: '南港山', alt: 374, county: '台北市', town: '南港區', lat: 25.0267, lng: 121.5861 },
+      { id: '014', name: '土庫岳', alias: '大坪山', alt: 389, county: '新北市', town: '深坑區', lat: 25.0211, lng: 121.6461 },
+      { id: '015', name: '大棟山', alt: 405, county: '新北市', town: '樹林區', lat: 24.9711, lng: 121.3672 },
+      { id: '016', name: '南勢角山', alias: '風爐塞山', alt: 302, county: '新北市', town: '中和區', lat: 24.9764, lng: 121.5003 },
+      { id: '017', name: '二格山', alias: '石尖山', alt: 678, county: '台北市', town: '文山區', lat: 24.9628, lng: 121.6061 },
+      { id: '018', name: '天上山', alias: '皇帝山', alt: 430, county: '新北市', town: '土城區', lat: 24.9503, lng: 121.4511 },
+      { id: '019', name: '鳶山', alt: 321, county: '新北市', town: '三峽區', lat: 24.9258, lng: 121.3567 },
+      { id: '020', name: '獅仔頭山', alt: 858, county: '新北市', town: '新店區', lat: 24.9061, lng: 121.4861 },
+      { id: '021', name: '金面山', alias: '鳥嘴尖', alt: 667, county: '桃園市', town: '大溪區', lat: 24.8761, lng: 121.3189 },
+      { id: '022', name: '東眼山', alt: 1213, county: '桃園市', town: '復興區', lat: 24.8317, lng: 121.4189 },
+      { id: '023', name: '溪洲山', alt: 577, county: '桃園市', town: '大溪區', lat: 24.8139, lng: 121.2511 },
+      { id: '024', name: '石門山', alias: '小竹坑山', alt: 551, county: '桃園市', town: '龍潭區', lat: 24.8031, lng: 121.2581 },
+      { id: '025', name: '石牛山', alt: 671, county: '新竹縣', town: '關西鎮', lat: 24.7861, lng: 121.2389 },
+      { id: '026', name: '十八尖山', alt: 132, county: '新竹市', town: '東區', lat: 24.7911, lng: 120.9858 },
+      { id: '027', name: '飛鳳山', alt: 462, county: '新竹縣', town: '芎林鄉', lat: 24.7853, lng: 121.1322 },
+      { id: '028', name: '李崠山', alt: 1914, county: '新竹縣', town: '尖石鄉', lat: 24.6811, lng: 121.3189 },
+      { id: '029', name: '獅頭山', alt: 491, county: '新竹縣', town: '峨眉鄉', lat: 24.6486, lng: 121.0089 },
+      { id: '030', name: '五指山', alt: 1062, county: '新竹縣', town: '北埔鄉', lat: 24.6611, lng: 121.0911 },
+      { id: '031', name: '鵝公髻山', alt: 1579, county: '新竹縣', town: '五峰鄉', lat: 24.6022, lng: 121.0936 },
+      { id: '032', name: '向天湖山', alt: 1220, county: '苗栗縣', town: '南庄鄉', lat: 24.5397, lng: 120.9589 },
+      { id: '033', name: '仙山', alias: '紅毛館山', alt: 967, county: '苗栗縣', town: '獅潭鄉', lat: 24.5411, lng: 120.9458 },
+      { id: '034', name: '加里山', alias: '加里仙山', alt: 2220, county: '苗栗縣', town: '南庄鄉', lat: 24.5139, lng: 121.0119 },
+      { id: '035', name: '火炎山', alt: 602, county: '苗栗縣', town: '三義鄉', lat: 24.3761, lng: 120.7311 },
+      { id: '036', name: '關刀山', alt: 889, county: '苗栗縣', town: '三義鄉', lat: 24.3839, lng: 120.8228 },
+      { id: '037', name: '馬那邦山', alias: '馬拉邦山', alt: 1407, county: '苗栗縣', town: '泰安鄉', lat: 24.3761, lng: 120.9161 },
+      { id: '038', name: '鐵砧山', alt: 236, county: '台中市', town: '大甲區', lat: 24.3561, lng: 120.6311 },
+      { id: '039', name: '稍來山', alt: 2307, county: '台中市', town: '和平區', lat: 24.2411, lng: 120.9611 },
+      { id: '040', name: '聚興山', alt: 500, county: '台中市', town: '潭子區', lat: 24.2061, lng: 120.7361 },
+      { id: '041', name: '頭嵙山', alt: 859, county: '台中市', town: '北屯區', lat: 24.1761, lng: 120.7858 },
+      { id: '042', name: '南觀音山', alt: 318, county: '台中市', town: '北屯區', lat: 24.1611, lng: 120.7311 },
+      { id: '043', name: '三汀山', alt: 486, county: '台中市', town: '太平區', lat: 24.1358, lng: 120.7433 },
+      { id: '044', name: '暗影山', alias: '酒桶山', alt: 997, county: '台中市', town: '新社區', lat: 24.1489, lng: 120.8222 },
+      { id: '045', name: '大橫屏山', alt: 1206, county: '南投縣', town: '國姓鄉', lat: 24.0839, lng: 120.8303 },
+      { id: '046', name: '阿罩霧山', alt: 249, county: '台中市', town: '霧峰區', lat: 24.0619, lng: 120.7089 },
+      { id: '047', name: '九份二山', alt: 1174, county: '南投縣', town: '國姓鄉', lat: 23.9561, lng: 120.8461 },
+      { id: '048', name: '橫山', alt: 443, county: '彰化縣', town: '社頭鄉', lat: 23.9108, lng: 120.6247 },
+      { id: '049', name: '貓蘭山', alias: '貓囒山', alt: 1016, county: '南投縣', town: '魚池鄉', lat: 23.8761, lng: 120.9111 },
+      { id: '050', name: '集集大山', alt: 1392, county: '南投縣', town: '集集鎮', lat: 23.8567, lng: 120.7911 },
+      { id: '051', name: '松柏坑山', alias: '松柏嶺', alt: 431, county: '南投縣', town: '名間鄉', lat: 23.8361, lng: 120.6311 },
+      { id: '052', name: '後尖山', alt: 1008, county: '南投縣', town: '魚池鄉', lat: 23.8261, lng: 120.8961 },
+      { id: '053', name: '鳳凰山', alt: 1698, county: '南投縣', town: '鹿谷鄉', lat: 23.6792, lng: 120.7931 },
+      { id: '054', name: '金柑樹山', alt: 2091, county: '南投縣', town: '鹿谷鄉', lat: 23.6461, lng: 120.7861 },
+      { id: '055', name: '石壁山', alt: 1751, county: '雲林縣', town: '古坑鄉', lat: 23.5914, lng: 120.7117 },
+      { id: '056', name: '雲嘉大尖山', alt: 1305, county: '雲林縣', town: '古坑鄉', lat: 23.5936, lng: 120.6431 },
+      { id: '057', name: '梨子腳山', alt: 1176, county: '嘉義縣', town: '梅山鄉', lat: 23.5672, lng: 120.6294 },
+      { id: '058', name: '獨立山', alt: 840, county: '嘉義縣', town: '竹崎鄉', lat: 23.5314, lng: 120.6081 },
+      { id: '059', name: '大塔山', alt: 2663, county: '嘉義縣', town: '阿里山鄉', lat: 23.5217, lng: 120.8089 },
+      { id: '060', name: '大凍山', alias: '糞箕山', alt: 1976, county: '嘉義縣', town: '阿里山鄉', lat: 23.4972, lng: 120.7003 },
+      { id: '061', name: '大湖尖山', alt: 1359, county: '嘉義縣', town: '番路鄉', lat: 23.4378, lng: 120.6164 },
+      { id: '062', name: '紅毛埤山', alt: 150, county: '嘉義市', town: '東區', lat: 23.4656, lng: 120.4919 },
+      { id: '063', name: '大棟山（白河）', alias: '凍頭山・台南大凍山', alt: 1241, county: '台南市', town: '白河區', lat: 23.3172, lng: 120.5203 },
+      { id: '064', name: '崁頭山', alt: 844, county: '台南市', town: '東山區', lat: 23.2661, lng: 120.5061 },
+      { id: '065', name: '三腳南山', alt: 1187, county: '嘉義縣', town: '大埔鄉', lat: 23.2419, lng: 120.5661 },
+      { id: '066', name: '西阿里關山', alias: '小林山', alt: 973, county: '高雄市', town: '甲仙區', lat: 23.1661, lng: 120.5761 },
+      { id: '067', name: '竹子尖山', alt: 1110, county: '台南市', town: '楠西區', lat: 23.1961, lng: 120.5581 },
+      { id: '068', name: '東藤枝山', alt: 1806, county: '高雄市', town: '桃源區', lat: 23.0711, lng: 120.7519 },
+      { id: '069', name: '白雲山', alias: '廓亭山', alt: 1044, county: '高雄市', town: '甲仙區', lat: 23.0961, lng: 120.6161 },
+      { id: '070', name: '烏山嶺', alias: '烏山步道', alt: 799, county: '台南市', town: '南化區', lat: 23.0219, lng: 120.5061 },
+      { id: '071', name: '鳴海山', alt: 1411, county: '高雄市', town: '茂林區', lat: 22.9461, lng: 120.7361 },
+      { id: '072', name: '旗尾山', alt: 390, county: '高雄市', town: '旗山區', lat: 22.8925, lng: 120.5156 },
+      { id: '073', name: '尾寮山', alt: 1427, county: '屏東縣', town: '三地門鄉', lat: 22.8744, lng: 120.6772 },
+      { id: '074', name: '大崗山', alt: 310, county: '高雄市', town: '岡山區', lat: 22.8617, lng: 120.3389 },
+      { id: '075', name: '觀音山（大社）', alt: 177, county: '高雄市', town: '大社區', lat: 22.7422, lng: 120.3861 },
+      { id: '076', name: '笠頂山', alt: 659, county: '屏東縣', town: '瑪家鄉', lat: 22.6606, lng: 120.6539 },
+      { id: '077', name: '壽山', alias: '柴山', alt: 355, county: '高雄市', town: '鼓山區', lat: 22.6444, lng: 120.2647 },
+      { id: '078', name: '棚集山', alt: 899, county: '屏東縣', town: '來義鄉', lat: 22.4614, lng: 120.6589 },
+      { id: '079', name: '女仍山', alt: 804, county: '屏東縣', town: '獅子鄉', lat: 22.2406, lng: 120.7669 },
+      { id: '080', name: '里龍山', alias: '里瀧山', alt: 1062, county: '屏東縣', town: '牡丹鄉', lat: 22.1764, lng: 120.7339 },
+      { id: '081', name: '萬里得山', alt: 522, county: '屏東縣', town: '滿州鄉', lat: 22.0561, lng: 120.8419 },
+      { id: '082', name: '灣坑頭山', alt: 616, county: '宜蘭縣', town: '頭城鎮', lat: 24.9839, lng: 121.9189 },
+      { id: '083', name: '三角崙山', alt: 1029, county: '宜蘭縣', town: '礁溪鄉', lat: 24.8311, lng: 121.7239 },
+      { id: '084', name: '鵲子山', alias: '鴻子山', alt: 679, county: '宜蘭縣', town: '礁溪鄉', lat: 24.8286, lng: 121.7444 },
+      { id: '085', name: '三星山', alt: 2352, county: '宜蘭縣', town: '大同鄉', lat: 24.5139, lng: 121.5389 },
+      { id: '086', name: '祖輪山', alt: 1599, county: '花蓮縣', town: '秀林鄉', lat: 24.1981, lng: 121.6361 },
+      { id: '087', name: '立霧山', alt: 1274, county: '花蓮縣', town: '秀林鄉', lat: 24.1872, lng: 121.6256 },
+      { id: '088', name: '初音山', alt: 906, county: '花蓮縣', town: '吉安鄉', lat: 23.9978, lng: 121.5269 },
+      { id: '089', name: '鯉魚山', alt: 601, county: '花蓮縣', town: '壽豐鄉', lat: 23.9206, lng: 121.5031 },
+      { id: '090', name: '月眉山', alt: 614, county: '花蓮縣', town: '壽豐鄉', lat: 23.8417, lng: 121.5342 },
+      { id: '091', name: '八里灣山', alias: '貓公富士山', alt: 924, county: '花蓮縣', town: '豐濱鄉', lat: 23.6208, lng: 121.4819 },
+      { id: '092', name: '萬人山', alt: 886, county: '花蓮縣', town: '富里鄉', lat: 23.2103, lng: 121.2594 },
+      { id: '093', name: '都蘭山', alias: '都巒山', alt: 1190, county: '台東縣', town: '東河鄉', lat: 22.9053, lng: 121.1789 },
+      { id: '094', name: '太麻里山', alias: '金針山', alt: 1340, county: '台東縣', town: '太麻里鄉', lat: 22.6419, lng: 120.9569 },
+      { id: '095', name: '加奈美山', alt: 780, county: '台東縣', town: '大武鄉', lat: 22.4231, lng: 120.9022 },
+      { id: '096', name: '巴塱衛山', alt: 614, county: '台東縣', town: '大武鄉', lat: 22.3619, lng: 120.8961 },
+      { id: '097', name: '紅頭山', alt: 552, county: '台東縣', town: '蘭嶼鄉', lat: 22.0542, lng: 121.5478 },
+      { id: '098', name: '雲台山', alt: 250, county: '連江縣', town: '南竿鄉', lat: 26.1506, lng: 119.9219 },
+      { id: '099', name: '太武山', alt: 262, county: '金門縣', town: '金湖鎮', lat: 24.4606, lng: 118.4189 },
+      { id: '100', name: '蛇頭山', alt: 20, county: '澎湖縣', town: '馬公市', lat: 23.5489, lng: 119.5461 }
     ];
 
+    // 縣市圖釘座標（加上 labelAlign 避免西部各縣市標籤互相重疊）
     const COUNTY_CENTERS = {
-      '基隆市': { lat: 25.13, lng: 121.74, icon: '⚓', color: '#0284c7' },
-      '台北市': { lat: 25.11, lng: 121.55, icon: '🏙️', color: '#059669' },
-      '新北市': { lat: 24.98, lng: 121.62, icon: '🌊', color: '#0d9488' },
-      '桃園市': { lat: 24.85, lng: 121.30, icon: '🍑', color: '#d97706' },
-      '新竹市': { lat: 24.79, lng: 120.97, icon: '🏯', color: '#2563eb' },
-      '新竹縣': { lat: 24.68, lng: 121.15, icon: '🌲', color: '#16a34a' },
-      '苗栗縣': { lat: 24.48, lng: 120.90, icon: '⛰️', color: '#15803d' },
-      '台中市': { lat: 24.20, lng: 120.78, icon: '🏞️', color: '#0891b2' },
-      '彰化縣': { lat: 23.88, lng: 120.58, icon: '🍵', color: '#65a30d' },
-      '南投縣': { lat: 23.82, lng: 120.86, icon: '🚤', color: '#0f766e' },
-      '雲林縣': { lat: 23.62, lng: 120.62, icon: '🎋', color: '#4d7c0f' },
-      '嘉義市': { lat: 23.47, lng: 120.46, icon: '🚂', color: '#b45309' },
-      '嘉義縣': { lat: 23.50, lng: 120.68, icon: '☁️', color: '#047857' },
-      '台南市': { lat: 23.22, lng: 120.50, icon: '🏛️', color: '#c2410c' },
-      '高雄市': { lat: 22.82, lng: 120.45, icon: '⛵', color: '#0369a1' },
-      '屏東縣': { lat: 22.45, lng: 120.68, icon: '🌴', color: '#059669' },
-      '宜蘭縣': { lat: 24.72, lng: 121.68, icon: '🐢', color: '#0d9488' },
-      '花蓮縣': { lat: 23.85, lng: 121.48, icon: '🪨', color: '#1d4ed8' },
-      '台東縣': { lat: 22.78, lng: 121.08, icon: '🌅', color: '#ea580c' },
-      '澎湖縣': { lat: 23.56, lng: 119.58, icon: '🐚', color: '#0284c7' },
-      '金門縣': { lat: 24.45, lng: 118.38, icon: '🦁', color: '#b45309' },
-      '連江縣': { lat: 26.15, lng: 119.93, icon: '🏮', color: '#be123c' }
+      '基隆市': { lat: 25.15, lng: 121.76, icon: '⚓', color: '#0284c7', align: 'right' },
+      '台北市': { lat: 25.10, lng: 121.56, icon: '🏙️', color: '#059669', align: 'left' },
+      '新北市': { lat: 24.97, lng: 121.66, icon: '🌊', color: '#0d9488', align: 'right' },
+      '桃園市': { lat: 24.85, lng: 121.25, icon: '🍑', color: '#d97706', align: 'left' },
+      '新竹市': { lat: 24.80, lng: 120.96, icon: '🏯', color: '#2563eb', align: 'left' },
+      '新竹縣': { lat: 24.68, lng: 121.18, icon: '🌲', color: '#16a34a', align: 'right' },
+      '苗栗縣': { lat: 24.46, lng: 120.88, icon: '⛰️', color: '#15803d', align: 'left' },
+      '台中市': { lat: 24.20, lng: 120.78, icon: '🏞️', color: '#0891b2', align: 'left' },
+      '彰化縣': { lat: 23.92, lng: 120.52, icon: '🍵', color: '#65a30d', align: 'left' },
+      '南投縣': { lat: 23.85, lng: 120.92, icon: '🚤', color: '#0f766e', align: 'right' },
+      '雲林縣': { lat: 23.66, lng: 120.48, icon: '🎋', color: '#4d7c0f', align: 'left' },
+      '嘉義市': { lat: 23.48, lng: 120.44, icon: '🚂', color: '#b45309', align: 'left' },
+      '嘉義縣': { lat: 23.48, lng: 120.72, icon: '☁️', color: '#047857', align: 'right' },
+      '台南市': { lat: 23.18, lng: 120.38, icon: '🏛️', color: '#c2410c', align: 'left' },
+      '高雄市': { lat: 22.88, lng: 120.58, icon: '⛵', color: '#0369a1', align: 'left' },
+      '屏東縣': { lat: 22.45, lng: 120.68, icon: '🌴', color: '#059669', align: 'right' },
+      '宜蘭縣': { lat: 24.68, lng: 121.74, icon: '🐢', color: '#0d9488', align: 'right' },
+      '花蓮縣': { lat: 23.85, lng: 121.48, icon: '🪨', color: '#1d4ed8', align: 'right' },
+      '台東縣': { lat: 22.82, lng: 121.12, icon: '🌅', color: '#ea580c', align: 'right' },
+      '澎湖縣': { lat: 23.56, lng: 119.58, icon: '🐚', color: '#0284c7', align: 'center' },
+      '金門縣': { lat: 24.45, lng: 118.38, icon: '🦁', color: '#b45309', align: 'center' },
+      '連江縣': { lat: 26.15, lng: 119.93, icon: '🏮', color: '#be123c', align: 'center' }
     };
 
     const BAI_YUE_LIST = [
@@ -1405,7 +1419,10 @@
       if (!raw) return null;
       return XIAO_BAI_YUE_LIST.find(m => {
         const mClean = normalizeMountainName(m.name);
-        return raw.includes(mClean) || (clean && (clean.includes(mClean) || mClean.includes(clean)));
+        const aliasParts = m.alias ? m.alias.split(/[・、/]/).map(s => s.trim()).filter(Boolean) : [];
+        const matchMain = raw.includes(mClean) || (clean && (clean.includes(mClean) || mClean.includes(clean)));
+        const matchAlias = aliasParts.some(a => raw.includes(a) || (clean && clean.includes(a)));
+        return matchMain || matchAlias;
       }) || null;
     }
 
@@ -3259,6 +3276,9 @@
     }
 
     // ==================== 4. 各縣市小百岳＆百岳制霸地圖與徽章卡 ====================
+    const TAIWAN_MAINLAND_BOUNDS = [[21.85, 119.95], [25.35, 122.05]];
+    const TAIWAN_ALL_BOUNDS = [[21.85, 118.15], [26.35, 122.05]];
+
     function openConquestModal(series = 'xby') {
       conquestSeries = series === 'baiyue' ? 'baiyue' : 'xby';
       conquestSelectedGroup = '全部';
@@ -3271,13 +3291,15 @@
 
       setTimeout(() => {
         if (!conquestMapInstance) {
-          conquestMapInstance = L.map('conquest-leaflet-map', { zoomControl: false }).setView([23.75, 120.95], 7);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            attribution: '© OSM © CARTO'
+          conquestMapInstance = L.map('conquest-leaflet-map', { zoomControl: false });
+          // 使用無需 API Key 且穩定的 OpenStreetMap / Esri 底圖，避免出現 API KEY REQUIRED 浮水印
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
           }).addTo(conquestMapInstance);
           conquestMarkersLayer = L.layerGroup().addTo(conquestMapInstance);
         }
         conquestMapInstance.invalidateSize();
+        conquestMapInstance.fitBounds(TAIWAN_MAINLAND_BOUNDS, { padding: [14, 14] });
         renderConquestModal();
       }, 70);
     }
@@ -3292,7 +3314,7 @@
       conquestSeries = series === 'baiyue' ? 'baiyue' : 'xby';
       conquestSelectedGroup = '全部';
       if (conquestMapInstance) {
-        conquestMapInstance.setView([23.75, 120.95], 7);
+        conquestMapInstance.fitBounds(TAIWAN_MAINLAND_BOUNDS, { padding: [14, 14] });
       }
       renderConquestModal();
     }
@@ -3302,10 +3324,10 @@
       renderConquestDrawer();
     }
 
-    function resetConquestCountyFilter() {
+    function resetConquestCountyFilter(includeIslands = false) {
       conquestSelectedGroup = '全部';
       if (conquestMapInstance) {
-        conquestMapInstance.setView([23.75, 120.95], 7);
+        conquestMapInstance.fitBounds(includeIslands ? TAIWAN_ALL_BOUNDS : TAIWAN_MAINLAND_BOUNDS, { padding: [14, 14] });
       }
       renderConquestModal();
     }
@@ -3317,7 +3339,7 @@
         const c = centers[conquestSelectedGroup];
         conquestMapInstance.setView([c.lat, c.lng], conquestSeries === 'xby' ? 10 : 9);
       } else if (conquestMapInstance) {
-        conquestMapInstance.setView([23.75, 120.95], 7);
+        conquestMapInstance.fitBounds(TAIWAN_MAINLAND_BOUNDS, { padding: [14, 14] });
       }
       renderConquestModal();
     }
@@ -3331,7 +3353,7 @@
       document.getElementById('conquest-ring-title').textContent = isXby ? '小百岳制霸' : '百岳制霸';
       document.getElementById('conquest-filter-subtitle').textContent =
         conquestSelectedGroup === '全部'
-          ? (isXby ? '全台灣各縣市' : '台灣五大山脈山系')
+          ? (isXby ? '全台灣各縣市（001～100）' : '台灣五大山脈山系')
           : `篩選：${conquestSelectedGroup}`;
 
       const btnBy = document.getElementById('conquest-tab-baiyue');
@@ -3363,7 +3385,7 @@
         return b.total - a.total;
       });
 
-      // 更新地圖上的三角形山頭圖標＋進度數字
+      // 更新地圖上的三角形山頭圖標＋進度數字（依左右方位錯開標籤避免重疊）
       if (conquestMarkersLayer) {
         conquestMarkersLayer.clearLayers();
         groups.forEach(g => {
@@ -3371,16 +3393,22 @@
           if (!center) return;
           const isFull = g.done > 0 && g.done === g.total;
           const hasAny = g.done > 0;
-          const triColor = isFull ? '#065f46' : hasAny ? '#34d399' : '#94a3b8';
+          const triColor = isFull ? '#065f46' : hasAny ? '#10b981' : '#64748b';
           const isSelected = conquestSelectedGroup === g.name;
+          const shortName = g.name.replace(/[縣市]$/, '');
+          const alignShift = center.align === 'left'
+            ? 'transform:translateX(-26px);'
+            : center.align === 'right'
+              ? 'transform:translateX(26px);'
+              : '';
 
           const iconHtml = `
             <div class="county-pin-wrap" onclick="selectConquestGroup('${g.name}')">
-              <svg width="${isSelected ? 34 : 28}" height="${isSelected ? 30 : 24}" viewBox="0 0 32 28">
+              <svg width="${isSelected ? 30 : 22}" height="${isSelected ? 26 : 19}" viewBox="0 0 32 28">
                 <polygon points="16,2 30,26 2,26" fill="${triColor}" stroke="#ffffff" stroke-width="2.5" />
               </svg>
-              <span style="background:${isSelected ? '#0f241d' : 'rgba(255,255,255,0.92)'};color:${isSelected ? '#facc15' : '#0f241d'};font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,0.2);">
-                ${g.name} ${g.done}/${g.total}
+              <span style="${alignShift}background:${isSelected ? '#0f241d' : 'rgba(255,255,255,0.95)'};color:${isSelected ? '#facc15' : '#0f241d'};border:1px solid ${isSelected ? '#facc15' : '#cbd5e1'};font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,0.22);margin-top:-2px;">
+                ${shortName} ${g.done}/${g.total}
               </span>
             </div>
           `;
@@ -3389,7 +3417,10 @@
             className: '',
             iconSize: [0, 0]
           });
-          L.marker([center.lat, center.lng], { icon: divIcon }).addTo(conquestMarkersLayer);
+          L.marker([center.lat, center.lng], {
+            icon: divIcon,
+            zIndexOffset: isSelected ? 1000 : hasAny ? 500 : 100
+          }).addTo(conquestMarkersLayer);
         });
       }
 
@@ -3478,20 +3509,24 @@
 
       const items = list.filter(m => {
         const matchGroup = conquestSelectedGroup === '全部' || m[groupKey] === conquestSelectedGroup;
-        const matchKw = !kw || m.id.includes(kw) || m.name.toLowerCase().includes(kw) || m[groupKey].toLowerCase().includes(kw);
+        const aliasStr = m.alias ? m.alias.toLowerCase() : '';
+        const townStr = m.town ? m.town.toLowerCase() : '';
+        const matchKw = !kw || m.id.includes(kw) || m.name.toLowerCase().includes(kw) || aliasStr.includes(kw) || m[groupKey].toLowerCase().includes(kw) || townStr.includes(kw);
         return matchGroup && matchKw;
       });
 
       bodyEl.innerHTML = items.map(m => {
         const checked = doneIds.includes(m.id);
+        const subLoc = isXby ? `${m.county}${m.town ? '·' + m.town : ''}` : m.range;
+        const aliasTag = m.alias ? `（${m.alias}）` : '';
         return `
           <div onclick="toggleConquestPeakCheck('${m.id}')" class="cursor-pointer flex items-center justify-between p-2 rounded-xl border ${
             checked ? (isXby ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300') : 'bg-white border-stonewarm-200'
           }">
             <div class="flex items-center gap-2 min-w-0">
               <input type="checkbox" ${checked ? 'checked' : ''} class="pointer-events-none ${isXby ? 'accent-emerald-600' : 'accent-amber-600'}" />
-              <span class="font-black text-pine-950 truncate">#${m.id} ${m.name}</span>
-              <span class="text-[10px] text-slate-400 shrink-0">${m[groupKey]} • ${m.alt}m</span>
+              <span class="font-black text-pine-950 truncate">#${m.id} ${m.name}<span class="font-semibold text-slate-500">${aliasTag}</span></span>
+              <span class="text-[10px] text-slate-400 shrink-0">${subLoc} • ${m.alt}m</span>
             </div>
             <span class="text-[10px] font-bold shrink-0 ${checked ? (isXby ? 'text-emerald-700' : 'text-amber-700') : 'text-slate-400'}">${checked ? '已完登' : '未完登'}</span>
           </div>
