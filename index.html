@@ -72,28 +72,81 @@
     .safe-main-pad {
       padding-bottom: calc(8.8rem + env(safe-area-inset-bottom, 0px));
     }
+    .safe-lightbox-top {
+      padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+    }
+    .safe-lightbox-bottom {
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
     .relive-pin {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 9999px;
       background: #facc15;
-      border: 2.5px solid #ffffff;
+      border: 2px solid #ffffff;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13px;
       position: relative;
     }
     .relive-pin::after {
       content: '';
       position: absolute;
-      bottom: -8px;
+      bottom: -7px;
       left: 50%;
       transform: translateX(-50%);
       border-left: 5px solid transparent;
       border-right: 5px solid transparent;
-      border-top: 8px solid #facc15;
+      border-top: 7px solid #facc15;
+    }
+    .peak-3d-label {
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1.15;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.85);
+      white-space: nowrap;
+      pointer-events: none;
+      text-align: center;
+    }
+    .peak-3d-label span {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .county-hex-badge {
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    }
+    .county-pin-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+    }
+    .route-callout-tag {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #163329;
+      color: #0f241d;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+    .route-callout-tag.dark {
+      background: #163329;
+      border-color: #facc15;
+      color: #ffffff;
+    }
+    .route-callout-tag.start {
+      background: #065f46;
+      border-color: #ffffff;
+      color: #ffffff;
     }
   </style>
 </head>
@@ -123,7 +176,7 @@
     </header>
 
     <!-- 浮動提示訊息 -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-pine-950 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-1.5">
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[80] bg-pine-950 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-1.5">
       <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
       <span id="toast-msg">已儲存</span>
     </div>
@@ -210,16 +263,16 @@
           </div>
         </div>
 
-        <!-- 3. 台灣小百岳 & 百岳雙進度卡 -->
+        <!-- 3. 台灣小百岳 & 百岳雙進度卡（點開開啟各縣市制霸地圖與徽章牆） -->
         <div class="grid grid-cols-1 gap-3">
           <div class="bg-white rounded-2xl border border-stonewarm-200 p-3.5 shadow-sm space-y-2">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <i data-lucide="award" class="w-4 h-4 text-emerald-700"></i>
-                <span class="text-xs font-black text-pine-950">台灣小百岳完登進度（001～100）</span>
+                <span class="text-xs font-black text-pine-950">台灣小百岳制霸進度（各縣市 001～100）</span>
               </div>
-              <button onclick="openXbyModal()" class="text-xs font-extrabold text-pine-800 bg-pine-50 hover:bg-pine-100 px-2.5 py-1 rounded-lg border border-pine-200 flex items-center gap-1">
-                <span>名錄與地圖</span>
+              <button onclick="openConquestModal('xby')" class="text-xs font-extrabold text-pine-800 bg-pine-50 hover:bg-pine-100 px-2.5 py-1 rounded-lg border border-pine-200 flex items-center gap-1">
+                <span>地圖與徽章</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -238,8 +291,8 @@
                 <i data-lucide="mountain-snow" class="w-4 h-4 text-amber-600"></i>
                 <span class="text-xs font-black text-pine-950">台灣百岳完登進度（100 座）</span>
               </div>
-              <button onclick="openBaiyueModal()" class="text-xs font-extrabold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-200 flex items-center gap-1">
-                <span>百岳名錄</span>
+              <button onclick="openConquestModal('baiyue')" class="text-xs font-extrabold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-200 flex items-center gap-1">
+                <span>百岳地圖</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -369,7 +422,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-black text-pine-950">爬過的山 • 完登紀錄簿</h2>
-            <p class="text-xs text-slate-500">座標偵測小百岳/百岳、海拔圖與 3D 衛星地形影片</p>
+            <p class="text-xs text-slate-500">路線圖卡分析、海拔圖與 3D 衛星地形影片</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 active:scale-95 transition text-pine-950 text-xs font-extrabold px-2.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1">
@@ -407,7 +460,7 @@
         <div class="bg-white p-3 rounded-2xl border border-stonewarm-200 space-y-2.5 shadow-sm">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="hike-search" type="text" oninput="renderLogbook()" placeholder="搜尋山名、小百岳、百岳或心得..." class="w-full bg-stonewarm-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pine-700" />
+            <input id="hike-search" type="text" oninput="renderLogbook()" placeholder="搜尋山名、縣市、小百岳、百岳或心得..." class="w-full bg-stonewarm-100 text-sm pl-9 pr-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pine-700" />
           </div>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="setHikeFilter('全部')" data-cat="全部" class="hike-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-pine-900 text-white shrink-0">全部</button>
@@ -780,59 +833,60 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL H: 台灣小百岳 001~100 名錄與分佈地圖 ==================== -->
-    <div id="xby-modal" class="fixed inset-0 bg-pine-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-      <div class="bg-white w-full max-w-[440px] rounded-2xl overflow-hidden shadow-2xl border border-stonewarm-200">
-        <div class="bg-pine-900 text-white px-4 py-3.5 flex items-center justify-between">
-          <div>
-            <h3 class="font-black text-base">台灣小百岳名錄（001～100）</h3>
-            <p id="xby-modal-sub" class="text-[11px] text-amber-300 font-bold">已完登 0 / 100 座</p>
-          </div>
-          <button onclick="closeXbyModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
-        </div>
-        <div class="p-3.5 space-y-2.5 max-h-[82vh] overflow-y-auto text-xs">
+    <!-- ==================== MODAL H: 各縣市小百岳＆百岳制霸地圖與六角形徽章牆 ==================== -->
+    <div id="conquest-modal" class="fixed inset-0 bg-pine-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
+      <div class="bg-[#dce8f2] w-full max-w-[460px] h-[90vh] max-h-[780px] rounded-3xl overflow-hidden shadow-2xl border border-stonewarm-200 flex flex-col">
+        <!-- 頂部制霸環＋百岳/小百岳切換＋關閉按鈕 -->
+        <div class="px-3.5 pt-3 pb-2 flex items-center justify-between gap-2 bg-white/80 backdrop-blur-md border-b border-slate-200/80 shrink-0">
           <div class="flex items-center gap-2">
-            <select id="xby-region-filter" onchange="renderXbyModalList()" class="bg-stonewarm-100 border border-stonewarm-200 rounded-xl px-2.5 py-2 font-bold">
-              <option value="全部">全部地區</option>
-              <option value="北部">北部</option>
-              <option value="中部">中部</option>
-              <option value="南部">南部</option>
-              <option value="東部">東部</option>
-            </select>
-            <input id="xby-search-input" type="text" oninput="renderXbyModalList()" placeholder="搜尋編號或山名..." class="flex-1 bg-stonewarm-100 border border-stonewarm-200 rounded-xl px-3 py-2" />
-            <button type="button" onclick="toggleXbyMap()" class="bg-pine-900 text-white font-extrabold px-2.5 py-2 rounded-xl shrink-0">地圖</button>
+            <div class="w-11 h-11 rounded-full bg-white border-2 border-emerald-600 flex flex-col items-center justify-center shadow-xs">
+              <span id="conquest-ring-num" class="text-sm font-black text-pine-950 leading-none">0</span>
+              <span class="text-[9px] text-slate-400 font-bold">/ 100</span>
+            </div>
+            <div>
+              <div id="conquest-ring-title" class="text-xs font-black text-pine-950">小百岳制霸</div>
+              <div id="conquest-filter-subtitle" class="text-[10px] font-bold text-emerald-700">全台灣各縣市</div>
+            </div>
           </div>
-          <div id="xby-map-wrap" class="hidden rounded-xl overflow-hidden border border-stonewarm-200 h-48">
-            <div id="xby-leaflet-map" class="w-full h-full"></div>
-          </div>
-          <div id="xby-list-container" class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- ==================== MODAL H2: 台灣百岳 100 座完登名錄 ==================== -->
-    <div id="baiyue-modal" class="fixed inset-0 bg-pine-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-      <div class="bg-white w-full max-w-[440px] rounded-2xl overflow-hidden shadow-2xl border border-stonewarm-200">
-        <div class="bg-pine-900 text-white px-4 py-3.5 flex items-center justify-between">
-          <div>
-            <h3 class="font-black text-base">台灣百岳完登名錄（100 座）</h3>
-            <p id="by-modal-sub" class="text-[11px] text-amber-300 font-bold">已完登 0 / 100 座</p>
+          <div class="bg-slate-200/80 p-1 rounded-full flex items-center text-xs font-extrabold">
+            <button type="button" id="conquest-tab-baiyue" onclick="switchConquestSeries('baiyue')" class="px-3 py-1 rounded-full text-slate-600 transition">百岳</button>
+            <button type="button" id="conquest-tab-xby" onclick="switchConquestSeries('xby')" class="px-3 py-1 rounded-full bg-white text-pine-950 shadow-xs transition">小百岳</button>
           </div>
-          <button onclick="closeBaiyueModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
+
+          <button type="button" onclick="closeConquestModal()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-black flex items-center justify-center shrink-0">✕</button>
         </div>
-        <div class="p-3.5 space-y-2.5 max-h-[82vh] overflow-y-auto text-xs">
-          <div class="flex items-center gap-2">
-            <select id="by-range-filter" onchange="renderBaiyueModalList()" class="bg-stonewarm-100 border border-stonewarm-200 rounded-xl px-2.5 py-2 font-bold">
-              <option value="全部">全部山系</option>
-              <option value="玉山山脈">玉山山脈</option>
-              <option value="雪山山脈">雪山山脈</option>
-              <option value="中央山脈北段">中央山脈北段</option>
-              <option value="中央山脈中段">中央山脈中段</option>
-              <option value="中央山脈南段">中央山脈南段</option>
-            </select>
-            <input id="by-search-input" type="text" oninput="renderBaiyueModalList()" placeholder="搜尋百岳名稱或編號..." class="flex-1 bg-stonewarm-100 border border-stonewarm-200 rounded-xl px-3 py-2" />
+
+        <!-- 主體區：制霸地圖＋縣市徽章輪播 + 可展開清單 / 照片牆 -->
+        <div class="flex-1 relative overflow-hidden flex flex-col">
+          <!-- 互動台灣制霸地圖 -->
+          <div id="conquest-map-wrap" class="relative flex-1 min-h-[240px]">
+            <div id="conquest-leaflet-map" class="w-full h-full z-10"></div>
+            <button type="button" onclick="resetConquestCountyFilter()" class="absolute top-2.5 right-2.5 z-20 bg-white/95 hover:bg-white text-pine-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-full shadow-md border border-slate-200">
+              全台視角
+            </button>
           </div>
-          <div id="by-list-container" class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5"></div>
+
+          <!-- 底部浮動縣市六角形徽章輪播區 -->
+          <div id="conquest-badges-dock" class="bg-white/92 backdrop-blur-md border-t border-slate-200/90 px-3 py-2.5 shrink-0 z-20">
+            <div class="flex items-center justify-between mb-1.5 px-1">
+              <span id="conquest-dock-label" class="text-[11px] font-black text-pine-950">各縣市制霸徽章（點擊篩選）</span>
+              <button type="button" onclick="resetConquestCountyFilter()" class="text-[10px] font-bold text-pine-700 hover:underline">顯示全部</button>
+            </div>
+            <div id="conquest-badges-row" class="flex gap-2.5 overflow-x-auto no-scrollbar py-1"></div>
+          </div>
+
+          <!-- 可切換的清單 / 照片牆抽屜區 -->
+          <div id="conquest-drawer" class="bg-white border-t border-slate-200 flex flex-col max-h-[46%] shrink-0 z-20">
+            <div class="px-3 py-2 bg-stonewarm-50 border-b border-stonewarm-200 flex items-center justify-between gap-2">
+              <input id="conquest-search-input" type="text" oninput="renderConquestDrawer()" placeholder="搜尋山名、編號或縣市..." class="flex-1 bg-white border border-stonewarm-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none" />
+              <div class="bg-slate-200/80 p-0.5 rounded-full flex items-center text-[11px] font-extrabold shrink-0">
+                <button type="button" id="conquest-view-list" onclick="switchConquestView('list')" class="px-2.5 py-1 rounded-full bg-white text-pine-950 shadow-xs">清單</button>
+                <button type="button" id="conquest-view-photos" onclick="switchConquestView('photos')" class="px-2.5 py-1 rounded-full text-slate-600">照片牆</button>
+              </div>
+            </div>
+            <div id="conquest-drawer-body" class="p-2.5 overflow-y-auto space-y-1.5 flex-1 text-xs"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -858,21 +912,24 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL L: 全螢幕照片大圖燈箱 ==================== -->
-    <div id="photo-lightbox-modal" class="fixed inset-0 bg-black/95 z-50 hidden flex-col justify-between p-4 select-none">
-      <div class="flex items-center justify-between text-white">
-        <div>
-          <div id="lightbox-title" class="text-sm font-black"></div>
+    <!-- ==================== MODAL L: 全螢幕照片大圖燈箱（避開動態島＋明確關閉按鈕） ==================== -->
+    <div id="photo-lightbox-modal" onclick="handleLightboxBackdropClick(event)" class="fixed inset-0 bg-black/95 z-[70] hidden flex-col justify-between px-4 safe-lightbox-top safe-lightbox-bottom select-none">
+      <div class="flex items-center justify-between text-white gap-2" onclick="event.stopPropagation()">
+        <div class="min-w-0">
+          <div id="lightbox-title" class="text-sm font-black truncate"></div>
           <div id="lightbox-counter" class="text-xs text-slate-300"></div>
         </div>
-        <button onclick="closePhotoLightbox()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-black flex items-center justify-center">✕</button>
+        <button type="button" onclick="closePhotoLightbox()" class="px-3.5 py-2 rounded-full bg-white/20 hover:bg-white/30 active:scale-95 text-white text-xs font-black flex items-center gap-1 shrink-0 border border-white/25">
+          <span>✕ 關閉</span>
+        </button>
       </div>
-      <div class="flex-1 flex items-center justify-center my-3 overflow-hidden">
-        <img id="lightbox-img" src="" alt="山行大圖" class="max-w-full max-h-[75vh] object-contain rounded-xl shadow-2xl" />
+      <div class="flex-1 flex items-center justify-center my-2 overflow-hidden" onclick="event.stopPropagation()">
+        <img id="lightbox-img" src="" alt="山行大圖" class="max-w-full max-h-[70vh] object-contain rounded-xl shadow-2xl" />
       </div>
-      <div class="flex items-center justify-center gap-4 pb-2">
-        <button type="button" onclick="stepPhotoLightbox(-1)" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold">‹ 上一張</button>
-        <button type="button" onclick="stepPhotoLightbox(1)" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold">下一張 ›</button>
+      <div class="flex items-center justify-center gap-3" onclick="event.stopPropagation()">
+        <button type="button" onclick="stepPhotoLightbox(-1)" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold">‹ 上一張</button>
+        <button type="button" onclick="closePhotoLightbox()" class="px-5 py-2.5 rounded-xl bg-amber-400 text-pine-950 text-xs font-black shadow">關閉檢視</button>
+        <button type="button" onclick="stepPhotoLightbox(1)" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold">下一張 ›</button>
       </div>
     </div>
 
@@ -887,56 +944,143 @@
       </div>
     </div>
 
-    <!-- ==================== MODAL J: Relive 風格 3D 衛星山體地形飛越回顧影片 ==================== -->
-    <div id="video-review-modal" class="fixed inset-0 bg-pine-950/85 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-      <div class="bg-white w-full max-w-[440px] rounded-2xl overflow-hidden shadow-2xl border border-stonewarm-200">
-        <div class="bg-pine-900 text-white px-4 py-3 flex items-center justify-between">
-          <div>
-            <h3 class="font-black text-sm">🎬 Relive 風格 3D 衛星地形飛越影片</h3>
-            <p id="video-modal-subtitle" class="text-[11px] text-amber-300 font-bold"></p>
+    <!-- ==================== MODAL J: 圖一風格 3D 衛星山體地形飛越回顧影片 ==================== -->
+    <div id="video-review-modal" class="fixed inset-0 bg-pine-950/90 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
+      <div class="bg-slate-950 text-white w-full max-w-[450px] rounded-3xl overflow-hidden shadow-2xl border border-white/15 flex flex-col">
+        <!-- 頂部控制列 -->
+        <div class="px-3.5 py-2.5 flex items-center justify-between bg-slate-900/90 border-b border-white/10">
+          <button type="button" onclick="closeVideoReviewModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black flex items-center justify-center">✕</button>
+          <div class="text-center min-w-0 px-2">
+            <h3 class="font-black text-xs text-amber-300 truncate" id="video-modal-subtitle">3D 衛星地形飛越</h3>
           </div>
-          <button onclick="closeVideoReviewModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
+          <button type="button" id="video-record-btn" onclick="playHikeVideoPreview(true)" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold flex items-center gap-1 shrink-0">
+            <i data-lucide="share" class="w-3.5 h-3.5"></i>
+            <span>匯出</span>
+          </button>
         </div>
-        <div class="p-3.5 space-y-2.5 text-xs">
-          <!-- 3D 衛星 DEM 山脈視窗 -->
-          <div class="relative rounded-2xl overflow-hidden border border-stonewarm-200 bg-slate-950" style="height: 19rem;">
-            <div id="hike-video-3d-map" class="w-full h-full z-10"></div>
 
-            <!-- 頂部 Relive 風格即時海拔剖面＋里程／爬升 HUD -->
-            <div class="absolute top-2.5 left-2.5 right-2.5 z-20 pointer-events-none flex items-start justify-between gap-2">
-              <div class="bg-black/70 backdrop-blur-xs text-white px-2.5 py-2 rounded-xl border border-white/15 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="video-hud-title" class="text-xs font-black truncate max-w-[175px]"></span>
-                  <span class="bg-amber-400 text-pine-950 text-[10px] font-black px-1.5 py-0.5 rounded">3D DEM</span>
-                </div>
-                <svg id="video-hud-ele-svg" viewBox="0 0 240 28" class="w-full h-7 mt-1 overflow-visible"></svg>
-                <div id="video-hud-stats" class="text-[11px] font-mono text-amber-300 font-bold mt-0.5"></div>
+        <!-- 3D 衛星 DEM 山脈視窗（含周邊山峰與海拔 3D 標籤、紅白雙色軌跡與時間泡泡） -->
+        <div class="relative bg-slate-950" style="height: 22rem;">
+          <div id="hike-video-3d-map" class="w-full h-full z-10"></div>
+
+          <!-- 左上角輕量數據膠囊 -->
+          <div class="absolute top-2.5 left-2.5 z-20 pointer-events-none bg-black/60 backdrop-blur-xs px-2.5 py-1.5 rounded-xl border border-white/15">
+            <div id="video-hud-title" class="text-[11px] font-black text-white truncate max-w-[190px]"></div>
+            <div id="video-hud-stats" class="text-[10px] font-mono text-amber-300 font-bold"></div>
+          </div>
+
+          <img id="video-hud-photo" src="" alt="山行照" class="hidden absolute top-2.5 right-2.5 z-20 w-14 h-14 object-cover rounded-xl border-2 border-amber-400 shadow-lg" />
+
+          <!-- 圖一風格浮動播放與可拖曳時間進度條 -->
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 z-20 bg-white/90 backdrop-blur-md text-slate-900 px-3 py-2 rounded-2xl shadow-lg flex items-center gap-2.5">
+            <button type="button" id="video-play-toggle-btn" onclick="toggleHikeVideoPlayPause()" class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-black text-xs shrink-0">
+              ▶
+            </button>
+            <span id="video-hud-clock" class="text-xs font-mono font-black text-slate-800 shrink-0">00:00</span>
+            <input id="video-scrubber" type="range" min="0" max="1000" value="0" oninput="scrubHikeVideo(this.value)" class="flex-1 accent-rose-600 h-1.5 bg-slate-300 rounded-lg cursor-pointer" />
+            <select id="video-speed-select" onchange="setHikeVideoSpeed(this.value)" class="bg-white border border-slate-300 rounded-full px-2 py-1 text-[11px] font-black text-slate-800 shrink-0 focus:outline-none">
+              <option value="0.5">0.5x 慢</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 圖一風格底部互動海拔剖面圖（點擊可跳轉該高度位置） -->
+        <div class="bg-[#0d1b2a] px-3.5 py-2.5 space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-300">
+            <span id="video-ele-max-label">-- m</span>
+            <span id="video-hud-event" class="text-emerald-300 font-sans font-bold truncate max-w-[65%]"></span>
+          </div>
+          <svg id="video-hud-ele-svg" viewBox="0 0 280 42" onclick="handleEleSvgClick(event)" class="w-full h-11 overflow-visible cursor-pointer"></svg>
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+            <span id="video-ele-min-label">-- m</span>
+            <span id="video-ele-dist-label">0.0 km</span>
+          </div>
+        </div>
+
+        <canvas id="video-export-canvas" width="480" height="360" class="hidden"></canvas>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL M: 圖二、圖三風格路線分析與分享圖卡 ==================== -->
+    <div id="route-analysis-modal" class="fixed inset-0 bg-pine-950/85 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
+      <div class="bg-[#f4f6f4] text-stonewarm-800 w-full max-w-[460px] h-[92vh] max-h-[820px] rounded-3xl overflow-hidden shadow-2xl border border-stonewarm-200 flex flex-col">
+        <!-- 頂部工具列（路線 / 圖層切換 / 匯出圖卡 / 完成） -->
+        <div class="px-3.5 py-2.5 bg-white border-b border-stonewarm-200 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-black text-pine-950">路線分析</span>
+            <div class="relative">
+              <button type="button" onclick="toggleAnalysisLayerMenu()" class="bg-stonewarm-100 hover:bg-stonewarm-200 border border-stonewarm-200 text-pine-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-pine-700"></i>
+                <span id="analysis-layer-label">魯地圖</span>
+              </button>
+              <!-- 圖二風格圖層切換浮動選單 -->
+              <div id="analysis-layer-menu" class="hidden absolute left-0 mt-1.5 w-36 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-stonewarm-200 py-1.5 z-40 text-xs font-extrabold">
+                <button type="button" onclick="setAnalysisMapLayer('rudy')" class="w-full text-left px-3.5 py-2 hover:bg-pine-50 flex items-center justify-between">
+                  <span>魯地圖</span><span id="chk-layer-rudy" class="text-emerald-600">✓</span>
+                </button>
+                <button type="button" onclick="setAnalysisMapLayer('satellite')" class="w-full text-left px-3.5 py-2 hover:bg-pine-50 flex items-center justify-between">
+                  <span>衛星</span><span id="chk-layer-satellite" class="hidden text-emerald-600">✓</span>
+                </button>
+                <button type="button" onclick="setAnalysisMapLayer('osm')" class="w-full text-left px-3.5 py-2 hover:bg-pine-50 flex items-center justify-between">
+                  <span>OSM</span><span id="chk-layer-osm" class="hidden text-emerald-600">✓</span>
+                </button>
               </div>
-              <img id="video-hud-photo" src="" alt="山行照" class="hidden w-14 h-14 object-cover rounded-xl border-2 border-amber-400 shadow-lg shrink-0" />
-            </div>
-
-            <!-- 底部里程碑動態提示 -->
-            <div class="absolute bottom-2.5 left-2.5 right-2.5 z-20 pointer-events-none bg-black/70 backdrop-blur-xs text-white px-3 py-1.5 rounded-xl border border-white/15 flex items-center justify-between text-[11px] font-bold">
-              <span id="video-hud-event" class="text-emerald-300 truncate"></span>
-              <span class="text-[10px] text-slate-300 shrink-0">拖曳可旋轉山勢</span>
             </div>
           </div>
 
-          <div class="flex items-center justify-between bg-stonewarm-100 px-3 py-1.5 rounded-xl">
-            <span class="font-bold text-pine-950">飛越速度</span>
-            <div class="flex gap-1.5">
-              <button type="button" id="video-speed-1" onclick="setHikeVideoSpeed(1)" class="px-2.5 py-0.5 rounded-lg font-bold bg-pine-900 text-white">1x 正常</button>
-              <button type="button" id="video-speed-2" onclick="setHikeVideoSpeed(2)" class="px-2.5 py-0.5 rounded-lg font-bold bg-white text-slate-600 border border-stonewarm-200">2x 加速</button>
-            </div>
-          </div>
-
-          <canvas id="video-export-canvas" width="480" height="360" class="hidden"></canvas>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="playHikeVideoPreview(false)" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold">▶ 播放 3D 飛越</button>
-            <button type="button" id="video-record-btn" onclick="playHikeVideoPreview(true)" class="py-2.5 rounded-xl bg-pine-900 hover:bg-pine-800 text-amber-300 font-extrabold">⏺ 錄製並下載影片</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="exportRouteAnalysisCardPNG()" class="bg-amber-400 hover:bg-amber-300 text-pine-950 text-[11px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+              <span>儲存圖卡</span>
+            </button>
+            <button type="button" onclick="closeRouteAnalysisModal()" class="bg-pine-900 text-white text-xs font-extrabold px-3 py-1.5 rounded-full">完成</button>
           </div>
         </div>
+
+        <!-- 圖三風格路線圖卡主捲動內容 -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-3">
+          <div class="bg-white rounded-2xl border border-stonewarm-200 overflow-hidden shadow-sm">
+            <!-- 圖卡標頭資訊 -->
+            <div class="p-3.5 border-b border-stonewarm-100 space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 id="ra-title" class="text-sm font-black text-pine-950 leading-snug"></h3>
+                <span class="bg-pine-900 text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg shrink-0">山行圖卡</span>
+              </div>
+              <div id="ra-date-line" class="text-[11px] font-bold text-slate-500"></div>
+              <div id="ra-summary-metrics" class="text-[11px] font-extrabold text-pine-900 pt-0.5 flex flex-wrap gap-x-3 gap-y-1"></div>
+            </div>
+
+            <!-- 路線標註地圖＋右下角速度係數分析浮動卡片 -->
+            <div class="relative h-64 bg-stonewarm-100">
+              <div id="route-analysis-map" class="w-full h-full z-10"></div>
+
+              <!-- 圖三右下角速度係數／上坡／下坡／EP／EPH 分析浮動卡 -->
+              <div class="absolute bottom-2.5 right-2.5 z-20 bg-white/95 backdrop-blur-md border border-stonewarm-200 rounded-2xl p-2.5 shadow-lg max-w-[205px]">
+                <div class="text-[10px] font-bold text-slate-500">速度係數</div>
+                <div class="flex items-baseline gap-1.5">
+                  <span id="ra-speed-coef" class="text-xl font-black text-pine-950">1.00</span>
+                  <span id="ra-speed-label" class="text-[10px] font-extrabold text-emerald-700">標準腳程</span>
+                </div>
+                <div id="ra-up-down-coef" class="text-[10px] font-bold text-slate-600 mt-0.5">上坡 1.00 • 下坡 1.00</div>
+                <div id="ra-ep-eph" class="text-[10px] font-mono font-bold text-slate-500">EP 0.0 • EPH 0.0</div>
+                <div id="ra-style-tags" class="flex flex-wrap gap-1 mt-1.5"></div>
+              </div>
+            </div>
+
+            <!-- 圖三底部：垂直時間節點對齊的海拔高度剖面圖 -->
+            <div class="p-3 bg-white border-t border-stonewarm-100 space-y-1">
+              <div class="text-[10px] font-extrabold text-slate-500 flex items-center justify-between">
+                <span>重要山頭／轉折點時間與海拔剖面</span>
+                <span id="ra-ele-range"></span>
+              </div>
+              <div id="ra-profile-svg-wrap" class="w-full overflow-x-auto no-scrollbar"></div>
+            </div>
+          </div>
+        </div>
+
+        <canvas id="route-card-export-canvas" width="900" height="1060" class="hidden"></canvas>
       </div>
     </div>
 
@@ -998,111 +1142,145 @@
       return `${m}分`;
     }
 
-    // ==================== 逐號校正台灣小百岳 001～100 標準名錄 ====================
+    function formatClockHHMM(isoTimeStr) {
+      if (!isoTimeStr) return '';
+      const d = new Date(isoTimeStr);
+      if (Number.isNaN(d.getTime())) {
+        const m = String(isoTimeStr).match(/(\d{2}:\d{2})/);
+        return m ? m[1] : '';
+      }
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    // ==================== 逐號校正台灣小百岳 001～100 標準名錄（含台灣各縣市歸屬） ====================
     const XIAO_BAI_YUE_LIST = [
-      { id: '001', name: '大屯山', alt: 1092, region: '北部', lat: 25.1767, lng: 121.5219 },
-      { id: '002', name: '七星山', alt: 1120, region: '北部', lat: 25.1705, lng: 121.5536 },
-      { id: '003', name: '大武崙山', alt: 231, region: '北部', lat: 25.1567, lng: 121.7097 },
-      { id: '004', name: '槓子寮山', alt: 163, region: '北部', lat: 25.1436, lng: 121.7867 },
-      { id: '005', name: '觀音山', alt: 616, region: '北部', lat: 25.1361, lng: 121.4267 },
-      { id: '006', name: '基隆山', alt: 588, region: '北部', lat: 25.1181, lng: 121.8492 },
-      { id: '007', name: '紅淡山', alt: 210, region: '北部', lat: 25.1156, lng: 121.7517 },
-      { id: '008', name: '大崙頭山', alt: 476, region: '北部', lat: 25.1072, lng: 121.5881 },
-      { id: '009', name: '劍潭山', alt: 153, region: '北部', lat: 25.0839, lng: 121.5311 },
-      { id: '010', name: '五分山', alt: 757, region: '北部', lat: 25.0706, lng: 121.7811 },
-      { id: '011', name: '姜子寮山', alt: 729, region: '北部', lat: 25.0619, lng: 121.7322 },
-      { id: '012', name: '汐止大尖山', alt: 460, region: '北部', lat: 25.0481, lng: 121.6689 },
-      { id: '013', name: '南港山', alt: 375, region: '北部', lat: 25.0267, lng: 121.5861 },
-      { id: '014', name: '土庫岳', alt: 389, region: '北部', lat: 25.0211, lng: 121.6461 },
-      { id: '015', name: '大棟山', alt: 405, region: '北部', lat: 24.9711, lng: 121.3672 },
-      { id: '016', name: '南勢角山', alt: 302, region: '北部', lat: 24.9764, lng: 121.5003 },
-      { id: '017', name: '二格山', alt: 678, region: '北部', lat: 24.9628, lng: 121.6061 },
-      { id: '018', name: '天上山', alt: 429, region: '北部', lat: 24.9503, lng: 121.4511 },
-      { id: '019', name: '福德坑山', alt: 321, region: '北部', lat: 24.9189, lng: 121.3911 },
-      { id: '020', name: '獅仔頭山', alt: 858, region: '北部', lat: 24.9061, lng: 121.4861 },
-      { id: '021', name: '金面山', alt: 667, region: '北部', lat: 24.8761, lng: 121.3189 },
-      { id: '022', name: '東眼山', alt: 1212, region: '北部', lat: 24.8317, lng: 121.4189 },
-      { id: '023', name: '溪洲山', alt: 577, region: '北部', lat: 24.8139, lng: 121.2511 },
-      { id: '024', name: '石門山', alt: 551, region: '北部', lat: 24.8031, lng: 121.2581 },
-      { id: '025', name: '石牛山', alt: 671, region: '北部', lat: 24.7861, lng: 121.2389 },
-      { id: '026', name: '飛鳳山', alt: 423, region: '北部', lat: 24.7853, lng: 121.1322 },
-      { id: '027', name: '十八尖山', alt: 132, region: '北部', lat: 24.7911, lng: 120.9858 },
-      { id: '028', name: '李崠山', alt: 1914, region: '北部', lat: 24.6811, lng: 121.3189 },
-      { id: '029', name: '獅頭山', alt: 492, region: '北部', lat: 24.6486, lng: 121.0089 },
-      { id: '030', name: '五指山', alt: 1062, region: '北部', lat: 24.6611, lng: 121.0911 },
-      { id: '031', name: '鵝公髻山', alt: 1579, region: '北部', lat: 24.6022, lng: 121.0936 },
-      { id: '032', name: '向天湖山', alt: 1225, region: '北部', lat: 24.5397, lng: 120.9589 },
-      { id: '033', name: '仙山', alt: 967, region: '北部', lat: 24.5411, lng: 120.9458 },
-      { id: '034', name: '加里山', alt: 2220, region: '北部', lat: 24.5139, lng: 121.0119 },
-      { id: '035', name: '火炎山', alt: 602, region: '北部', lat: 24.3761, lng: 120.7311 },
-      { id: '036', name: '關刀山', alt: 889, region: '北部', lat: 24.3839, lng: 120.8228 },
-      { id: '037', name: '馬那邦山', alt: 1407, region: '北部', lat: 24.3761, lng: 120.9161 },
-      { id: '038', name: '鐵砧山', alt: 236, region: '中部', lat: 24.3561, lng: 120.6311 },
-      { id: '039', name: '稍來山', alt: 2307, region: '中部', lat: 24.2411, lng: 120.9611 },
-      { id: '040', name: '聚興山', alt: 500, region: '中部', lat: 24.2061, lng: 120.7361 },
-      { id: '041', name: '頭嵙山', alt: 859, region: '中部', lat: 24.1761, lng: 120.7858 },
-      { id: '042', name: '南觀音山', alt: 318, region: '中部', lat: 24.1611, lng: 120.7311 },
-      { id: '043', name: '三汀山', alt: 480, region: '中部', lat: 24.1358, lng: 120.7433 },
-      { id: '044', name: '大橫屏山', alt: 1206, region: '中部', lat: 24.0839, lng: 120.8303 },
-      { id: '045', name: '阿罩霧山', alt: 249, region: '中部', lat: 24.0619, lng: 120.7089 },
-      { id: '046', name: '九份二山', alt: 1174, region: '中部', lat: 23.9561, lng: 120.8461 },
-      { id: '047', name: '橫山', alt: 443, region: '中部', lat: 23.9108, lng: 120.6247 },
-      { id: '048', name: '松柏坑山', alt: 430, region: '中部', lat: 23.8361, lng: 120.6311 },
-      { id: '049', name: '集集大山', alt: 1392, region: '中部', lat: 23.8567, lng: 120.7911 },
-      { id: '050', name: '後尖山', alt: 1008, region: '中部', lat: 23.8261, lng: 120.8961 },
-      { id: '051', name: '貓囒山', alt: 1020, region: '中部', lat: 23.8761, lng: 120.9111 },
-      { id: '052', name: '水社大山', alt: 2059, region: '中部', lat: 23.8475, lng: 120.9475 },
-      { id: '053', name: '鳳凰山', alt: 1698, region: '中部', lat: 23.6792, lng: 120.7931 },
-      { id: '054', name: '金柑樹山', alt: 2091, region: '中部', lat: 23.6461, lng: 120.7861 },
-      { id: '055', name: '石壁山', alt: 1751, region: '中部', lat: 23.5914, lng: 120.7117 },
-      { id: '056', name: '雲嘉大尖山', alt: 1305, region: '中部', lat: 23.5936, lng: 120.6431 },
-      { id: '057', name: '梨子腳山', alt: 1176, region: '南部', lat: 23.5672, lng: 120.6294 },
-      { id: '058', name: '獨立山', alt: 840, region: '南部', lat: 23.5314, lng: 120.6081 },
-      { id: '059', name: '大塔山', alt: 2663, region: '南部', lat: 23.5217, lng: 120.8089 },
-      { id: '060', name: '大凍山', alt: 1976, region: '南部', lat: 23.4972, lng: 120.7003 },
-      { id: '061', name: '大湖尖山', alt: 1359, region: '南部', lat: 23.4378, lng: 120.6164 },
-      { id: '062', name: '紅毛埤山', alt: 150, region: '南部', lat: 23.4656, lng: 120.4919 },
-      { id: '063', name: '大凍山（台南）', alt: 1241, region: '南部', lat: 23.3172, lng: 120.5203 },
-      { id: '064', name: '崁頭山', alt: 844, region: '南部', lat: 23.2661, lng: 120.5061 },
-      { id: '065', name: '西阿里關山', alt: 973, region: '南部', lat: 23.1661, lng: 120.5761 },
-      { id: '066', name: '竹子尖山', alt: 1110, region: '南部', lat: 23.1961, lng: 120.5581 },
-      { id: '067', name: '刣牛湖山', alt: 799, region: '南部', lat: 23.0761, lng: 120.5161 },
-      { id: '068', name: '大岡山', alt: 312, region: '南部', lat: 22.8617, lng: 120.3389 },
-      { id: '069', name: '觀音山（高雄）', alt: 177, region: '南部', lat: 22.7422, lng: 120.3861 },
-      { id: '070', name: '美濃山', alt: 388, region: '南部', lat: 22.9125, lng: 120.5256 },
-      { id: '071', name: '鳴海山', alt: 1411, region: '南部', lat: 22.9461, lng: 120.7361 },
-      { id: '072', name: '旗尾山', alt: 318, region: '南部', lat: 22.8925, lng: 120.5156 },
-      { id: '073', name: '尾寮山', alt: 1427, region: '南部', lat: 22.8744, lng: 120.6772 },
-      { id: '074', name: '壽山', alt: 356, region: '南部', lat: 22.6444, lng: 120.2647 },
-      { id: '075', name: '大武壠山', alt: 1261, region: '南部', lat: 22.8261, lng: 120.6561 },
-      { id: '076', name: '笠頂山', alt: 659, region: '南部', lat: 22.6606, lng: 120.6539 },
-      { id: '077', name: '棚集山', alt: 899, region: '南部', lat: 22.4614, lng: 120.6589 },
-      { id: '078', name: '女仍山', alt: 804, region: '南部', lat: 22.2406, lng: 120.7669 },
-      { id: '079', name: '里龍山', alt: 1062, region: '南部', lat: 22.1764, lng: 120.7339 },
-      { id: '080', name: '大山母山', alt: 325, region: '南部', lat: 21.9656, lng: 120.7708 },
-      { id: '081', name: '灣坑頭山', alt: 616, region: '東部', lat: 24.9839, lng: 121.9189 },
-      { id: '082', name: '鵲子山', alt: 679, region: '東部', lat: 24.8286, lng: 121.7444 },
-      { id: '083', name: '三角崙山', alt: 1029, region: '東部', lat: 24.8311, lng: 121.7239 },
-      { id: '084', name: '阿玉山', alt: 1420, region: '東部', lat: 24.7864, lng: 121.5856 },
-      { id: '085', name: '三星山', alt: 2352, region: '東部', lat: 24.5139, lng: 121.5389 },
-      { id: '086', name: '卡拉寶山', alt: 2397, region: '東部', lat: 24.1856, lng: 121.3314 },
-      { id: '087', name: '立霧山', alt: 1274, region: '東部', lat: 24.1872, lng: 121.6256 },
-      { id: '088', name: '初音山', alt: 905, region: '東部', lat: 23.9978, lng: 121.5269 },
-      { id: '089', name: '鯉魚山', alt: 601, region: '東部', lat: 23.9206, lng: 121.5031 },
-      { id: '090', name: '月眉山', alt: 614, region: '東部', lat: 23.8417, lng: 121.5342 },
-      { id: '091', name: '八里灣山', alt: 924, region: '東部', lat: 23.6208, lng: 121.4819 },
-      { id: '092', name: '萬人山', alt: 886, region: '東部', lat: 23.2103, lng: 121.2594 },
-      { id: '093', name: '都蘭山', alt: 1190, region: '東部', lat: 22.9053, lng: 121.1789 },
-      { id: '094', name: '太麻里山', alt: 1340, region: '東部', lat: 22.6419, lng: 120.9569 },
-      { id: '095', name: '加奈美山', alt: 780, region: '東部', lat: 22.4231, lng: 120.9022 },
-      { id: '096', name: '巴蘭山', alt: 619, region: '東部', lat: 22.7919, lng: 121.0661 },
-      { id: '097', name: '紅頭山', alt: 552, region: '東部', lat: 22.0542, lng: 121.5478 },
-      { id: '098', name: '蛇頭山', alt: 20, region: '南部', lat: 23.5489, lng: 119.5461 },
-      { id: '099', name: '太武山', alt: 253, region: '南部', lat: 24.4606, lng: 118.4189 },
-      { id: '100', name: '雲台山', alt: 248, region: '北部', lat: 26.1506, lng: 119.9219 }
+      { id: '001', name: '大屯山', alt: 1092, county: '台北市', region: '北部', lat: 25.1767, lng: 121.5219 },
+      { id: '002', name: '七星山', alt: 1120, county: '台北市', region: '北部', lat: 25.1705, lng: 121.5536 },
+      { id: '003', name: '大武崙山', alt: 231, county: '基隆市', region: '北部', lat: 25.1567, lng: 121.7097 },
+      { id: '004', name: '槓子寮山', alt: 163, county: '基隆市', region: '北部', lat: 25.1436, lng: 121.7867 },
+      { id: '005', name: '觀音山', alt: 616, county: '新北市', region: '北部', lat: 25.1361, lng: 121.4267 },
+      { id: '006', name: '基隆山', alt: 588, county: '新北市', region: '北部', lat: 25.1181, lng: 121.8492 },
+      { id: '007', name: '紅淡山', alt: 210, county: '基隆市', region: '北部', lat: 25.1156, lng: 121.7517 },
+      { id: '008', name: '大崙頭山', alt: 476, county: '台北市', region: '北部', lat: 25.1072, lng: 121.5881 },
+      { id: '009', name: '劍潭山', alt: 153, county: '台北市', region: '北部', lat: 25.0839, lng: 121.5311 },
+      { id: '010', name: '五分山', alt: 757, county: '新北市', region: '北部', lat: 25.0706, lng: 121.7811 },
+      { id: '011', name: '姜子寮山', alt: 729, county: '基隆市', region: '北部', lat: 25.0619, lng: 121.7322 },
+      { id: '012', name: '汐止大尖山', alt: 460, county: '新北市', region: '北部', lat: 25.0481, lng: 121.6689 },
+      { id: '013', name: '南港山', alt: 375, county: '台北市', region: '北部', lat: 25.0267, lng: 121.5861 },
+      { id: '014', name: '土庫岳', alt: 389, county: '新北市', region: '北部', lat: 25.0211, lng: 121.6461 },
+      { id: '015', name: '大棟山', alt: 405, county: '新北市', region: '北部', lat: 24.9711, lng: 121.3672 },
+      { id: '016', name: '南勢角山', alt: 302, county: '新北市', region: '北部', lat: 24.9764, lng: 121.5003 },
+      { id: '017', name: '二格山', alt: 678, county: '新北市', region: '北部', lat: 24.9628, lng: 121.6061 },
+      { id: '018', name: '天上山', alt: 429, county: '新北市', region: '北部', lat: 24.9503, lng: 121.4511 },
+      { id: '019', name: '福德坑山', alt: 321, county: '桃園市', region: '北部', lat: 24.9189, lng: 121.3911 },
+      { id: '020', name: '獅仔頭山', alt: 858, county: '新北市', region: '北部', lat: 24.9061, lng: 121.4861 },
+      { id: '021', name: '金面山', alt: 667, county: '桃園市', region: '北部', lat: 24.8761, lng: 121.3189 },
+      { id: '022', name: '東眼山', alt: 1212, county: '桃園市', region: '北部', lat: 24.8317, lng: 121.4189 },
+      { id: '023', name: '溪洲山', alt: 577, county: '桃園市', region: '北部', lat: 24.8139, lng: 121.2511 },
+      { id: '024', name: '石門山', alt: 551, county: '桃園市', region: '北部', lat: 24.8031, lng: 121.2581 },
+      { id: '025', name: '石牛山', alt: 671, county: '新竹縣', region: '北部', lat: 24.7861, lng: 121.2389 },
+      { id: '026', name: '飛鳳山', alt: 423, county: '新竹縣', region: '北部', lat: 24.7853, lng: 121.1322 },
+      { id: '027', name: '十八尖山', alt: 132, county: '新竹市', region: '北部', lat: 24.7911, lng: 120.9858 },
+      { id: '028', name: '李崠山', alt: 1914, county: '新竹縣', region: '北部', lat: 24.6811, lng: 121.3189 },
+      { id: '029', name: '獅頭山', alt: 492, county: '苗栗縣', region: '北部', lat: 24.6486, lng: 121.0089 },
+      { id: '030', name: '五指山', alt: 1062, county: '新竹縣', region: '北部', lat: 24.6611, lng: 121.0911 },
+      { id: '031', name: '鵝公髻山', alt: 1579, county: '新竹縣', region: '北部', lat: 24.6022, lng: 121.0936 },
+      { id: '032', name: '向天湖山', alt: 1225, county: '苗栗縣', region: '北部', lat: 24.5397, lng: 120.9589 },
+      { id: '033', name: '仙山', alt: 967, county: '苗栗縣', region: '北部', lat: 24.5411, lng: 120.9458 },
+      { id: '034', name: '加里山', alt: 2220, county: '苗栗縣', region: '北部', lat: 24.5139, lng: 121.0119 },
+      { id: '035', name: '火炎山', alt: 602, county: '苗栗縣', region: '北部', lat: 24.3761, lng: 120.7311 },
+      { id: '036', name: '關刀山', alt: 889, county: '苗栗縣', region: '北部', lat: 24.3839, lng: 120.8228 },
+      { id: '037', name: '馬那邦山', alt: 1407, county: '苗栗縣', region: '北部', lat: 24.3761, lng: 120.9161 },
+      { id: '038', name: '鐵砧山', alt: 236, county: '台中市', region: '中部', lat: 24.3561, lng: 120.6311 },
+      { id: '039', name: '稍來山', alt: 2307, county: '台中市', region: '中部', lat: 24.2411, lng: 120.9611 },
+      { id: '040', name: '聚興山', alt: 500, county: '台中市', region: '中部', lat: 24.2061, lng: 120.7361 },
+      { id: '041', name: '頭嵙山', alt: 859, county: '台中市', region: '中部', lat: 24.1761, lng: 120.7858 },
+      { id: '042', name: '南觀音山', alt: 318, county: '台中市', region: '中部', lat: 24.1611, lng: 120.7311 },
+      { id: '043', name: '三汀山', alt: 480, county: '台中市', region: '中部', lat: 24.1358, lng: 120.7433 },
+      { id: '044', name: '大橫屏山', alt: 1206, county: '台中市', region: '中部', lat: 24.0839, lng: 120.8303 },
+      { id: '045', name: '阿罩霧山', alt: 249, county: '台中市', region: '中部', lat: 24.0619, lng: 120.7089 },
+      { id: '046', name: '九份二山', alt: 1174, county: '南投縣', region: '中部', lat: 23.9561, lng: 120.8461 },
+      { id: '047', name: '橫山', alt: 443, county: '南投縣', region: '中部', lat: 23.9108, lng: 120.6247 },
+      { id: '048', name: '松柏坑山', alt: 430, county: '彰化縣', region: '中部', lat: 23.8361, lng: 120.6311 },
+      { id: '049', name: '集集大山', alt: 1392, county: '南投縣', region: '中部', lat: 23.8567, lng: 120.7911 },
+      { id: '050', name: '後尖山', alt: 1008, county: '南投縣', region: '中部', lat: 23.8261, lng: 120.8961 },
+      { id: '051', name: '貓囒山', alt: 1020, county: '南投縣', region: '中部', lat: 23.8761, lng: 120.9111 },
+      { id: '052', name: '水社大山', alt: 2059, county: '南投縣', region: '中部', lat: 23.8475, lng: 120.9475 },
+      { id: '053', name: '鳳凰山', alt: 1698, county: '南投縣', region: '中部', lat: 23.6792, lng: 120.7931 },
+      { id: '054', name: '金柑樹山', alt: 2091, county: '南投縣', region: '中部', lat: 23.6461, lng: 120.7861 },
+      { id: '055', name: '石壁山', alt: 1751, county: '雲林縣', region: '中部', lat: 23.5914, lng: 120.7117 },
+      { id: '056', name: '雲嘉大尖山', alt: 1305, county: '雲林縣', region: '中部', lat: 23.5936, lng: 120.6431 },
+      { id: '057', name: '梨子腳山', alt: 1176, county: '嘉義縣', region: '南部', lat: 23.5672, lng: 120.6294 },
+      { id: '058', name: '獨立山', alt: 840, county: '嘉義縣', region: '南部', lat: 23.5314, lng: 120.6081 },
+      { id: '059', name: '大塔山', alt: 2663, county: '嘉義縣', region: '南部', lat: 23.5217, lng: 120.8089 },
+      { id: '060', name: '大凍山', alt: 1976, county: '嘉義縣', region: '南部', lat: 23.4972, lng: 120.7003 },
+      { id: '061', name: '大湖尖山', alt: 1359, county: '嘉義縣', region: '南部', lat: 23.4378, lng: 120.6164 },
+      { id: '062', name: '紅毛埤山', alt: 150, county: '嘉義市', region: '南部', lat: 23.4656, lng: 120.4919 },
+      { id: '063', name: '大凍山（台南）', alt: 1241, county: '台南市', region: '南部', lat: 23.3172, lng: 120.5203 },
+      { id: '064', name: '崁頭山', alt: 844, county: '台南市', region: '南部', lat: 23.2661, lng: 120.5061 },
+      { id: '065', name: '西阿里關山', alt: 973, county: '台南市', region: '南部', lat: 23.1661, lng: 120.5761 },
+      { id: '066', name: '竹子尖山', alt: 1110, county: '台南市', region: '南部', lat: 23.1961, lng: 120.5581 },
+      { id: '067', name: '刣牛湖山', alt: 799, county: '台南市', region: '南部', lat: 23.0761, lng: 120.5161 },
+      { id: '068', name: '大岡山', alt: 312, county: '高雄市', region: '南部', lat: 22.8617, lng: 120.3389 },
+      { id: '069', name: '觀音山（高雄）', alt: 177, county: '高雄市', region: '南部', lat: 22.7422, lng: 120.3861 },
+      { id: '070', name: '美濃山', alt: 388, county: '高雄市', region: '南部', lat: 22.9125, lng: 120.5256 },
+      { id: '071', name: '鳴海山', alt: 1411, county: '高雄市', region: '南部', lat: 22.9461, lng: 120.7361 },
+      { id: '072', name: '旗尾山', alt: 318, county: '高雄市', region: '南部', lat: 22.8925, lng: 120.5156 },
+      { id: '073', name: '尾寮山', alt: 1427, county: '屏東縣', region: '南部', lat: 22.8744, lng: 120.6772 },
+      { id: '074', name: '壽山', alt: 356, county: '高雄市', region: '南部', lat: 22.6444, lng: 120.2647 },
+      { id: '075', name: '大武壠山', alt: 1261, county: '高雄市', region: '南部', lat: 22.8261, lng: 120.6561 },
+      { id: '076', name: '笠頂山', alt: 659, county: '屏東縣', region: '南部', lat: 22.6606, lng: 120.6539 },
+      { id: '077', name: '棚集山', alt: 899, county: '屏東縣', region: '南部', lat: 22.4614, lng: 120.6589 },
+      { id: '078', name: '女仍山', alt: 804, county: '屏東縣', region: '南部', lat: 22.2406, lng: 120.7669 },
+      { id: '079', name: '里龍山', alt: 1062, county: '屏東縣', region: '南部', lat: 22.1764, lng: 120.7339 },
+      { id: '080', name: '大山母山', alt: 325, county: '屏東縣', region: '南部', lat: 21.9656, lng: 120.7708 },
+      { id: '081', name: '灣坑頭山', alt: 616, county: '宜蘭縣', region: '東部', lat: 24.9839, lng: 121.9189 },
+      { id: '082', name: '鵲子山', alt: 679, county: '宜蘭縣', region: '東部', lat: 24.8286, lng: 121.7444 },
+      { id: '083', name: '三角崙山', alt: 1029, county: '宜蘭縣', region: '東部', lat: 24.8311, lng: 121.7239 },
+      { id: '084', name: '阿玉山', alt: 1420, county: '新北市', region: '東部', lat: 24.7864, lng: 121.5856 },
+      { id: '085', name: '三星山', alt: 2352, county: '宜蘭縣', region: '東部', lat: 24.5139, lng: 121.5389 },
+      { id: '086', name: '卡拉寶山', alt: 2397, county: '花蓮縣', region: '東部', lat: 24.1856, lng: 121.3314 },
+      { id: '087', name: '立霧山', alt: 1274, county: '花蓮縣', region: '東部', lat: 24.1872, lng: 121.6256 },
+      { id: '088', name: '初音山', alt: 905, county: '花蓮縣', region: '東部', lat: 23.9978, lng: 121.5269 },
+      { id: '089', name: '鯉魚山', alt: 601, county: '花蓮縣', region: '東部', lat: 23.9206, lng: 121.5031 },
+      { id: '090', name: '月眉山', alt: 614, county: '花蓮縣', region: '東部', lat: 23.8417, lng: 121.5342 },
+      { id: '091', name: '八里灣山', alt: 924, county: '花蓮縣', region: '東部', lat: 23.6208, lng: 121.4819 },
+      { id: '092', name: '萬人山', alt: 886, county: '花蓮縣', region: '東部', lat: 23.2103, lng: 121.2594 },
+      { id: '093', name: '都蘭山', alt: 1190, county: '台東縣', region: '東部', lat: 22.9053, lng: 121.1789 },
+      { id: '094', name: '太麻里山', alt: 1340, county: '台東縣', region: '東部', lat: 22.6419, lng: 120.9569 },
+      { id: '095', name: '加奈美山', alt: 780, county: '台東縣', region: '東部', lat: 22.4231, lng: 120.9022 },
+      { id: '096', name: '巴蘭山', alt: 619, county: '台東縣', region: '東部', lat: 22.7919, lng: 121.0661 },
+      { id: '097', name: '紅頭山', alt: 552, county: '台東縣', region: '東部', lat: 22.0542, lng: 121.5478 },
+      { id: '098', name: '蛇頭山', alt: 20, county: '澎湖縣', region: '南部', lat: 23.5489, lng: 119.5461 },
+      { id: '099', name: '太武山', alt: 253, county: '金門縣', region: '南部', lat: 24.4606, lng: 118.4189 },
+      { id: '100', name: '雲台山', alt: 248, county: '連江縣', region: '北部', lat: 26.1506, lng: 119.9219 }
     ];
 
-    // ==================== 台灣百岳 100 座標準名錄（含三角點座標供 GPX 比對） ====================
+    const COUNTY_CENTERS = {
+      '基隆市': { lat: 25.13, lng: 121.74, icon: '⚓', color: '#0284c7' },
+      '台北市': { lat: 25.11, lng: 121.55, icon: '🏙️', color: '#059669' },
+      '新北市': { lat: 24.98, lng: 121.62, icon: '🌊', color: '#0d9488' },
+      '桃園市': { lat: 24.85, lng: 121.30, icon: '🍑', color: '#d97706' },
+      '新竹市': { lat: 24.79, lng: 120.97, icon: '🏯', color: '#2563eb' },
+      '新竹縣': { lat: 24.68, lng: 121.15, icon: '🌲', color: '#16a34a' },
+      '苗栗縣': { lat: 24.48, lng: 120.90, icon: '⛰️', color: '#15803d' },
+      '台中市': { lat: 24.20, lng: 120.78, icon: '🏞️', color: '#0891b2' },
+      '彰化縣': { lat: 23.88, lng: 120.58, icon: '🍵', color: '#65a30d' },
+      '南投縣': { lat: 23.82, lng: 120.86, icon: '🚤', color: '#0f766e' },
+      '雲林縣': { lat: 23.62, lng: 120.62, icon: '🎋', color: '#4d7c0f' },
+      '嘉義市': { lat: 23.47, lng: 120.46, icon: '🚂', color: '#b45309' },
+      '嘉義縣': { lat: 23.50, lng: 120.68, icon: '☁️', color: '#047857' },
+      '台南市': { lat: 23.22, lng: 120.50, icon: '🏛️', color: '#c2410c' },
+      '高雄市': { lat: 22.82, lng: 120.45, icon: '⛵', color: '#0369a1' },
+      '屏東縣': { lat: 22.45, lng: 120.68, icon: '🌴', color: '#059669' },
+      '宜蘭縣': { lat: 24.72, lng: 121.68, icon: '🐢', color: '#0d9488' },
+      '花蓮縣': { lat: 23.85, lng: 121.48, icon: '🪨', color: '#1d4ed8' },
+      '台東縣': { lat: 22.78, lng: 121.08, icon: '🌅', color: '#ea580c' },
+      '澎湖縣': { lat: 23.56, lng: 119.58, icon: '🐚', color: '#0284c7' },
+      '金門縣': { lat: 24.45, lng: 118.38, icon: '🦁', color: '#b45309' },
+      '連江縣': { lat: 26.15, lng: 119.93, icon: '🏮', color: '#be123c' }
+    };
+
     const BAI_YUE_LIST = [
       { id: '001', name: '玉山', alt: 3952, range: '玉山山脈', lat: 23.4700, lng: 120.9573 },
       { id: '002', name: '雪山', alt: 3886, range: '雪山山脈', lat: 24.3833, lng: 121.2314 },
@@ -1206,6 +1384,14 @@
       { id: '100', name: '六順山', alt: 2999, range: '中央山脈北段', lat: 23.7219, lng: 121.2419 }
     ];
 
+    const RANGE_CENTERS = {
+      '玉山山脈': { lat: 23.48, lng: 120.95, icon: '🏔️', color: '#b45309' },
+      '雪山山脈': { lat: 24.38, lng: 121.23, icon: '❄️', color: '#0369a1' },
+      '中央山脈北段': { lat: 24.18, lng: 121.35, icon: '⛰️', color: '#15803d' },
+      '中央山脈中段': { lat: 23.62, lng: 121.10, icon: '🌄', color: '#0f766e' },
+      '中央山脈南段': { lat: 23.15, lng: 120.92, icon: '🦅', color: '#c2410c' }
+    };
+
     function normalizeMountainName(str) {
       return String(str || '')
         .replace(/（[^）]*）|\([^)]*\)/g, '')
@@ -1236,7 +1422,6 @@
       }) || null;
     }
 
-    // 雙重偵測：山名文字比對 + GPX 軌跡點座標距離（半徑 250m 內）一次抓出所有經過的小百岳與百岳
     function detectPeaksByGpxAndName({ nameStr = '', peakAlt = null, points = null }) {
       const xbyMap = new Map();
       const byMap = new Map();
@@ -1248,7 +1433,7 @@
       if (textBy) byMap.set(textBy.id, { ...textBy, matchSource: '名稱比對' });
 
       if (Array.isArray(points) && points.length > 0) {
-        const radiusKm = 0.25; // 250m 半徑
+        const radiusKm = 0.25;
         XIAO_BAI_YUE_LIST.forEach(m => {
           let minKm = Infinity;
           for (let i = 0; i < points.length; i++) {
@@ -1257,8 +1442,7 @@
             if (minKm <= radiusKm) break;
           }
           if (minKm <= radiusKm) {
-            const distM = Math.round(minKm * 1000);
-            xbyMap.set(m.id, { ...m, matchSource: `軌跡距三角點 ${distM}m` });
+            xbyMap.set(m.id, { ...m, matchSource: `軌跡距三角點 ${Math.round(minKm * 1000)}m` });
           }
         });
 
@@ -1271,8 +1455,7 @@
             if (minKm <= radiusKm) break;
           }
           if (minKm <= radiusKm) {
-            const distM = Math.round(minKm * 1000);
-            byMap.set(b.id, { ...b, matchSource: `軌跡距三角點 ${distM}m` });
+            byMap.set(b.id, { ...b, matchSource: `軌跡距三角點 ${Math.round(minKm * 1000)}m` });
           }
         });
       }
@@ -1583,12 +1766,29 @@
     let lightboxIndex = 0;
     let lightboxTitleText = '';
 
+    // 制霸地圖狀態
+    let conquestSeries = 'xby'; // 'xby' | 'baiyue'
+    let conquestSelectedGroup = '全部';
+    let conquestViewMode = 'list'; // 'list' | 'photos'
+    let conquestMapInstance = null;
+    let conquestMarkersLayer = null;
+
+    // 3D 衛星地形影片狀態
     let video3DMap = null;
     let video3DMarkers = [];
     let video3DReady = false;
     let videoAnimFrame = null;
     let videoPlaybackSpeed = 1;
-    let xbyMapInstance = null;
+    let videoIsPlaying = false;
+    let videoCurrentRatio = 0;
+    let activeVideoPeak = null;
+
+    // 路線分析圖卡狀態
+    let analysisMapInstance = null;
+    let analysisTileLayer = null;
+    let analysisOverlayGroup = null;
+    let activeAnalysisPeak = null;
+    let activeAnalysisLayerKey = 'rudy';
 
     function persistState() {
       try {
@@ -1616,7 +1816,6 @@
       setTimeout(() => el.classList.add('opacity-0'), 2600);
     }
 
-    // 偵測到小百岳或百岳（包含 GPX 軌跡點座標 250m 內）時跳出確認詢問視窗
     function promptConfirmPeakMatch({ nameStr, peakAlt = null, points = null }) {
       const { xbyList, byList } = detectPeaksByGpxAndName({ nameStr, peakAlt, points });
       const needXbyList = xbyList.filter(x => !state.completedXbyIds.includes(x.id));
@@ -1637,7 +1836,7 @@
         rows.push(`
           <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
             <div>
-              <div class="font-black text-emerald-950">台灣小百岳 #${x.id} ${x.name}</div>
+              <div class="font-black text-emerald-950">台灣小百岳 #${x.id} ${x.name}（${x.county}）</div>
               <div class="text-[10px] font-bold text-emerald-700">${x.matchSource}</div>
             </div>
             <span class="text-xs font-bold text-emerald-700 shrink-0">${x.alt}m</span>
@@ -2343,7 +2542,7 @@
       openHikeModal(null, plan);
     }
 
-    // ==================== 3. 爬過的山、海拔高度圖、放大照片燈箱、GPX 座標偵測 ====================
+    // ==================== 3. 爬過的山、海拔高度圖、放大照片燈箱（含明確關閉鈕） ====================
     function shiftHikeMonth(delta) {
       state.hikeCalMonth = shiftYM(state.hikeCalMonth, delta);
       state.hikeCalExpanded = true;
@@ -2447,9 +2646,14 @@
     function openPhotoLightbox(hikeId, startIdx = 0) {
       const h = state.hikes.find(item => item.id === hikeId);
       if (!h || !Array.isArray(h.photos) || !h.photos.length) return;
-      lightboxPhotos = h.photos;
-      lightboxIndex = Math.max(0, Math.min(h.photos.length - 1, startIdx));
-      lightboxTitleText = `${h.name}（${h.date}）`;
+      openPhotoLightboxDirect(h.photos, startIdx, `${h.name}（${h.date}）`);
+    }
+
+    function openPhotoLightboxDirect(photosArr, startIdx = 0, titleText = '山行照片') {
+      if (!Array.isArray(photosArr) || !photosArr.length) return;
+      lightboxPhotos = photosArr;
+      lightboxIndex = Math.max(0, Math.min(photosArr.length - 1, startIdx));
+      lightboxTitleText = titleText;
       updatePhotoLightboxUI();
 
       const m = document.getElementById('photo-lightbox-modal');
@@ -2457,9 +2661,15 @@
       m.classList.add('flex');
     }
 
+    function handleLightboxBackdropClick(e) {
+      if (e.target && e.target.id === 'photo-lightbox-modal') {
+        closePhotoLightbox();
+      }
+    }
+
     function updatePhotoLightboxUI() {
       document.getElementById('lightbox-title').textContent = lightboxTitleText;
-      document.getElementById('lightbox-counter').textContent = `第 ${lightboxIndex + 1} / ${lightboxPhotos.length} 張（點擊左右鈕切換）`;
+      document.getElementById('lightbox-counter').textContent = `第 ${lightboxIndex + 1} / ${lightboxPhotos.length} 張（點黑底或下方鈕可關閉）`;
       document.getElementById('lightbox-img').src = lightboxPhotos[lightboxIndex];
     }
 
@@ -2529,8 +2739,8 @@
             points: h.gpx && h.gpx.points ? h.gpx.points : null
           });
           const tagText = [
-            ...detected.xbyList.map(x => `小百岳 ${x.id} ${x.name}`),
-            ...detected.byList.map(b => `百岳 ${b.id} ${b.name}`)
+            ...detected.xbyList.map(x => `小百岳 ${x.id} ${x.name} ${x.county}`),
+            ...detected.byList.map(b => `百岳 ${b.id} ${b.name} ${b.range}`)
           ].join(' ');
           const matchKw = h.name.toLowerCase().includes(kw) ||
                           tagText.toLowerCase().includes(kw) ||
@@ -2554,6 +2764,7 @@
           points: h.gpx && h.gpx.points ? h.gpx.points : null
         });
         const eleProfileHtml = buildElevationProfileSVG(h);
+        const hasGpx = h.gpx && Array.isArray(h.gpx.points) && h.gpx.points.length >= 2;
 
         let photosHtml = '';
         if (Array.isArray(h.photos) && h.photos.length > 0) {
@@ -2632,15 +2843,20 @@
             <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
               ${visits.length > 1
                 ? `<button type="button" onclick="openVisitHistoryModal('${encodeURIComponent(key)}')" class="text-[11px] font-extrabold text-pine-800 bg-pine-50 hover:bg-pine-100 px-2.5 py-1 rounded-lg border border-pine-200">
-                     同座山走過 ${visits.length} 次（歷次對比）
+                     走過 ${visits.length} 次（對比）
                    </button>`
                 : `<span></span>`}
 
-              ${h.gpx && Array.isArray(h.gpx.points) && h.gpx.points.length >= 2
-                ? `<button type="button" onclick="openVideoReviewModal('${h.id}')" class="text-[11px] font-extrabold text-pine-950 bg-amber-300 hover:bg-amber-200 px-3 py-1 rounded-lg flex items-center gap-1">
-                     <span>🎬 3D 衛星地形影片</span>
-                   </button>`
-                : `<span class="text-[10px] text-slate-400">匯入 GPX 可生成海拔圖與 3D 影片</span>`}
+              ${hasGpx
+                ? `<div class="flex items-center gap-1.5 ml-auto">
+                     <button type="button" onclick="openRouteAnalysisModal('${h.id}')" class="text-[11px] font-extrabold text-pine-950 bg-pine-100 hover:bg-pine-200 px-2.5 py-1.5 rounded-lg border border-pine-200 flex items-center gap-1">
+                       <span>📊 路線分析圖卡</span>
+                     </button>
+                     <button type="button" onclick="openVideoReviewModal('${h.id}')" class="text-[11px] font-extrabold text-pine-950 bg-amber-300 hover:bg-amber-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+                       <span>🎬 3D 地形影片</span>
+                     </button>
+                   </div>`
+                : `<span class="text-[10px] text-slate-400">匯入 GPX 可開啟路線圖卡與 3D 影片</span>`}
             </div>
 
             ${h.weather ? `<div class="text-[11px] font-bold text-pine-800 flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i> ${h.weather}</div>` : ''}
@@ -2782,6 +2998,7 @@
       const times = [];
       let totalDist = 0;
       let totalGain = 0;
+      let totalLoss = 0;
       let maxAlt = null;
 
       trkpts.forEach((pt, idx) => {
@@ -2796,6 +3013,7 @@
           if (idx > 0 && elevations.length > 0) {
             const diff = ele - elevations[elevations.length - 1];
             if (diff > 0) totalGain += diff;
+            else if (diff < 0) totalLoss += Math.abs(diff);
           }
         }
 
@@ -2827,6 +3045,7 @@
         peakAlt: maxAlt,
         distance: Number(totalDist.toFixed(1)),
         elevation: Math.round(totalGain),
+        loss: Math.round(totalLoss),
         duration: formatDurationFromTimes(firstTime, lastTime)
       };
     }
@@ -2843,7 +3062,7 @@
             e.target.value = '';
             return;
           }
-          draftHikeGpx = { points: parsed.points, elevations: parsed.elevations, times: parsed.times };
+          draftHikeGpx = { points: parsed.points, elevations: parsed.elevations, times: parsed.times, loss: parsed.loss };
           document.getElementById('hf-name').value = parsed.name;
           document.getElementById('hf-date').value = parsed.date;
           if (parsed.peakAlt !== null) document.getElementById('hf-alt').value = parsed.peakAlt;
@@ -2898,7 +3117,7 @@
             weather: '',
             notes: '由 GPX 自動解析建立',
             photos: [],
-            gpx: { points: parsed.points, elevations: parsed.elevations, times: parsed.times }
+            gpx: { points: parsed.points, elevations: parsed.elevations, times: parsed.times, loss: parsed.loss }
           };
           state.hikes.unshift(newRecord);
           state.hikeCalMonth = parsed.date.slice(0, 7);
@@ -3039,140 +3258,287 @@
       showToast('已刪除該筆紀錄');
     }
 
-    // ==================== 台灣小百岳 & 百岳名錄彈窗 ====================
-    function openXbyModal() {
-      const m = document.getElementById('xby-modal');
+    // ==================== 4. 各縣市小百岳＆百岳制霸地圖與徽章卡 ====================
+    function openConquestModal(series = 'xby') {
+      conquestSeries = series === 'baiyue' ? 'baiyue' : 'xby';
+      conquestSelectedGroup = '全部';
+      conquestViewMode = 'list';
+      document.getElementById('conquest-search-input').value = '';
+
+      const m = document.getElementById('conquest-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
-      renderXbyModalList();
+
+      setTimeout(() => {
+        if (!conquestMapInstance) {
+          conquestMapInstance = L.map('conquest-leaflet-map', { zoomControl: false }).setView([23.75, 120.95], 7);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '© OSM © CARTO'
+          }).addTo(conquestMapInstance);
+          conquestMarkersLayer = L.layerGroup().addTo(conquestMapInstance);
+        }
+        conquestMapInstance.invalidateSize();
+        renderConquestModal();
+      }, 70);
     }
 
-    function closeXbyModal() {
-      const m = document.getElementById('xby-modal');
+    function closeConquestModal() {
+      const m = document.getElementById('conquest-modal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
 
-    function toggleXbyMap() {
-      const wrap = document.getElementById('xby-map-wrap');
-      const willShow = wrap.classList.contains('hidden');
-      wrap.classList.toggle('hidden', !willShow);
-      if (willShow) {
-        setTimeout(() => {
-          if (!xbyMapInstance) {
-            xbyMapInstance = L.map('xby-leaflet-map').setView([23.8, 121.0], 7);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-              attribution: '© OSM'
-            }).addTo(xbyMapInstance);
-            XIAO_BAI_YUE_LIST.forEach(pt => {
-              const done = state.completedXbyIds.includes(pt.id);
-              L.circleMarker([pt.lat, pt.lng], {
-                radius: 5,
-                color: done ? '#059669' : '#1e4638',
-                fillColor: done ? '#10b981' : '#f59e0b',
-                fillOpacity: 0.9
-              }).addTo(xbyMapInstance).bindPopup(`#${pt.id} ${pt.name} (${pt.alt}m)`);
-            });
-          }
-          xbyMapInstance.invalidateSize();
-        }, 80);
+    function switchConquestSeries(series) {
+      conquestSeries = series === 'baiyue' ? 'baiyue' : 'xby';
+      conquestSelectedGroup = '全部';
+      if (conquestMapInstance) {
+        conquestMapInstance.setView([23.75, 120.95], 7);
       }
+      renderConquestModal();
     }
 
-    function renderXbyModalList() {
-      const region = document.getElementById('xby-region-filter').value;
-      const kw = (document.getElementById('xby-search-input').value || '').trim().toLowerCase();
-      document.getElementById('xby-modal-sub').textContent = `已完登 ${state.completedXbyIds.length} / 100 座`;
+    function switchConquestView(mode) {
+      conquestViewMode = mode === 'photos' ? 'photos' : 'list';
+      renderConquestDrawer();
+    }
 
-      const items = XIAO_BAI_YUE_LIST.filter(m => {
-        const matchReg = region === '全部' || m.region === region;
-        const matchKw = !kw || m.id.includes(kw) || m.name.toLowerCase().includes(kw);
-        return matchReg && matchKw;
+    function resetConquestCountyFilter() {
+      conquestSelectedGroup = '全部';
+      if (conquestMapInstance) {
+        conquestMapInstance.setView([23.75, 120.95], 7);
+      }
+      renderConquestModal();
+    }
+
+    function selectConquestGroup(groupName) {
+      conquestSelectedGroup = conquestSelectedGroup === groupName ? '全部' : groupName;
+      const centers = conquestSeries === 'xby' ? COUNTY_CENTERS : RANGE_CENTERS;
+      if (conquestSelectedGroup !== '全部' && centers[conquestSelectedGroup] && conquestMapInstance) {
+        const c = centers[conquestSelectedGroup];
+        conquestMapInstance.setView([c.lat, c.lng], conquestSeries === 'xby' ? 10 : 9);
+      } else if (conquestMapInstance) {
+        conquestMapInstance.setView([23.75, 120.95], 7);
+      }
+      renderConquestModal();
+    }
+
+    function renderConquestModal() {
+      const isXby = conquestSeries === 'xby';
+      const list = isXby ? XIAO_BAI_YUE_LIST : BAI_YUE_LIST;
+      const doneIds = isXby ? state.completedXbyIds : state.completedBaiyueIds;
+
+      document.getElementById('conquest-ring-num').textContent = doneIds.length;
+      document.getElementById('conquest-ring-title').textContent = isXby ? '小百岳制霸' : '百岳制霸';
+      document.getElementById('conquest-filter-subtitle').textContent =
+        conquestSelectedGroup === '全部'
+          ? (isXby ? '全台灣各縣市' : '台灣五大山脈山系')
+          : `篩選：${conquestSelectedGroup}`;
+
+      const btnBy = document.getElementById('conquest-tab-baiyue');
+      const btnXby = document.getElementById('conquest-tab-xby');
+      if (isXby) {
+        btnXby.className = 'px-3 py-1 rounded-full bg-white text-pine-950 shadow-xs transition';
+        btnBy.className = 'px-3 py-1 rounded-full text-slate-600 transition';
+      } else {
+        btnBy.className = 'px-3 py-1 rounded-full bg-white text-pine-950 shadow-xs transition';
+        btnXby.className = 'px-3 py-1 rounded-full text-slate-600 transition';
+      }
+
+      // 依縣市或山系彙整統計
+      const groupKey = isXby ? 'county' : 'range';
+      const centersMap = isXby ? COUNTY_CENTERS : RANGE_CENTERS;
+      const statsMap = {};
+      list.forEach(item => {
+        const g = item[groupKey];
+        if (!statsMap[g]) statsMap[g] = { name: g, total: 0, done: 0 };
+        statsMap[g].total += 1;
+        if (doneIds.includes(item.id)) statsMap[g].done += 1;
       });
 
-      document.getElementById('xby-list-container').innerHTML = items.map(m => {
-        const checked = state.completedXbyIds.includes(m.id);
-        return `
-          <div onclick="toggleXbyCheck('${m.id}')" class="cursor-pointer flex items-center justify-between p-2 rounded-xl border ${
-            checked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-stonewarm-200'
-          }">
-            <div class="flex items-center gap-2">
-              <input type="checkbox" ${checked ? 'checked' : ''} class="pointer-events-none accent-emerald-600" />
-              <span class="font-black text-pine-950">#${m.id} ${m.name}</span>
-              <span class="text-[10px] text-slate-400">${m.region} • ${m.alt}m</span>
+      const groups = Object.values(statsMap).sort((a, b) => {
+        const aFull = a.done === a.total ? 1 : 0;
+        const bFull = b.done === b.total ? 1 : 0;
+        if (bFull !== aFull) return bFull - aFull;
+        if (b.done !== a.done) return b.done - a.done;
+        return b.total - a.total;
+      });
+
+      // 更新地圖上的三角形山頭圖標＋進度數字
+      if (conquestMarkersLayer) {
+        conquestMarkersLayer.clearLayers();
+        groups.forEach(g => {
+          const center = centersMap[g.name];
+          if (!center) return;
+          const isFull = g.done > 0 && g.done === g.total;
+          const hasAny = g.done > 0;
+          const triColor = isFull ? '#065f46' : hasAny ? '#34d399' : '#94a3b8';
+          const isSelected = conquestSelectedGroup === g.name;
+
+          const iconHtml = `
+            <div class="county-pin-wrap" onclick="selectConquestGroup('${g.name}')">
+              <svg width="${isSelected ? 34 : 28}" height="${isSelected ? 30 : 24}" viewBox="0 0 32 28">
+                <polygon points="16,2 30,26 2,26" fill="${triColor}" stroke="#ffffff" stroke-width="2.5" />
+              </svg>
+              <span style="background:${isSelected ? '#0f241d' : 'rgba(255,255,255,0.92)'};color:${isSelected ? '#facc15' : '#0f241d'};font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,0.2);">
+                ${g.name} ${g.done}/${g.total}
+              </span>
             </div>
-            <span class="text-[10px] font-bold ${checked ? 'text-emerald-700' : 'text-slate-400'}">${checked ? '已完登' : '未完登'}</span>
+          `;
+          const divIcon = L.divIcon({
+            html: iconHtml,
+            className: '',
+            iconSize: [0, 0]
+          });
+          L.marker([center.lat, center.lng], { icon: divIcon }).addTo(conquestMarkersLayer);
+        });
+      }
+
+      // 渲染底部橫向滑動六角形徽章卡
+      document.getElementById('conquest-dock-label').textContent = isXby
+        ? '各縣市制霸徽章（點擊篩選該縣市）'
+        : '各山系制霸徽章（點擊篩選該山系）';
+
+      document.getElementById('conquest-badges-row').innerHTML = groups.map(g => {
+        const meta = centersMap[g.name] || { icon: '⛰️', color: '#1e4638' };
+        const isFull = g.done > 0 && g.done === g.total;
+        const isSelected = conquestSelectedGroup === g.name;
+        return `
+          <button type="button" onclick="selectConquestGroup('${g.name}')" class="shrink-0 w-20 flex flex-col items-center p-1.5 rounded-2xl transition ${
+            isSelected ? 'bg-pine-100 ring-2 ring-pine-900' : 'hover:bg-slate-100'
+          }">
+            <div class="w-14 h-14 flex items-center justify-center ${isFull ? 'drop-shadow-[0_0_8px_rgba(245,158,11,0.85)]' : 'opacity-90'}">
+              <div class="w-12 h-13 county-hex-badge flex flex-col items-center justify-center text-white border-2 border-amber-300" style="background:${isFull ? meta.color : '#334155'};height:52px;">
+                <span class="text-base leading-none">${meta.icon}</span>
+                <span class="text-[8px] font-black mt-0.5 tracking-tighter">${g.name.slice(0, 3)}</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-black text-pine-950 mt-1 truncate w-full text-center">${g.name}</div>
+            <div class="text-[11px] font-extrabold ${isFull ? 'text-amber-600' : g.done > 0 ? 'text-emerald-700' : 'text-slate-400'}">${g.done}/${g.total}</div>
+          </button>
+        `;
+      }).join('');
+
+      renderConquestDrawer();
+    }
+
+    function renderConquestDrawer() {
+      const btnList = document.getElementById('conquest-view-list');
+      const btnPhotos = document.getElementById('conquest-view-photos');
+      if (conquestViewMode === 'list') {
+        btnList.className = 'px-2.5 py-1 rounded-full bg-white text-pine-950 shadow-xs';
+        btnPhotos.className = 'px-2.5 py-1 rounded-full text-slate-600';
+      } else {
+        btnPhotos.className = 'px-2.5 py-1 rounded-full bg-white text-pine-950 shadow-xs';
+        btnList.className = 'px-2.5 py-1 rounded-full text-slate-600';
+      }
+
+      const bodyEl = document.getElementById('conquest-drawer-body');
+      const isXby = conquestSeries === 'xby';
+      const list = isXby ? XIAO_BAI_YUE_LIST : BAI_YUE_LIST;
+      const doneIds = isXby ? state.completedXbyIds : state.completedBaiyueIds;
+      const groupKey = isXby ? 'county' : 'range';
+      const kw = (document.getElementById('conquest-search-input').value || '').trim().toLowerCase();
+
+      if (conquestViewMode === 'photos') {
+        const photoCards = [];
+        state.hikes.forEach(h => {
+          if (!Array.isArray(h.photos) || !h.photos.length) return;
+          const detected = detectPeaksByGpxAndName({
+            nameStr: h.name,
+            peakAlt: h.peakAlt,
+            points: h.gpx && h.gpx.points ? h.gpx.points : null
+          });
+          const matchedList = isXby ? detected.xbyList : detected.byList;
+          if (conquestSelectedGroup !== '全部') {
+            if (!matchedList.some(m => m[groupKey] === conquestSelectedGroup)) return;
+          }
+          if (kw && !h.name.toLowerCase().includes(kw)) return;
+          h.photos.forEach((src, pIdx) => {
+            photoCards.push({ src, hikeId: h.id, pIdx, title: h.name, date: h.date });
+          });
+        });
+
+        if (!photoCards.length) {
+          bodyEl.innerHTML = `<div class="text-center text-slate-400 py-6">此篩選條件下尚無上傳的山行照片</div>`;
+          return;
+        }
+
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-3 gap-1.5">
+            ${photoCards.map(pc => `
+              <div onclick="openPhotoLightbox('${pc.hikeId}', ${pc.pIdx})" class="cursor-pointer relative aspect-square rounded-xl overflow-hidden border border-stonewarm-200">
+                <img src="${pc.src}" alt="${pc.title}" class="w-full h-full object-cover" />
+                <div class="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 truncate">${pc.title}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const items = list.filter(m => {
+        const matchGroup = conquestSelectedGroup === '全部' || m[groupKey] === conquestSelectedGroup;
+        const matchKw = !kw || m.id.includes(kw) || m.name.toLowerCase().includes(kw) || m[groupKey].toLowerCase().includes(kw);
+        return matchGroup && matchKw;
+      });
+
+      bodyEl.innerHTML = items.map(m => {
+        const checked = doneIds.includes(m.id);
+        return `
+          <div onclick="toggleConquestPeakCheck('${m.id}')" class="cursor-pointer flex items-center justify-between p-2 rounded-xl border ${
+            checked ? (isXby ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300') : 'bg-white border-stonewarm-200'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" ${checked ? 'checked' : ''} class="pointer-events-none ${isXby ? 'accent-emerald-600' : 'accent-amber-600'}" />
+              <span class="font-black text-pine-950 truncate">#${m.id} ${m.name}</span>
+              <span class="text-[10px] text-slate-400 shrink-0">${m[groupKey]} • ${m.alt}m</span>
+            </div>
+            <span class="text-[10px] font-bold shrink-0 ${checked ? (isXby ? 'text-emerald-700' : 'text-amber-700') : 'text-slate-400'}">${checked ? '已完登' : '未完登'}</span>
           </div>
         `;
       }).join('');
     }
 
-    function toggleXbyCheck(id) {
-      const idx = state.completedXbyIds.indexOf(id);
-      if (idx === -1) state.completedXbyIds.push(id);
-      else state.completedXbyIds.splice(idx, 1);
+    function toggleConquestPeakCheck(id) {
+      const arr = conquestSeries === 'xby' ? state.completedXbyIds : state.completedBaiyueIds;
+      const idx = arr.indexOf(id);
+      if (idx === -1) arr.push(id);
+      else arr.splice(idx, 1);
       persistState();
       renderDashboard();
-      renderXbyModalList();
+      renderConquestModal();
     }
 
-    function openBaiyueModal() {
-      const m = document.getElementById('baiyue-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      renderBaiyueModalList();
-    }
-
-    function closeBaiyueModal() {
-      const m = document.getElementById('baiyue-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function renderBaiyueModalList() {
-      const range = document.getElementById('by-range-filter').value;
-      const kw = (document.getElementById('by-search-input').value || '').trim().toLowerCase();
-      document.getElementById('by-modal-sub').textContent = `已完登 ${state.completedBaiyueIds.length} / 100 座`;
-
-      const items = BAI_YUE_LIST.filter(m => {
-        const matchRange = range === '全部' || m.range === range;
-        const matchKw = !kw || m.id.includes(kw) || m.name.toLowerCase().includes(kw);
-        return matchRange && matchKw;
+    // ==================== 5. 圖一風格 3D 衛星山體地形飛越影片（慢速可控＋周邊山峰3D標註） ====================
+    function getNearbyReferencePeaks(centerPt, maxCount = 7) {
+      const combined = [
+        ...XIAO_BAI_YUE_LIST.map(x => ({ name: x.name, alt: x.alt, lat: x.lat, lng: x.lng })),
+        ...BAI_YUE_LIST.filter(b => typeof b.lat === 'number').map(b => ({ name: b.name, alt: b.alt, lat: b.lat, lng: b.lng }))
+      ];
+      const uniqueMap = new Map();
+      combined.forEach(item => {
+        const dist = calcHaversineKm(centerPt, { lat: item.lat, lng: item.lng });
+        if (dist <= 35 && !uniqueMap.has(item.name)) {
+          uniqueMap.set(item.name, { ...item, dist });
+        }
       });
-
-      document.getElementById('by-list-container').innerHTML = items.map(m => {
-        const checked = state.completedBaiyueIds.includes(m.id);
-        return `
-          <div onclick="toggleBaiyueCheck('${m.id}')" class="cursor-pointer flex items-center justify-between p-2 rounded-xl border ${
-            checked ? 'bg-amber-50 border-amber-300' : 'bg-white border-stonewarm-200'
-          }">
-            <div class="flex items-center gap-2">
-              <input type="checkbox" ${checked ? 'checked' : ''} class="pointer-events-none accent-amber-600" />
-              <span class="font-black text-pine-950">#${m.id} ${m.name}</span>
-              <span class="text-[10px] text-slate-400">${m.range} • ${m.alt}m</span>
-            </div>
-            <span class="text-[10px] font-bold ${checked ? 'text-amber-700' : 'text-slate-400'}">${checked ? '已完登' : '未完登'}</span>
-          </div>
-        `;
-      }).join('');
+      return Array.from(uniqueMap.values())
+        .sort((a, b) => a.dist - b.dist)
+        .slice(0, maxCount);
     }
 
-    function toggleBaiyueCheck(id) {
-      const idx = state.completedBaiyueIds.indexOf(id);
-      if (idx === -1) state.completedBaiyueIds.push(id);
-      else state.completedBaiyueIds.splice(idx, 1);
-      persistState();
-      renderDashboard();
-      renderBaiyueModalList();
-    }
-
-    // ==================== Relive 風格 3D 衛星山體地形飛越回顧影片（MapLibre GL 3D DEM） ====================
     function openVideoReviewModal(hikeId) {
       const peak = state.hikes.find(h => h.id === hikeId);
       if (!peak || !peak.gpx || !Array.isArray(peak.gpx.points) || peak.gpx.points.length < 2) {
         showToast('此紀錄尚無可用 GPX 軌跡');
         return;
       }
+
+      activeVideoPeak = peak;
+      videoCurrentRatio = 0;
+      videoIsPlaying = false;
+      document.getElementById('video-scrubber').value = '0';
+      document.getElementById('video-play-toggle-btn').textContent = '▶';
 
       const m = document.getElementById('video-review-modal');
       m.classList.remove('hidden');
@@ -3202,6 +3568,12 @@
           : pts.map(() => peak.peakAlt || 0);
         const coords = pts.map(p => [p.lng, p.lat]);
 
+        const minE = Math.min(...eles);
+        const maxE = Math.max(...eles);
+        document.getElementById('video-ele-max-label').textContent = `${Math.round(maxE)} m`;
+        document.getElementById('video-ele-min-label').textContent = `${Math.round(minE)} m`;
+        document.getElementById('video-ele-dist-label').textContent = `${peak.distance || 0} km`;
+
         let highestIdx = 0;
         eles.forEach((e, i) => {
           if (Number(e) > Number(eles[highestIdx])) highestIdx = i;
@@ -3213,9 +3585,9 @@
         video3DMap = new maplibregl.Map({
           container: 'hike-video-3d-map',
           center: centerCoord,
-          zoom: 13.4,
-          pitch: 66,
-          bearing: -24,
+          zoom: 13.0,
+          pitch: 64,
+          bearing: -22,
           antialias: true,
           preserveDrawingBuffer: true,
           style: {
@@ -3248,15 +3620,15 @@
             ],
             terrain: {
               source: 'terrainDem',
-              exaggeration: 1.55
+              exaggeration: 1.5
             },
             sky: {
-              'sky-color': '#1e3a5f',
-              'sky-horizon-blend': 0.5,
-              'horizon-color': '#cbd5e1',
-              'horizon-fog-blend': 0.7,
-              'fog-color': '#94a3b8',
-              'fog-ground-blend': 0.35
+              'sky-color': '#3b82f6',
+              'sky-horizon-blend': 0.55,
+              'horizon-color': '#dbeafe',
+              'horizon-fog-blend': 0.65,
+              'fog-color': '#cbd5e1',
+              'fog-ground-blend': 0.25
             }
           }
         });
@@ -3264,7 +3636,7 @@
         video3DMap.on('load', () => {
           video3DReady = true;
 
-          // 完整預覽底線（半透明白色）
+          // 圖一風格：未走完整路線為白色透明軌跡線
           video3DMap.addSource('route-full', {
             type: 'geojson',
             data: {
@@ -3278,12 +3650,12 @@
             source: 'route-full',
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
-              'line-color': 'rgba(255,255,255,0.45)',
-              'line-width': 4
+              'line-color': 'rgba(255,255,255,0.68)',
+              'line-width': 3.5
             }
           });
 
-          // Relive 風格已走過金色高亮貼地軌跡線
+          // 圖一風格：已走過鮮紅色高亮軌跡線
           video3DMap.addSource('route-active', {
             type: 'geojson',
             data: {
@@ -3292,28 +3664,17 @@
             }
           });
           video3DMap.addLayer({
-            id: 'route-active-glow',
-            type: 'line',
-            source: 'route-active',
-            layout: { 'line-join': 'round', 'line-cap': 'round' },
-            paint: {
-              'line-color': '#f59e0b',
-              'line-width': 9,
-              'line-opacity': 0.35
-            }
-          });
-          video3DMap.addLayer({
             id: 'route-active-line',
             type: 'line',
             source: 'route-active',
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
-              'line-color': '#facc15',
-              'line-width': 4.5
+              'line-color': '#f43f5e',
+              'line-width': 4.8
             }
           });
 
-          // 當前移動光點
+          // 當前紅色移動圓點
           video3DMap.addSource('runner-point', {
             type: 'geojson',
             data: {
@@ -3327,13 +3688,25 @@
             source: 'runner-point',
             paint: {
               'circle-radius': 7,
-              'circle-color': '#ffffff',
-              'circle-stroke-width': 3.5,
-              'circle-stroke-color': '#facc15'
+              'circle-color': '#f43f5e',
+              'circle-stroke-width': 2.5,
+              'circle-stroke-color': '#ffffff'
             }
           });
 
-          // 插上 Relive 風格立體地標 / 相機圖釘
+          // 圖一風格：周邊山峰與三角點白色立體標籤（▲ 山名 海拔m）
+          const nearbyPeaks = getNearbyReferencePeaks(pts[midIdx] || pts[0], 7);
+          nearbyPeaks.forEach(np => {
+            const lbl = document.createElement('div');
+            lbl.className = 'peak-3d-label';
+            lbl.innerHTML = `▲ ${np.name}<span>${np.alt} m</span>`;
+            const mk = new maplibregl.Marker({ element: lbl, anchor: 'bottom' })
+              .setLngLat([np.lng, np.lat])
+              .addTo(video3DMap);
+            video3DMarkers.push(mk);
+          });
+
+          // 路線關鍵地標圖釘
           const pinSpecs = [
             { idx: 0, icon: '🚩' },
             { idx: highestIdx, icon: '🏔️' },
@@ -3361,6 +3734,7 @@
     }
 
     function closeVideoReviewModal() {
+      videoIsPlaying = false;
       if (videoAnimFrame) {
         cancelAnimationFrame(videoAnimFrame);
         videoAnimFrame = null;
@@ -3371,32 +3745,69 @@
     }
 
     function setHikeVideoSpeed(spd) {
-      videoPlaybackSpeed = spd === 2 ? 2 : 1;
-      const b1 = document.getElementById('video-speed-1');
-      const b2 = document.getElementById('video-speed-2');
-      if (b1 && b2) {
-        b1.className = videoPlaybackSpeed === 1
-          ? 'px-2.5 py-0.5 rounded-lg font-bold bg-pine-900 text-white'
-          : 'px-2.5 py-0.5 rounded-lg font-bold bg-white text-slate-600 border border-stonewarm-200';
-        b2.className = videoPlaybackSpeed === 2
-          ? 'px-2.5 py-0.5 rounded-lg font-bold bg-pine-900 text-white'
-          : 'px-2.5 py-0.5 rounded-lg font-bold bg-white text-slate-600 border border-stonewarm-200';
+      const num = parseFloat(spd);
+      videoPlaybackSpeed = [0.5, 1, 2].includes(num) ? num : 1;
+      const sel = document.getElementById('video-speed-select');
+      if (sel) sel.value = String(videoPlaybackSpeed);
+    }
+
+    function toggleHikeVideoPlayPause() {
+      if (videoIsPlaying) {
+        videoIsPlaying = false;
+        if (videoAnimFrame) {
+          cancelAnimationFrame(videoAnimFrame);
+          videoAnimFrame = null;
+        }
+        document.getElementById('video-play-toggle-btn').textContent = '▶';
+      } else {
+        if (videoCurrentRatio >= 0.995) videoCurrentRatio = 0;
+        playHikeVideoPreview(false, videoCurrentRatio);
       }
+    }
+
+    function scrubHikeVideo(val) {
+      if (videoIsPlaying) {
+        videoIsPlaying = false;
+        if (videoAnimFrame) {
+          cancelAnimationFrame(videoAnimFrame);
+          videoAnimFrame = null;
+        }
+        document.getElementById('video-play-toggle-btn').textContent = '▶';
+      }
+      const ratio = Math.max(0, Math.min(1, Number(val) / 1000));
+      videoCurrentRatio = ratio;
+      if (activeVideoPeak) updateHikeVideoFrame(activeVideoPeak, ratio);
+    }
+
+    function handleEleSvgClick(e) {
+      const svg = document.getElementById('video-hud-ele-svg');
+      if (!svg || !activeVideoPeak) return;
+      const rect = svg.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      scrubHikeVideo(Math.round(ratio * 1000));
     }
 
     function updateHikeVideoFrame(peak, ratio) {
       if (!peak || !peak.gpx) return;
+      videoCurrentRatio = ratio;
       const pts = peak.gpx.points;
       const eles = Array.isArray(peak.gpx.elevations) && peak.gpx.elevations.length === pts.length
         ? peak.gpx.elevations
         : pts.map(() => peak.peakAlt || 0);
+      const times = Array.isArray(peak.gpx.times) ? peak.gpx.times : [];
 
       const clamped = Math.max(0, Math.min(1, ratio));
       const idx = Math.min(pts.length - 1, Math.round(clamped * (pts.length - 1)));
       const curPt = pts[idx];
       const curEle = Math.round(eles[idx] || 0);
       const pct = Math.round(clamped * 100);
-      const distNow = peak.distance ? ((Number(peak.distance) * pct) / 100).toFixed(1) + ' km' : `${pct}%`;
+      const distVal = peak.distance ? ((Number(peak.distance) * clamped)).toFixed(1) : '0.0';
+      const clockText = formatClockHHMM(times[idx]) || `${String(Math.floor((clamped * 240) / 60)).padStart(2, '0')}:${String(Math.floor((clamped * 240) % 60)).padStart(2, '0')}`;
+
+      const scrubber = document.getElementById('video-scrubber');
+      if (scrubber) scrubber.value = String(Math.round(clamped * 1000));
+      const clockEl = document.getElementById('video-hud-clock');
+      if (clockEl) clockEl.textContent = clockText;
 
       if (video3DMap && video3DReady) {
         const activeCoords = pts.slice(0, Math.max(2, idx + 1)).map(p => [p.lng, p.lat]);
@@ -3415,12 +3826,12 @@
           });
         }
 
-        // 3D 空拍鏡頭沿山稜緩慢旋轉並跟隨移動
-        const bearing = -28 + clamped * 68;
+        // 平滑緩慢旋轉山勢視角
+        const bearing = -22 + clamped * 44;
         video3DMap.jumpTo({
           center: [curPt.lng, curPt.lat],
           bearing,
-          pitch: 66
+          pitch: 64
         });
       }
 
@@ -3430,38 +3841,45 @@
       });
       let milestone = '';
       if (idx === 0) milestone = '🟢 起登出發 · ';
-      else if (Math.abs(idx - highestIdx) <= 1) milestone = '🏔️ 抵達本日最高點 · ';
-      else if (idx >= pts.length - 1) milestone = '🎉 順利完成路線 · ';
+      else if (Math.abs(idx - highestIdx) <= 1) milestone = '🏔️ 抵達最高點 · ';
+      else if (idx >= pts.length - 1) milestone = '🎉 完成路線 · ';
 
       document.getElementById('video-hud-title').textContent = peak.name;
-      document.getElementById('video-hud-stats').textContent = `📏 ${distNow}   ⛰️ 海拔 ${curEle}m   • ${pct}%`;
-      document.getElementById('video-hud-event').textContent = `${milestone}3D 地形飛越 ${pct}%`;
+      document.getElementById('video-hud-stats').textContent = `${distVal} km • 海拔 ${curEle}m • ${pct}%`;
+      document.getElementById('video-hud-event').textContent = `${milestone}時間 ${clockText}`;
+      document.getElementById('video-ele-dist-label').textContent = `${distVal} / ${peak.distance || 0} km`;
 
       const svg = document.getElementById('video-hud-ele-svg');
       if (svg && eles.length > 1) {
         const minE = Math.min(...eles);
         const maxE = Math.max(...eles);
         const span = Math.max(1, maxE - minE);
-        const step = 236 / (eles.length - 1);
-        const polyPts = eles.map((e, i) => `${(i * step + 2).toFixed(1)},${(26 - ((e - minE) / span) * 20).toFixed(1)}`).join(' ');
-        const areaPts = `2,26 ${polyPts} 238,26`;
+        const step = 276 / (eles.length - 1);
+        const polyPts = eles.map((e, i) => `${(i * step + 2).toFixed(1)},${(38 - ((e - minE) / span) * 30).toFixed(1)}`).join(' ');
+        const areaPts = `2,38 ${polyPts} 278,38`;
         const cx = (idx * step + 2).toFixed(1);
-        const cy = (26 - ((curEle - minE) / span) * 20).toFixed(1);
+        const cy = (38 - ((curEle - minE) / span) * 30).toFixed(1);
         svg.innerHTML = `
-          <polygon fill="rgba(255,255,255,0.2)" points="${areaPts}" />
-          <polyline fill="none" stroke="#ffffff" stroke-width="1.6" points="${polyPts}" />
-          <circle cx="${cx}" cy="${cy}" r="3.5" fill="#facc15" />
+          <polygon fill="rgba(56,189,248,0.28)" points="${areaPts}" />
+          <polyline fill="none" stroke="#38bdf8" stroke-width="1.8" points="${polyPts}" />
+          <line x1="${cx}" y1="4" x2="${cx}" y2="38" stroke="rgba(255,255,255,0.45)" stroke-dasharray="2,2" />
+          <circle cx="${cx}" cy="${cy}" r="4.5" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5" />
         `;
       }
     }
 
-    function playHikeVideoPreview(recordDownload = false) {
-      const subtitleText = document.getElementById('video-modal-subtitle').textContent;
-      const peak = state.hikes.find(h => `${h.name} • ${h.date}` === subtitleText);
+    function playHikeVideoPreview(recordDownload = false, startFromRatio = 0) {
+      const peak = activeVideoPeak;
       if (!peak || !peak.gpx) return;
 
       if (videoAnimFrame) cancelAnimationFrame(videoAnimFrame);
-      const durationMs = videoPlaybackSpeed === 2 ? 3200 : 6200;
+      videoIsPlaying = true;
+      document.getElementById('video-play-toggle-btn').textContent = '⏸';
+
+      // 放慢基礎飛越時間：1x 約 11 秒、0.5x 約 22 秒、2x 約 5.5 秒
+      const fullDurationMs = Math.round(11000 / videoPlaybackSpeed);
+      const remainingRatio = Math.max(0.02, 1 - startFromRatio);
+      const durationMs = fullDurationMs * remainingRatio;
       const startTs = performance.now();
 
       let recorder = null;
@@ -3504,14 +3922,13 @@
         ctx.fillStyle = '#0f241d';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // 嘗試擷取 MapLibre WebGL 畫面
         try {
           if (video3DMap && video3DMap.getCanvas()) {
             ctx.drawImage(video3DMap.getCanvas(), 0, 0, canvas.width, canvas.height);
           }
         } catch (_) {}
 
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
         ctx.fillRect(14, 14, canvas.width - 28, 42);
         ctx.fillStyle = '#facc15';
         ctx.font = 'bold 16px sans-serif';
@@ -3519,20 +3936,416 @@
       };
 
       const step = now => {
-        const ratio = Math.min(1, (now - startTs) / durationMs);
+        if (!videoIsPlaying) return;
+        const elapsed = (now - startTs) / durationMs;
+        const ratio = Math.min(1, startFromRatio + elapsed * remainingRatio);
         updateHikeVideoFrame(peak, ratio);
         if (recorder) drawExportCanvas(ratio);
         if (ratio < 1) {
           videoAnimFrame = requestAnimationFrame(step);
-        } else if (recorder && recorder.state !== 'inactive') {
-          recorder.stop();
+        } else {
+          videoIsPlaying = false;
+          document.getElementById('video-play-toggle-btn').textContent = '▶';
+          if (recorder && recorder.state !== 'inactive') {
+            recorder.stop();
+          }
         }
       };
 
       videoAnimFrame = requestAnimationFrame(step);
     }
 
-    // ==================== 4. 行前裝備與備份 ====================
+    // ==================== 6. 圖二、圖三風格路線分析與分享圖卡 ====================
+    const ANALYSIS_TILE_CONFIGS = {
+      rudy: {
+        label: '魯地圖',
+        url: 'https://tile.happyman.idv.tw/map/rudy/{z}/{x}/{y}.png',
+        attr: '© Rudy Map Taiwan'
+      },
+      satellite: {
+        label: '衛星',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        attr: '© Esri Satellite'
+      },
+      osm: {
+        label: 'OSM',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attr: '© OpenStreetMap'
+      }
+    };
+
+    function computeRouteAnalytics(peak) {
+      const pts = peak.gpx.points;
+      const eles = Array.isArray(peak.gpx.elevations) && peak.gpx.elevations.length === pts.length
+        ? peak.gpx.elevations
+        : pts.map(() => peak.peakAlt || 0);
+      const times = Array.isArray(peak.gpx.times) ? peak.gpx.times : [];
+
+      const distKm = Number(peak.distance || 0);
+      const gainM = Number(peak.elevation || 0);
+      let lossM = peak.gpx.loss != null ? Number(peak.gpx.loss) : 0;
+      if (!lossM && eles.length > 1) {
+        for (let i = 1; i < eles.length; i++) {
+          const d = eles[i] - eles[i - 1];
+          if (d < 0) lossM += Math.abs(d);
+        }
+        lossM = Math.round(lossM);
+      }
+
+      // 總時長（小時）
+      let totalHours = 0;
+      const firstT = times.find(Boolean);
+      const lastT = [...times].reverse().find(Boolean);
+      if (firstT && lastT && Date.parse(lastT) > Date.parse(firstT)) {
+        totalHours = (Date.parse(lastT) - Date.parse(firstT)) / 3600000;
+      } else if (peak.duration) {
+        const hm = peak.duration.match(/(\d+)\s*小時/);
+        const mm = peak.duration.match(/(\d+)\s*分/);
+        totalHours = (hm ? Number(hm[1]) : 0) + (mm ? Number(mm[1]) / 60 : 0);
+      }
+      if (totalHours <= 0) totalHours = Math.max(0.5, distKm / 3.2 + gainM / 450);
+
+      // 台灣登山健行基準速度估算（上坡 350m/hr, 下坡 550m/hr, 平路 4.2km/hr）
+      const expectedHours = Math.max(0.4, distKm / 4.2 + gainM / 450 + lossM / 750);
+      const speedCoef = Number((totalHours / expectedHours).toFixed(2));
+      const upCoef = Number(Math.max(0.55, Math.min(1.85, speedCoef * 0.96)).toFixed(2));
+      const downCoef = Number(Math.max(0.55, Math.min(1.85, speedCoef * 1.04)).toFixed(2));
+
+      // EP 體力點數 = 距離(km) + 爬升(m)/100 + 下降(m)/200
+      const ep = Number((distKm + gainM / 100 + lossM / 200).toFixed(1));
+      const eph = Number((ep / totalHours).toFixed(1));
+
+      // 找出重要轉折點／最高點／起終點
+      let maxIdx = 0;
+      eles.forEach((e, i) => {
+        if (Number(e) > Number(eles[maxIdx])) maxIdx = i;
+      });
+      const q1Idx = Math.floor(pts.length * 0.28);
+      const q3Idx = Math.floor(pts.length * 0.72);
+
+      const getTimeLabel = idx => {
+        const raw = formatClockHHMM(times[idx]);
+        if (raw) return raw;
+        const minsFromStart = Math.round((idx / Math.max(1, pts.length - 1)) * totalHours * 60);
+        const baseMins = 7 * 60 + 30 + minsFromStart;
+        return `${String(Math.floor((baseMins % 1440) / 60)).padStart(2, '0')}:${String(baseMins % 60).padStart(2, '0')}`;
+      };
+
+      const waypoints = [
+        { idx: 0, label: '起登點', time: getTimeLabel(0), ele: Math.round(eles[0] || 0), type: 'start' },
+        { idx: q1Idx, label: '稜線轉折', time: getTimeLabel(q1Idx), ele: Math.round(eles[q1Idx] || 0), type: 'mid' },
+        { idx: maxIdx, label: `最高點 ${Math.round(eles[maxIdx] || 0)}m`, time: getTimeLabel(maxIdx), ele: Math.round(eles[maxIdx] || 0), type: 'peak' },
+        { idx: q3Idx, label: '回程中繼', time: getTimeLabel(q3Idx), ele: Math.round(eles[q3Idx] || 0), type: 'mid' },
+        { idx: pts.length - 1, label: '終點站', time: getTimeLabel(pts.length - 1), ele: Math.round(eles[pts.length - 1] || 0), type: 'end' }
+      ];
+
+      // 依索引去重並排序
+      const uniqueWps = [];
+      waypoints.forEach(w => {
+        if (!uniqueWps.some(u => Math.abs(u.idx - w.idx) < Math.max(2, Math.floor(pts.length * 0.08)) && u.type !== 'peak')) {
+          uniqueWps.push(w);
+        }
+      });
+      uniqueWps.sort((a, b) => a.idx - b.idx);
+
+      return {
+        distKm,
+        gainM,
+        lossM,
+        totalHours,
+        speedCoef,
+        upCoef,
+        downCoef,
+        ep,
+        eph,
+        waypoints,
+        minEle: Math.round(Math.min(...eles)),
+        maxEle: Math.round(Math.max(...eles))
+      };
+    }
+
+    function openRouteAnalysisModal(hikeId) {
+      const peak = state.hikes.find(h => h.id === hikeId);
+      if (!peak || !peak.gpx || !Array.isArray(peak.gpx.points) || peak.gpx.points.length < 2) {
+        showToast('此紀錄尚無可用 GPX 軌跡');
+        return;
+      }
+
+      activeAnalysisPeak = peak;
+      activeAnalysisLayerKey = 'rudy';
+      document.getElementById('analysis-layer-menu').classList.add('hidden');
+      updateAnalysisLayerCheckmarks();
+
+      const stats = computeRouteAnalytics(peak);
+      const startClock = stats.waypoints[0] ? stats.waypoints[0].time : '07:30';
+      const endClock = stats.waypoints[stats.waypoints.length - 1] ? stats.waypoints[stats.waypoints.length - 1].time : '';
+
+      document.getElementById('ra-title').textContent = peak.name;
+      document.getElementById('ra-date-line').textContent = `${peak.date} ${startClock} ～ ${endClock}（總時長 ${peak.duration || stats.totalHours.toFixed(1) + ' 小時'}）`;
+      document.getElementById('ra-summary-metrics').innerHTML = `
+        <span>📏 距離 ${stats.distKm} km</span>
+        <span>↗ 爬升 ${stats.gainM} m</span>
+        <span>↘ 下降 ${stats.lossM} m</span>
+        <span>⛰️ 最高 ${stats.maxEle} m</span>
+      `;
+
+      document.getElementById('ra-speed-coef').textContent = stats.speedCoef.toFixed(2);
+      document.getElementById('ra-speed-label').textContent = stats.speedCoef <= 0.85 ? '健腳快走' : stats.speedCoef <= 1.15 ? '標準腳程' : '悠閒賞景';
+      document.getElementById('ra-up-down-coef').textContent = `上坡 ${stats.upCoef.toFixed(2)} • 下坡 ${stats.downCoef.toFixed(2)}`;
+      document.getElementById('ra-ep-eph').textContent = `EP ${stats.ep} • EPH ${stats.eph}`;
+
+      const tags = [];
+      if (stats.gainM >= 800) tags.push('大爬升挑戰');
+      if (stats.distKm >= 10) tags.push('長距離縱走');
+      if (stats.speedCoef <= 0.95) tags.push('穩定推進');
+      else tags.push('穩健完登');
+      document.getElementById('ra-style-tags').innerHTML = tags
+        .map(t => `<span class="bg-pine-50 text-pine-900 border border-pine-200 text-[9px] font-black px-1.5 py-0.5 rounded-md">${t}</span>`)
+        .join('');
+
+      document.getElementById('ra-ele-range').textContent = `${stats.minEle}m ～ ${stats.maxEle}m`;
+      renderRouteAnalysisProfileSVG(peak, stats);
+
+      const m = document.getElementById('route-analysis-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+
+      setTimeout(() => {
+        if (analysisMapInstance) {
+          analysisMapInstance.remove();
+          analysisMapInstance = null;
+        }
+        analysisMapInstance = L.map('route-analysis-map', { zoomControl: false });
+        analysisOverlayGroup = L.layerGroup().addTo(analysisMapInstance);
+        setAnalysisMapLayer('rudy');
+        drawAnalysisMapOverlays(peak, stats);
+      }, 70);
+    }
+
+    function closeRouteAnalysisModal() {
+      const m = document.getElementById('route-analysis-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function toggleAnalysisLayerMenu() {
+      document.getElementById('analysis-layer-menu').classList.toggle('hidden');
+    }
+
+    function updateAnalysisLayerCheckmarks() {
+      document.getElementById('analysis-layer-label').textContent = ANALYSIS_TILE_CONFIGS[activeAnalysisLayerKey].label;
+      ['rudy', 'satellite', 'osm'].forEach(k => {
+        const el = document.getElementById(`chk-layer-${k}`);
+        if (el) el.classList.toggle('hidden', k !== activeAnalysisLayerKey);
+      });
+    }
+
+    function setAnalysisMapLayer(layerKey) {
+      activeAnalysisLayerKey = ANALYSIS_TILE_CONFIGS[layerKey] ? layerKey : 'rudy';
+      updateAnalysisLayerCheckmarks();
+      document.getElementById('analysis-layer-menu').classList.add('hidden');
+
+      if (!analysisMapInstance) return;
+      if (analysisTileLayer) {
+        analysisMapInstance.removeLayer(analysisTileLayer);
+      }
+      const cfg = ANALYSIS_TILE_CONFIGS[activeAnalysisLayerKey];
+      analysisTileLayer = L.tileLayer(cfg.url, {
+        attribution: cfg.attr,
+        crossOrigin: 'anonymous'
+      }).addTo(analysisMapInstance);
+    }
+
+    function drawAnalysisMapOverlays(peak, stats) {
+      if (!analysisMapInstance || !analysisOverlayGroup) return;
+      analysisOverlayGroup.clearLayers();
+
+      const latlngs = peak.gpx.points.map(p => [p.lat, p.lng]);
+      // 外圈白邊 + 內圈紅線（仿魯地圖高對比軌跡）
+      L.polyline(latlngs, { color: '#ffffff', weight: 6, opacity: 0.9 }).addTo(analysisOverlayGroup);
+      const poly = L.polyline(latlngs, { color: '#e11d48', weight: 3.5, opacity: 1 }).addTo(analysisOverlayGroup);
+
+      stats.waypoints.forEach(wp => {
+        const pt = peak.gpx.points[wp.idx];
+        if (!pt) return;
+        const badgeCls = wp.type === 'start' ? 'start' : wp.type === 'peak' ? 'dark' : '';
+        const icon = L.divIcon({
+          html: `<div class="route-callout-tag ${badgeCls}">${wp.time} ${wp.label}</div>`,
+          className: '',
+          iconAnchor: [35, 12]
+        });
+        L.marker([pt.lat, pt.lng], { icon }).addTo(analysisOverlayGroup);
+      });
+
+      analysisMapInstance.fitBounds(poly.getBounds(), { padding: [36, 36] });
+    }
+
+    function renderRouteAnalysisProfileSVG(peak, stats) {
+      const eles = peak.gpx.elevations;
+      const W = 400;
+      const H = 105;
+      const padL = 28;
+      const padR = 14;
+      const padTop = 34;
+      const padBot = 16;
+      const usableW = W - padL - padR;
+      const usableH = H - padTop - padBot;
+      const span = Math.max(10, stats.maxEle - stats.minEle);
+
+      const coords = eles.map((e, i) => ({
+        x: padL + (i / Math.max(1, eles.length - 1)) * usableW,
+        y: padTop + usableH - ((e - stats.minEle) / span) * usableH
+      }));
+
+      const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const areaPts = `${padL},${H - padBot} ${linePts} ${(W - padR).toFixed(1)},${H - padBot}`;
+
+      const wpMarkersHtml = stats.waypoints.map(wp => {
+        const c = coords[wp.idx] || coords[0];
+        return `
+          <line x1="${c.x.toFixed(1)}" y1="22" x2="${c.x.toFixed(1)}" y2="${H - padBot}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,2" />
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.2" />
+          <text x="${c.x.toFixed(1)}" y="11" text-anchor="middle" font-size="8" font-weight="800" fill="#0f241d">${wp.time}</text>
+          <text x="${c.x.toFixed(1)}" y="20" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">${wp.label.slice(0, 6)}</text>
+        `;
+      }).join('');
+
+      document.getElementById('ra-profile-svg-wrap').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-28 overflow-visible">
+          <defs>
+            <linearGradient id="raEleGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.03" />
+            </linearGradient>
+          </defs>
+          <text x="2" y="${padTop + 4}" font-size="8" font-weight="700" fill="#64748b">${stats.maxEle}</text>
+          <text x="2" y="${H - padBot}" font-size="8" font-weight="700" fill="#64748b">${stats.minEle}</text>
+          <polygon fill="url(#raEleGrad)" points="${areaPts}" />
+          <polyline fill="none" stroke="#e11d48" stroke-width="2" points="${linePts}" />
+          ${wpMarkersHtml}
+        </svg>
+      `;
+    }
+
+    function exportRouteAnalysisCardPNG() {
+      if (!activeAnalysisPeak) return;
+      const peak = activeAnalysisPeak;
+      const stats = computeRouteAnalytics(peak);
+      const canvas = document.getElementById('route-card-export-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // 背景與卡片外框
+      ctx.fillStyle = '#f3f8f6';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+      // 頂部標題資訊
+      ctx.fillStyle = '#0f241d';
+      ctx.font = '900 34px "Noto Sans TC", sans-serif';
+      ctx.fillText(peak.name, 68, 102);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+      ctx.fillText(`${peak.date}  •  距離 ${stats.distKm} km  •  爬升 ${stats.gainM} m  •  下降 ${stats.lossM} m`, 68, 142);
+
+      // 中央軌跡幾何＋速度係數分析區塊
+      ctx.fillStyle = '#eef5f2';
+      ctx.fillRect(68, 175, canvas.width - 136, 470);
+
+      const pts = peak.gpx.points;
+      const lats = pts.map(p => p.lat);
+      const lngs = pts.map(p => p.lng);
+      const minLat = Math.min(...lats);
+      const maxLat = Math.max(...lats);
+      const minLng = Math.min(...lngs);
+      const maxLng = Math.max(...lngs);
+      const latSpan = Math.max(0.002, maxLat - minLat);
+      const lngSpan = Math.max(0.002, maxLng - minLng);
+
+      const toXY = p => ({
+        x: 130 + ((p.lng - minLng) / lngSpan) * (canvas.width - 360),
+        y: 590 - ((p.lat - minLat) / latSpan) * 360
+      });
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const c = toXY(p);
+        if (i === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      stats.waypoints.forEach(wp => {
+        const pt = pts[wp.idx];
+        if (!pt) return;
+        const c = toXY(pt);
+        ctx.fillStyle = wp.type === 'peak' ? '#163329' : '#ffffff';
+        ctx.fillRect(c.x - 10, c.y - 34, 150, 26);
+        ctx.strokeStyle = '#163329';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(c.x - 10, c.y - 34, 150, 26);
+        ctx.fillStyle = wp.type === 'peak' ? '#facc15' : '#0f241d';
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        ctx.fillText(`${wp.time} ${wp.label.slice(0, 7)}`, c.x - 4, c.y - 16);
+      });
+
+      // 右下角速度係數卡片
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.fillRect(canvas.width - 335, 455, 250, 170);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(canvas.width - 335, 455, 250, 170);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+      ctx.fillText('速度係數', canvas.width - 315, 488);
+
+      ctx.fillStyle = '#0f241d';
+      ctx.font = '900 38px "Noto Sans TC", sans-serif';
+      ctx.fillText(stats.speedCoef.toFixed(2), canvas.width - 315, 532);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+      ctx.fillText(`上坡 ${stats.upCoef.toFixed(2)} • 下坡 ${stats.downCoef.toFixed(2)}`, canvas.width - 315, 566);
+      ctx.fillText(`EP ${stats.ep} • EPH ${stats.eph}`, canvas.width - 315, 596);
+
+      // 底部海拔剖面圖
+      const eles = peak.gpx.elevations;
+      const span = Math.max(10, stats.maxEle - stats.minEle);
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      eles.forEach((e, i) => {
+        const x = 80 + (i / Math.max(1, eles.length - 1)) * (canvas.width - 160);
+        const y = 930 - ((e - stats.minEle) / span) * 200;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = '#163329';
+      ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+      ctx.fillText(`山行日誌 • 海拔 ${stats.minEle}m ～ ${stats.maxEle}m`, 68, 985);
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${peak.name}_路線分析圖卡.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('已儲存路線分析分享圖卡 (.png)');
+    }
+
+    // ==================== 7. 行前裝備與備份 ====================
     function isGearItemChecked(item) {
       if (state.gearPreviewMode) return !!state.previewGearChecks[item.id];
       return !!item.checked;
