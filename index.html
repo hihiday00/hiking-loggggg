@@ -93,7 +93,17 @@
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
-    /* ... existing code ... -->
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate {
+      animation: tabFadeIn 0.22s ease-out;
+    }
     .route-callout-tag.dark {
       background: #1D4ED8;
       border-color: #A3E635;
@@ -3451,7 +3461,7 @@
             ${photos.length ? `
               <div class="flex gap-2.5 overflow-x-auto no-scrollbar pt-1">
                 ${photos.map((src, idx) => `
-                  <img src="${src}" onclick="openPhotoLightbox('${h.id}', ${idx})" alt="山行照片" class="w-24 h-24 object-cover rounded-[12px] border border-washi-300 shrink-0 cursor-zoom-in active:scale-95 transition shadow-xs" />
+                  <img src="${src}" onclick="openPhotoLightbox('${h.id}', ${idx})" alt="山行照片" class="${photos.length === 1 ? 'w-full h-56' : 'w-44 h-44'} object-cover rounded-[12px] border border-washi-300 shrink-0 cursor-zoom-in active:scale-95 transition shadow-xs" />
                 `).join('')}
               </div>
             ` : ''}
