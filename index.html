@@ -1196,6 +1196,38 @@
       </div>
     </div>
 
+    <!-- MODAL O: 手機友善圖卡預覽視窗（支援長按儲存到相簿） -->
+    <div id="card-preview-modal" onclick="handleCardPreviewBackdropClick(event)" class="fixed inset-0 bg-sumi-900/85 backdrop-blur-xs z-[75] hidden items-center justify-center p-4 safe-modal-overlay">
+      <div onclick="event.stopPropagation()" class="paper-card w-full max-w-[430px] rounded-[18px] overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+        <div class="bg-gradient-to-r from-[#0E1F4F] via-[#1D4ED8] to-[#9333EA] text-white px-4 py-3 flex items-center justify-between gap-2 border-b-2 border-sumi-900 shrink-0">
+          <div class="min-w-0">
+            <div class="font-mono text-[10px] text-[#A3E635] font-extrabold">CARD_PREVIEW.EXE</div>
+            <h3 id="card-preview-title" class="font-serif font-black text-sm truncate">圖卡預覽</h3>
+          </div>
+          <button type="button" onclick="closeCardPreviewModal()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold shrink-0">✕</button>
+        </div>
+
+        <div class="p-3.5 overflow-y-auto space-y-3 flex-1 bg-washi-100">
+          <div class="bg-moss-50 border border-moss-700/25 rounded-[12px] px-3 py-2 text-[11px] font-bold text-moss-950 leading-relaxed">
+            📱 手機提示：<strong>長按下方圖卡</strong>即可直接選「加入照片 / 儲存影像」存進相簿；若「下載項目」沒看到檔案，也可點下方「另開新視窗看圖」或「下載 PNG」。
+          </div>
+          <div class="bg-white border-2 border-sumi-900 rounded-[12px] p-2 shadow-[2px_2px_0px_#05070D]">
+            <img id="card-preview-img" src="" alt="匯出圖卡預覽" class="w-full h-auto rounded-[8px] select-auto" />
+          </div>
+        </div>
+
+        <div class="p-3 bg-white border-t border-washi-300 grid grid-cols-2 gap-2 shrink-0">
+          <a id="card-preview-open-link" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-[12px] bg-washi-100 hover:bg-washi-200 border border-washi-300 text-moss-950 font-extrabold text-xs text-center flex items-center justify-center gap-1">
+            <span>另開新視窗</span>
+          </a>
+          <button type="button" id="card-preview-download-btn" class="py-2.5 px-3 rounded-[12px] bg-moss-800 hover:bg-moss-700 text-washi-50 font-extrabold text-xs flex items-center justify-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>下載 PNG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -1810,6 +1842,72 @@
     let analysisOverlayGroup = null;
     let activeAnalysisPeak = null;
     let activeAnalysisLayerKey = 'rudy';
+
+    let pendingPreviewDataUrl = '';
+    let pendingPreviewFileName = 'hike_card.png';
+
+    function sanitizeSafeFileName(rawName, fallbackPrefix = 'hike_card') {
+      const cleaned = String(rawName || '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 48);
+      return `${cleaned || fallbackPrefix}.png`;
+    }
+
+    function openCardPreviewModal({ title, dataUrl, safeFileName }) {
+      if (!dataUrl) return;
+      pendingPreviewDataUrl = dataUrl;
+      pendingPreviewFileName = safeFileName || 'hike_card.png';
+
+      const titleEl = document.getElementById('card-preview-title');
+      const imgEl = document.getElementById('card-preview-img');
+      const openLinkEl = document.getElementById('card-preview-open-link');
+      const dlBtnEl = document.getElementById('card-preview-download-btn');
+
+      if (titleEl) titleEl.textContent = title || '圖卡預覽';
+      if (imgEl) imgEl.src = dataUrl;
+      if (openLinkEl) openLinkEl.href = dataUrl;
+
+      if (dlBtnEl) {
+        dlBtnEl.onclick = () => {
+          triggerSafeCanvasDownload(pendingPreviewDataUrl, pendingPreviewFileName);
+        };
+      }
+
+      const m = document.getElementById('card-preview-modal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closeCardPreviewModal() {
+      const m = document.getElementById('card-preview-modal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleCardPreviewBackdropClick(e) {
+      if (e.target && e.target.id === 'card-preview-modal') {
+        closeCardPreviewModal();
+      }
+    }
+
+    function triggerSafeCanvasDownload(dataUrl, safeFileName) {
+      try {
+        const link = document.createElement('a');
+        link.download = safeFileName;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`已觸發下載：${safeFileName}`);
+      } catch (_) {
+        showToast('若下載未啟動，請直接在預覽視窗長按圖片存檔');
+      }
+    }
 
     function persistState() {
       try {
@@ -2613,11 +2711,14 @@
       ctx.font = 'bold 17px monospace';
       ctx.fillText('山窮水盡又一坡 // SUMMIT_2000.EXE • Y2K EDITION', 36, H - 30);
 
-      const link = document.createElement('a');
-      link.download = `${plan.date}_${plan.title}_Y2K行程圖卡.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('已匯出 Y2K 風格行程分享圖卡 (.png)');
+      const dataUrl = canvas.toDataURL('image/png');
+      const safeName = sanitizeSafeFileName(`${plan.date}_Y2K_Plan_Card`, 'y2k_plan_card');
+      triggerSafeCanvasDownload(dataUrl, safeName);
+      openCardPreviewModal({
+        title: `${plan.date} ${plan.title} — Y2K 行程圖卡`,
+        dataUrl,
+        safeFileName: safeName
+      });
     }
 
     function selectPlan(id) {
@@ -4602,11 +4703,14 @@
       ctx.font = '18px sans-serif';
       ctx.fillText('山窮水盡又一坡 // SUMMIT_2000.EXE', 48, H - 36);
 
-      const link = document.createElement('a');
-      link.download = `${hike.date}_${hike.name}_路線分析圖卡.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast('已儲存高解析路線分析圖卡 (.png)');
+      const dataUrl = canvas.toDataURL('image/png');
+      const safeName = sanitizeSafeFileName(`${hike.date}_Route_Card`, 'route_analysis_card');
+      triggerSafeCanvasDownload(dataUrl, safeName);
+      openCardPreviewModal({
+        title: `${hike.date} ${hike.name} — 路線分析圖卡`,
+        dataUrl,
+        safeFileName: safeName
+      });
     }
 
     // ==================== 6. 3D 衛星地形飛越回顧影片 ====================
