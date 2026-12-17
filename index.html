@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>山行日誌 • 日系山岳手帳</title>
+  <title>山行日誌 • Y2K 千禧山岳終端機</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -12,47 +12,48 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=VT323&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
             sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
-            serif: ['"Noto Serif TC"', '"Noto Sans TC"', 'serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            serif: ['"Noto Sans TC"', '"JetBrains Mono"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"VT323"', 'monospace'],
           },
           colors: {
+            /* Y2K 千禧金屬與霓虹配色系統（沿用既有語意色名無縫切換） */
             washi: {
-              50: '#FAF8F3',
-              100: '#F7F4EC',
-              200: '#EFEAE0',
-              300: '#E3DDD0',
+              50: '#F5F7FA',
+              100: '#E8EDF5',
+              200: '#D4DCE8',
+              300: '#8F9BB3',
             },
             moss: {
-              950: '#192820',
-              900: '#263B2F',
-              800: '#2F483A',
-              700: '#3E5E4C',
-              100: '#E6EFE9',
-              50: '#F2F7F4',
+              950: '#090D1A',
+              900: '#0E1F4F',
+              800: '#1D4ED8',
+              700: '#2563EB',
+              100: '#D7F9FF',
+              50: '#ECF8FF',
             },
             hojicha: {
-              800: '#6C4927',
-              700: '#8C6239',
-              600: '#A57546',
-              100: '#F5ECE1',
+              800: '#86198F',
+              700: '#D946EF',
+              600: '#E879F9',
+              100: '#FCE7F3',
             },
             persimmon: {
-              700: '#A85428',
-              600: '#C86D3B',
-              100: '#FBECE3',
+              700: '#BE123C',
+              600: '#F43F5E',
+              100: '#FFE4E6',
             },
             sumi: {
-              900: '#1F221F',
-              800: '#262926',
-              700: '#3D423D',
-              500: '#6C726B',
+              900: '#05070D',
+              800: '#111827',
+              700: '#1F2937',
+              500: '#4B5563',
             }
           }
         }
@@ -60,188 +61,151 @@
     }
   </script>
   <style>
-    /* 日系和紙底紋與手帳排版微調 */
+    /* Y2K 千禧銀灰網格背景與立體視窗陰影 */
     body {
-      background-color: #E8E3D8;
+      background-color: #BFC9DC;
       background-image:
-        radial-gradient(rgba(47, 72, 58, 0.045) 1px, transparent 0),
-        radial-gradient(rgba(140, 98, 57, 0.04) 1px, transparent 0);
-      background-size: 24px 24px;
-      background-position: 0 0, 12px 12px;
+        linear-gradient(rgba(29, 78, 216, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29, 78, 216, 0.14) 1px, transparent 1px),
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.75), transparent 36%),
+        radial-gradient(circle at 85% 88%, rgba(217, 70, 239, 0.22), transparent 40%);
+      background-size: 22px 22px, 22px 22px, 100% 100%, 100% 100%;
       font-family: 'Noto Sans TC', 'Inter', sans-serif;
-      color: #262926;
+      color: #111827;
       -webkit-tap-highlight-color: transparent;
     }
     .washi-surface {
-      background-color: #FAF8F3;
-      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(247, 244, 236, 0.75) 100%);
+      background: linear-gradient(180deg, #E6ECF6 0%, #D3DCEA 55%, #C8D3E6 100%);
     }
     .paper-card {
-      background-color: #FFFDF9;
-      border: 1px solid #E3DDD0;
-      box-shadow: 0 2px 10px rgba(38, 41, 38, 0.045), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5FB 100%);
+      border: 2px solid #1E293B;
+      box-shadow:
+        3px 3px 0px #1E293B,
+        inset 1px 1px 0px #FFFFFF,
+        inset -1px -1px 0px #CBD5E1;
     }
     .stamp-badge {
-      border: 1px solid currentColor;
-      letter-spacing: 0.06em;
+      border: 1.5px solid currentColor;
+      letter-spacing: 0.08em;
+      box-shadow: 1px 1px 0px rgba(17, 24, 39, 0.5);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    /* ... existing code ... -->
+    .route-callout-tag.dark {
+      background: #1D4ED8;
+      border-color: #A3E635;
+      color: #FFFFFF;
     }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+    .route-callout-tag.start {
+      background: #D946EF;
+      border-color: #FFFFFF;
+      color: #FFFFFF;
     }
-    .tab-animate {
-      animation: fadeSlide 0.22s ease-out forwards;
-    }
-    input[type="date"], input[type="time"] {
-      appearance: none;
-      -webkit-appearance: none;
-      min-height: 40px;
-    }
+    /* 補回安全區域與固定底部導覽列樣式 */
     .safe-top-pad {
-      padding-top: calc(0.95rem + env(safe-area-inset-top, 0px));
-    }
-    .safe-conquest-top {
-      padding-top: calc(1.35rem + env(safe-area-inset-top, 0px));
-    }
-    .safe-bottom-nav {
-      bottom: calc(1.05rem + env(safe-area-inset-bottom, 0px));
-      padding-bottom: 0.2rem;
+      padding-top: max(1rem, env(safe-area-inset-top));
     }
     .safe-main-pad {
-      padding-bottom: calc(8.8rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
     }
-    .safe-lightbox-top {
-      padding-top: calc(1.4rem + env(safe-area-inset-top, 0px));
-    }
-    .safe-lightbox-bottom {
-      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    .safe-bottom-nav {
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
     }
     .safe-modal-overlay {
-      padding-top: calc(1.1rem + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
     }
-    .relive-pin {
-      width: 28px;
-      height: 28px;
-      border-radius: 9999px;
-      background: #EAB308;
-      border: 2px solid #FFFDF9;
-      box-shadow: 0 4px 12px rgba(25, 40, 32, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      position: relative;
+    .safe-conquest-top {
+      padding-top: max(1rem, env(safe-area-inset-top));
     }
-    .relive-pin::after {
-      content: '';
-      position: absolute;
-      bottom: -7px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 7px solid #EAB308;
+    .safe-lightbox-top {
+      padding-top: max(1rem, env(safe-area-inset-top));
     }
-    .peak-3d-label {
-      color: #FFFDF9;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1.15;
-      text-shadow: 0 1px 3px rgba(25, 40, 32, 0.95), 0 0 6px rgba(25, 40, 32, 0.85);
-      white-space: nowrap;
-      pointer-events: none;
-      text-align: center;
+    .safe-lightbox-bottom {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
     }
-    .peak-3d-label span {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      color: #FDE68A;
-    }
+    /* 地圖標記與六角形徽章樣式 */
     .county-hex-badge {
-      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     }
     .county-pin-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
-      transform: translate(-50%, -50%);
-      transition: transform 0.15s ease;
-    }
-    .county-pin-wrap:hover {
-      transform: translate(-50%, -50%) scale(1.08);
-      z-index: 999 !important;
     }
     .peak-map-pill {
       display: inline-flex;
       align-items: center;
       gap: 3px;
       padding: 2px 6px;
-      border-radius: 7px;
+      border-radius: 9999px;
       font-size: 10px;
       font-weight: 800;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(25, 40, 32, 0.22);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
       cursor: pointer;
-      transform: translate(-50%, -50%);
-      transition: transform 0.14s ease;
-    }
-    .peak-map-pill:hover {
-      transform: translate(-50%, -50%) scale(1.08);
-      z-index: 999 !important;
     }
     .route-callout-tag {
-      background: rgba(255, 253, 249, 0.96);
-      border: 1.5px solid #2F483A;
-      color: #192820;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      box-shadow: 0 2px 6px rgba(25, 40, 32, 0.18);
+      background: #FFFFFF;
+      border: 1.5px solid #1E293B;
+      color: #0F172A;
+      white-space: nowrap;
+      box-shadow: 1px 1px 0px #1E293B;
+    }
+    .peak-3d-label {
+      background: rgba(15, 23, 42, 0.85);
+      color: #FFFFFF;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: center;
       white-space: nowrap;
     }
-    .route-callout-tag.dark {
-      background: #2F483A;
-      border-color: #EAB308;
-      color: #FFFDF9;
+    .peak-3d-label span {
+      display: block;
+      font-size: 9px;
+      color: #FDE68A;
+      font-family: 'JetBrains Mono', monospace;
     }
-    .route-callout-tag.start {
-      background: #3E5E4C;
-      border-color: #FFFDF9;
-      color: #FFFDF9;
+    .relive-pin {
+      font-size: 20px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
     }
   </style>
 </head>
 <body class="min-h-screen flex justify-center items-start text-sumi-800">
 
-  <!-- 主行動端外框（日系山岳手帳裝幀） -->
-  <div id="app" class="w-full max-w-[480px] min-h-screen washi-surface shadow-2xl relative flex flex-col sm:my-4 sm:min-h-[850px] sm:rounded-[24px] sm:overflow-hidden sm:border sm:border-washi-300">
+  <!-- 主行動端外框（Y2K 千禧銀灰金屬終端機） -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen washi-surface shadow-[8px_8px_0px_#0F172A] relative flex flex-col sm:my-4 sm:min-h-[850px] sm:rounded-[14px] sm:overflow-hidden sm:border-2 sm:border-sumi-900">
 
-    <!-- 頂部日系野帳刊頭 -->
-    <header class="washi-surface text-sumi-800 px-5 safe-top-pad pb-4 border-b border-washi-300 relative z-10">
+    <!-- 頂部 Y2K 視窗漸層刊頭 -->
+    <header class="bg-gradient-to-r from-[#0E1F4F] via-[#1D4ED8] to-[#9333EA] text-white px-4 safe-top-pad pb-3.5 border-b-2 border-sumi-900 relative z-10">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="stamp-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[10px] font-bold bg-moss-50 text-moss-800 border-moss-700/40">
+            <span class="stamp-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[10px] font-mono font-extrabold bg-[#A3E635] text-sumi-900 border-sumi-900">
               <i data-lucide="mountain" class="w-3 h-3"></i>
-              山行野帳 • FIELD NOTE
+              Y2K_HIKE.EXE
             </span>
-            <span id="header-today" class="text-[11px] font-mono text-sumi-500"></span>
+            <span id="header-today" class="text-[11px] font-mono text-cyan-200 font-bold"></span>
           </div>
-          <h1 class="font-serif text-lg font-black tracking-wider text-moss-950 mt-1">山行日誌 • 個人登山手記</h1>
+          <h1 class="font-mono text-lg font-black tracking-wider text-white mt-1 drop-shadow-[2px_2px_0px_#05070D]">山行日誌 v2.000</h1>
         </div>
-        <button type="button" onclick="openHikeModal()" class="bg-moss-800 hover:bg-moss-700 active:scale-95 transition text-washi-50 font-bold text-xs px-3.5 py-2.5 rounded-[12px] shadow-xs flex items-center gap-1.5 shrink-0">
-          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5] text-amber-300"></i>
+        <button type="button" onclick="openHikeModal()" class="bg-[#A3E635] hover:bg-lime-300 active:translate-y-0.5 transition text-sumi-900 border-2 border-sumi-900 font-black text-xs px-3 py-2 rounded-[6px] shadow-[2px_2px_0px_#05070D] flex items-center gap-1 shrink-0">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
           <span>記一座山</span>
         </button>
       </div>
@@ -677,18 +641,30 @@
           <input type="hidden" id="pf-id" />
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-extrabold text-moss-950 mb-1">登山日期 *</label>
+              <label class="block text-xs font-extrabold text-moss-950 mb-1">出發日期 (Day 1) *</label>
               <input id="pf-date" type="date" required class="w-full bg-washi-100 border border-washi-300 px-3 py-2 rounded-[12px] font-bold focus:outline-none focus:ring-2 focus:ring-moss-700" />
             </div>
             <div>
-              <label class="block text-xs font-extrabold text-moss-950 mb-1">山岳分類</label>
-              <select id="pf-category" class="w-full bg-washi-100 border border-washi-300 px-3 py-2 rounded-[12px] font-bold focus:outline-none focus:ring-2 focus:ring-moss-700">
-                <option value="郊山">郊山</option>
-                <option value="中級山">中級山</option>
-                <option value="百岳">百岳</option>
-                <option value="縱走">縱走</option>
+              <label class="block text-xs font-extrabold text-moss-950 mb-1">行程天數（多日）</label>
+              <select id="pf-days" class="w-full bg-washi-100 border border-washi-300 px-3 py-2 rounded-[12px] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-moss-700">
+                <option value="1">1 天（單日）</option>
+                <option value="2">2 天 1 夜</option>
+                <option value="3">3 天 2 夜</option>
+                <option value="4">4 天 3 夜</option>
+                <option value="5">5 天 4 夜</option>
+                <option value="6">6 天 5 夜</option>
+                <option value="7">7 天 6 夜</option>
               </select>
             </div>
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-moss-950 mb-1">山岳分類</label>
+            <select id="pf-category" class="w-full bg-washi-100 border border-washi-300 px-3 py-2 rounded-[12px] font-bold focus:outline-none focus:ring-2 focus:ring-moss-700">
+              <option value="郊山">郊山</option>
+              <option value="中級山">中級山</option>
+              <option value="百岳">百岳</option>
+              <option value="縱走">縱走</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-extrabold text-moss-950 mb-1">行程標題 / 路線名稱 *</label>
@@ -2261,6 +2237,7 @@
     }
 
     let state = loadInitialState();
+    let activePlanDay = 1;
     let draftHikePhotos = [];
     let draftHikeGpx = null;
     /* 紀錄表單內自由勾選的小百岳／百岳候選清單 */
@@ -2684,7 +2661,16 @@
       document.getElementById('plan-cal-title').textContent = `${py} 年 ${Number(pm)} 月`;
       document.getElementById('plan-cal-toggle-label').textContent = state.planCalExpanded ? '收合月曆' : '展開月曆';
 
-      const planDatesSet = new Set(state.plans.map(p => p.date));
+      // 多天行程：將每一天的日期都標記在月曆上
+      const planDatesSet = new Set();
+      state.plans.forEach(p => {
+        const dCount = Math.max(1, Number(p.days || 1));
+        for (let i = 0; i < dCount; i++) {
+          const dt = new Date(p.date + 'T00:00:00');
+          dt.setDate(dt.getDate() + i);
+          planDatesSet.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`);
+        }
+      });
       const activePlan = state.plans.find(p => p.id === state.selectedPlanId);
       const calGridWrap = document.getElementById('plan-cal-grid-wrap');
       if (state.planCalExpanded) {
@@ -2733,9 +2719,32 @@
       }).join('');
 
       const plan = sortedPlans.find(p => p.id === state.selectedPlanId);
-      const timelineSorted = [...(plan.timeline || [])].sort((a, b) => a.time.localeCompare(b.time));
+      const totalDays = Math.max(1, Number(plan.days || 1));
+      if (activePlanDay > totalDays) activePlanDay = 1;
+      const allNodes = plan.timeline || [];
+      const dayNodes = allNodes
+        .map((node, rawIdx) => ({ ...node, day: Number(node.day || 1), rawIdx }))
+        .filter(node => node.day === activePlanDay)
+        .sort((a, b) => a.time.localeCompare(b.time));
       const goEval = evaluateGoAdvice(plan);
       const gradeInfo = evaluateDifficultyGrade({ category: plan.category, gradeHint: plan.grade || '' });
+
+      const dayTabsHtml = totalDays > 1 ? `
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2">
+          ${Array.from({ length: totalDays }, (_, i) => {
+            const dNum = i + 1;
+            const dt = new Date(plan.date + 'T00:00:00');
+            dt.setDate(dt.getDate() + i);
+            const dLabel = `${dt.getMonth() + 1}/${dt.getDate()}`;
+            const active = activePlanDay === dNum;
+            return `
+              <button type="button" onclick="selectPlanDay(${dNum})" class="shrink-0 px-3 py-1.5 rounded-[6px] font-mono text-xs font-black border-2 border-sumi-900 transition ${
+                active ? 'bg-[#A3E635] text-sumi-900 shadow-[2px_2px_0px_#05070D]' : 'bg-white text-sumi-700 hover:bg-washi-100'
+              }">DAY ${dNum} (${dLabel})</button>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
 
       detailEl.innerHTML = `
         <div class="space-y-4">
@@ -2744,7 +2753,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-mono bg-hojicha-100 text-hojicha-800 text-[11px] font-bold px-2.5 py-0.5 rounded-[8px]">
-                    ${formatFullDateWithDay(plan.date)}
+                    ${formatFullDateWithDay(plan.date)}${totalDays > 1 ? ` • ${totalDays}天${totalDays - 1}夜` : ''}
                   </span>
                   <span class="bg-white/15 text-washi-50 text-[11px] font-bold px-2 py-0.5 rounded-[8px]">
                     ${plan.category} • ${gradeInfo.grade}
@@ -2791,19 +2800,20 @@
               </div>
 
               <div class="pt-1">
+                ${dayTabsHtml}
                 <div class="flex items-center justify-between mb-3">
                   <h4 class="font-serif text-xs font-black text-moss-950 flex items-center gap-1.5">
                     <i data-lucide="clock" class="w-3.5 h-3.5 text-moss-700"></i>
-                    <span>當日行程時間軸（點擊可勾選抵達）</span>
+                    <span>${totalDays > 1 ? `DAY ${activePlanDay} 時間軸` : '當日行程時間軸'}（點擊可勾選抵達）</span>
                   </h4>
-                  <span class="font-mono text-[11px] font-bold text-sumi-500">共 ${timelineSorted.length} 個節點</span>
+                  <span class="font-mono text-[11px] font-bold text-sumi-500">本日 ${dayNodes.length} 個節點</span>
                 </div>
 
                 <div class="relative pl-5 border-l-2 border-moss-700/60 space-y-3 ml-2">
-                  ${timelineSorted.length === 0 ? `
-                    <div class="text-xs text-sumi-500 py-2">尚無時間節點，請從下方表單新增！</div>
-                  ` : timelineSorted.map((node, idx) => `
-                    <div onclick="toggleTimelineNodeDone('${plan.id}', ${idx})" class="cursor-pointer relative rounded-[12px] p-2.5 border transition select-none ${
+                  ${dayNodes.length === 0 ? `
+                    <div class="text-xs text-sumi-500 py-2">DAY ${activePlanDay} 尚無時間節點，請從下方表單新增！</div>
+                  ` : dayNodes.map((node) => `
+                    <div onclick="toggleTimelineNodeDone('${plan.id}', ${node.rawIdx})" class="cursor-pointer relative rounded-[12px] p-2.5 border transition select-none ${
                       node.done ? 'bg-moss-50/80 border-moss-700/20' : 'bg-white border-washi-300 hover:border-moss-700'
                     }">
                       <span class="w-3 h-3 rounded-full border-2 border-washi-50 absolute -left-[27px] top-3.5 ${
@@ -2817,10 +2827,10 @@
                           <span class="text-sm font-extrabold truncate ${node.done ? 'line-through text-sumi-500' : 'text-sumi-800'}">${node.title}</span>
                         </div>
                         <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
-                          <button type="button" onclick="openNodeEditModal(${idx})" class="p-1 text-sumi-500 hover:text-moss-800" title="編輯節點">
+                          <button type="button" onclick="openNodeEditModal(${node.rawIdx})" class="p-1 text-sumi-500 hover:text-moss-800" title="編輯節點">
                             <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                           </button>
-                          <button type="button" onclick="deleteTimelineNode('${plan.id}', ${idx})" class="p-1 text-sumi-500 hover:text-persimmon-700" title="刪除節點">
+                          <button type="button" onclick="deleteTimelineNode('${plan.id}', ${node.rawIdx})" class="p-1 text-sumi-500 hover:text-persimmon-700" title="刪除節點">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                           </button>
                         </div>
@@ -3000,10 +3010,17 @@
 
     function selectPlan(id) {
       state.selectedPlanId = id;
+      activePlanDay = 1;
       const target = state.plans.find(p => p.id === id);
       if (target && target.date) state.planCalMonth = target.date.slice(0, 7);
       state.planCalExpanded = true;
       persistState();
+      renderPlanner();
+      lucide.createIcons();
+    }
+
+    function selectPlanDay(dayNum) {
+      activePlanDay = Math.max(1, Number(dayNum || 1));
       renderPlanner();
       lucide.createIcons();
     }
@@ -3022,6 +3039,7 @@
         document.getElementById('plan-modal-heading').textContent = '編輯日期行程';
         document.getElementById('pf-id').value = p.id;
         document.getElementById('pf-date').value = p.date;
+        document.getElementById('pf-days').value = String(p.days || 1);
         document.getElementById('pf-category').value = p.category;
         document.getElementById('pf-title').value = p.title;
         document.getElementById('pf-transport').value = p.transport || '';
@@ -3032,6 +3050,7 @@
         document.getElementById('plan-modal-heading').textContent = '新增日期行程';
         document.getElementById('pf-id').value = '';
         document.getElementById('pf-date').value = presetDate || addDaysISO(7);
+        document.getElementById('pf-days').value = '1';
         document.getElementById('pf-category').value = '郊山';
         document.getElementById('pf-title').value = '';
         document.getElementById('pf-transport').value = '';
@@ -3053,6 +3072,7 @@
       e.preventDefault();
       const editId = document.getElementById('pf-id').value;
       const dateVal = document.getElementById('pf-date').value;
+      const daysVal = Math.max(1, Number(document.getElementById('pf-days').value || 1));
       const catVal = document.getElementById('pf-category').value;
       const titleVal = document.getElementById('pf-title').value.trim();
       const transportVal = document.getElementById('pf-transport').value.trim();
@@ -3066,6 +3086,7 @@
           state.plans[idx] = {
             ...state.plans[idx],
             date: dateVal,
+            days: daysVal,
             category: catVal,
             title: titleVal,
             transport: transportVal,
@@ -3081,6 +3102,7 @@
         state.plans.push({
           id: newId,
           date: dateVal,
+          days: daysVal,
           category: catVal,
           title: titleVal,
           transport: transportVal,
@@ -3089,11 +3111,12 @@
           weather: weatherVal,
           completed: false,
           timeline: [
-            { time: '07:00', title: '登山口起登', note: '檢查裝備與開啟離線軌跡', done: false }
+            { day: 1, time: '07:00', title: '登山口起登', note: '檢查裝備與開啟離線軌跡', done: false }
           ]
         });
         state.selectedPlanId = newId;
-        showToast('已建立新日期行程');
+        activePlanDay = 1;
+        showToast(`已建立 ${daysVal} 天行程`);
       }
 
       state.planCalMonth = dateVal.slice(0, 7);
@@ -3187,41 +3210,35 @@
       const timeVal = document.getElementById('new-node-time').value;
       const titleVal = document.getElementById('new-node-title').value.trim();
       const noteVal = document.getElementById('new-node-note').value.trim();
-      plan.timeline.push({ time: timeVal, title: titleVal, note: noteVal, done: false });
-      plan.timeline.sort((a, b) => a.time.localeCompare(b.time));
+      plan.timeline.push({ day: activePlanDay, time: timeVal, title: titleVal, note: noteVal, done: false });
       persistState();
       renderAll();
-      showToast('已加入時間節點');
+      showToast(`已加入 DAY ${activePlanDay} 時間節點`);
     }
 
-    function toggleTimelineNodeDone(planId, sortedIndex) {
+    function toggleTimelineNodeDone(planId, rawIndex) {
       const plan = state.plans.find(p => p.id === planId);
-      if (!plan) return;
-      plan.timeline.sort((a, b) => a.time.localeCompare(b.time));
-      if (!plan.timeline[sortedIndex]) return;
-      plan.timeline[sortedIndex].done = !plan.timeline[sortedIndex].done;
+      if (!plan || !plan.timeline[rawIndex]) return;
+      plan.timeline[rawIndex].done = !plan.timeline[rawIndex].done;
       persistState();
       renderPlanner();
       lucide.createIcons();
     }
 
-    function deleteTimelineNode(planId, sortedIndex) {
+    function deleteTimelineNode(planId, rawIndex) {
       const plan = state.plans.find(p => p.id === planId);
-      if (!plan) return;
-      plan.timeline.sort((a, b) => a.time.localeCompare(b.time));
-      plan.timeline.splice(sortedIndex, 1);
+      if (!plan || !plan.timeline[rawIndex]) return;
+      plan.timeline.splice(rawIndex, 1);
       persistState();
       renderAll();
       showToast('已刪除時間節點');
     }
 
-    function openNodeEditModal(sortedIndex) {
+    function openNodeEditModal(rawIndex) {
       const plan = state.plans.find(p => p.id === state.selectedPlanId);
-      if (!plan) return;
-      plan.timeline.sort((a, b) => a.time.localeCompare(b.time));
-      const node = plan.timeline[sortedIndex];
-      if (!node) return;
-      document.getElementById('ne-index').value = sortedIndex;
+      if (!plan || !plan.timeline[rawIndex]) return;
+      const node = plan.timeline[rawIndex];
+      document.getElementById('ne-index').value = rawIndex;
       document.getElementById('ne-time').value = node.time;
       document.getElementById('ne-title').value = node.title;
       document.getElementById('ne-note').value = node.note || '';
@@ -3240,13 +3257,11 @@
       e.preventDefault();
       const plan = state.plans.find(p => p.id === state.selectedPlanId);
       if (!plan) return;
-      plan.timeline.sort((a, b) => a.time.localeCompare(b.time));
       const idx = Number(document.getElementById('ne-index').value);
       if (plan.timeline[idx]) {
         plan.timeline[idx].time = document.getElementById('ne-time').value;
         plan.timeline[idx].title = document.getElementById('ne-title').value.trim();
         plan.timeline[idx].note = document.getElementById('ne-note').value.trim();
-        plan.timeline.sort((a, b) => a.time.localeCompare(b.time));
       }
       persistState();
       closeNodeEditModal();
@@ -4264,22 +4279,14 @@
           attributionControl: false
         }).setView([23.65, 120.95], 7.4);
 
-        /* 更換為無浮水印、免金鑰的 CartoDB Positron + 台灣通用電子地圖 / OpenTopo 備援 */
+        /* 更換為台灣內政部國土測繪中心(NLSC)免費圖磚，避免 OSM 403 Access blocked 阻擋 */
         let tileLoaded = false;
-        const primaryTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          subdomains: 'abcd',
+        const primaryTile = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
           maxZoom: 18
         });
         primaryTile.on('tileload', () => {
           tileLoaded = true;
           if (fallbackEl) fallbackEl.classList.add('hidden');
-        });
-        primaryTile.on('tileerror', () => {
-          if (!tileLoaded) {
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-              maxZoom: 18
-            }).addTo(conquestMapInstance);
-          }
         });
         primaryTile.addTo(conquestMapInstance);
 
@@ -4596,8 +4603,8 @@
       }
       if (layerKey === 'osm') {
         return {
-          label: 'OSM',
-          url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          label: '通用地圖',
+          url: 'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',
           options: { maxZoom: 18 }
         };
       }
