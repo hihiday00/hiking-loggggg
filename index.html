@@ -212,20 +212,20 @@
             </span>
             <span id="header-today" class="text-[11px] font-mono text-cyan-200 font-bold"></span>
           </div>
-          <h1 class="font-mono text-base sm:text-lg font-black tracking-wider text-white mt-1 drop-shadow-[2px_2px_0px_#05070D] truncate">山窮水盡又一坡 // SUMMIT_2000.EXE</h1>
+          <h1 class="font-mono text-sm sm:text-base font-black tracking-wide text-white mt-1 drop-shadow-[2px_2px_0px_#05070D] leading-snug break-words">山窮水盡又一坡 // SUMMIT_2000.EXE</h1>
         </div>
         <button type="button" onclick="openHikeModal()" class="bg-[#A3E635] hover:bg-lime-300 active:translate-y-0.5 transition text-sumi-900 border-2 border-sumi-900 font-black text-xs px-3 py-2 rounded-[6px] shadow-[2px_2px_0px_#05070D] flex items-center gap-1 shrink-0">
           <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
           <span>記一座山</span>
         </button>
       </div>
-      <!-- 雲端同步狀態列 -->
+      <!-- 儲存模式狀態列 -->
       <div class="mt-2.5 flex items-center justify-between gap-2 bg-sumi-900/35 border border-white/20 rounded-[8px] px-2.5 py-1.5 text-[10px] font-mono">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0 animate-pulse"></span>
-          <span id="cloud-status-text" class="text-cyan-100 font-bold truncate">雲端連線中...</span>
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-[#A3E635] shrink-0"></span>
+          <span id="cloud-status-text" class="text-cyan-100 font-bold truncate">本機自動存檔中</span>
         </div>
-        <span id="cloud-user-id-badge" class="text-white/80 truncate max-w-[52%]" title="你的雲端識別碼">ID: --</span>
+        <span id="cloud-user-id-badge" class="text-white/80 truncate max-w-[52%]" title="儲存位置">MODE: LOCAL_STORAGE</span>
       </div>
     </header>
 
@@ -5286,7 +5286,7 @@
     async function initCloudSync() {
       try {
         if (typeof __firebase_config === 'undefined') {
-          setCloudStatus('未偵測到雲端設定（本機模式）', 'bg-slate-300', false);
+          setCloudStatus('本機自動存檔中（可匯出 JSON 跨裝置）', 'bg-[#A3E635]', false);
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
