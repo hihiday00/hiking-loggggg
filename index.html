@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>山行日誌 • Y2K 千禧山岳終端機</title>
+  <title>山窮水盡又一坡 // SUMMIT_2000.EXE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -23,7 +23,7 @@
             mono: ['"JetBrains Mono"', '"VT323"', 'monospace'],
           },
           colors: {
-            /* Y2K 千禧金屬與霓虹配色系統（沿用既有語意色名無縫切換） */
+            /* Y2K 千禧金屬與霓虹配色系統 */
             washi: {
               50: '#F5F7FA',
               100: '#E8EDF5',
@@ -114,7 +114,7 @@
       border-color: #FFFFFF;
       color: #FFFFFF;
     }
-    /* 補回安全區域與固定底部導覽列樣式 */
+    /* 安全區域與固定底部導覽列樣式 */
     .safe-top-pad {
       padding-top: max(1rem, env(safe-area-inset-top));
     }
@@ -212,12 +212,20 @@
             </span>
             <span id="header-today" class="text-[11px] font-mono text-cyan-200 font-bold"></span>
           </div>
-          <h1 class="font-mono text-lg font-black tracking-wider text-white mt-1 drop-shadow-[2px_2px_0px_#05070D]">山行日誌 v2.000</h1>
+          <h1 class="font-mono text-base sm:text-lg font-black tracking-wider text-white mt-1 drop-shadow-[2px_2px_0px_#05070D] truncate">山窮水盡又一坡 // SUMMIT_2000.EXE</h1>
         </div>
         <button type="button" onclick="openHikeModal()" class="bg-[#A3E635] hover:bg-lime-300 active:translate-y-0.5 transition text-sumi-900 border-2 border-sumi-900 font-black text-xs px-3 py-2 rounded-[6px] shadow-[2px_2px_0px_#05070D] flex items-center gap-1 shrink-0">
           <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
           <span>記一座山</span>
         </button>
+      </div>
+      <!-- 雲端同步狀態列 -->
+      <div class="mt-2.5 flex items-center justify-between gap-2 bg-sumi-900/35 border border-white/20 rounded-[8px] px-2.5 py-1.5 text-[10px] font-mono">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0 animate-pulse"></span>
+          <span id="cloud-status-text" class="text-cyan-100 font-bold truncate">雲端連線中...</span>
+        </div>
+        <span id="cloud-user-id-badge" class="text-white/80 truncate max-w-[52%]" title="你的雲端識別碼">ID: --</span>
       </div>
     </header>
 
@@ -276,14 +284,19 @@
           </div>
         </div>
 
-        <!-- 2. 四宮格統計數據 -->
+        <!-- 2. 四宮格統計數據 + 年度回顧入口 -->
         <div class="paper-card rounded-[16px] p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-serif text-xs font-black text-moss-950 flex items-center gap-1.5 tracking-wide">
               <i data-lucide="bar-chart-3" class="w-4 h-4 text-moss-700"></i>
               累計山行數據手記
             </span>
-            <button type="button" onclick="switchTab('logbook')" class="text-[11px] font-bold text-hojicha-800 hover:underline">全部足跡 →</button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openAnnualReviewModal()" class="text-[11px] font-mono font-extrabold text-moss-950 bg-[#A3E635] hover:bg-lime-300 border border-sumi-900 px-2 py-0.5 rounded-[6px] shadow-[1px_1px_0px_#05070D]">
+                年度回顧
+              </button>
+              <button type="button" onclick="switchTab('logbook')" class="text-[11px] font-bold text-hojicha-800 hover:underline">全部足跡 →</button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div class="bg-moss-50 border border-moss-700/15 rounded-[12px] p-3">
@@ -438,7 +451,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="font-serif text-lg font-black text-moss-950">登山行程規劃</h2>
-            <p class="text-xs text-sumi-500">24 條路線模板、天氣評估與分享圖卡</p>
+            <p class="text-xs text-sumi-500">多日行程分頁、24 條路線與分享圖卡</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="openTemplateModal()" class="bg-hojicha-100 hover:bg-hojicha-100/80 active:scale-95 transition text-hojicha-800 border border-hojicha-700/30 text-xs font-extrabold px-3 py-2.5 rounded-[12px] flex items-center gap-1">
@@ -620,7 +633,7 @@
 
     </main>
 
-    <!-- 底部日系膠囊書籤式四分頁導覽列 -->
+    <!-- 底部膠囊書籤式四分頁導覽列 -->
     <nav class="fixed left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[456px] washi-surface/95 backdrop-blur-md border border-washi-300 rounded-[18px] p-1 grid grid-cols-4 gap-1 z-30 shadow-[0_8px_24px_rgba(38,41,38,0.12)] safe-bottom-nav">
       <button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn py-2 rounded-[14px] flex flex-col items-center justify-center gap-0.5 bg-moss-800 text-washi-50 transition">
         <i data-lucide="compass" class="w-4 h-4"></i>
@@ -640,7 +653,7 @@
       </button>
     </nav>
 
-    <!-- ==================== MODAL A: 新增 / 編輯日期行程 ==================== -->
+    <!-- ==================== MODAL A: 新增 / 編輯日期行程（支援多天） ==================== -->
     <div id="plan-form-modal" class="fixed inset-0 bg-sumi-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 safe-modal-overlay">
       <div class="paper-card w-full max-w-[430px] rounded-[18px] overflow-hidden shadow-2xl">
         <div class="bg-moss-900 text-washi-50 px-4 py-3.5 flex items-center justify-between">
@@ -706,6 +719,23 @@
       </div>
     </div>
 
+    <!-- ==================== MODAL N: 山行年度回顧與統計圖表 ==================== -->
+    <div id="annual-review-modal" class="fixed inset-0 bg-sumi-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-3.5 safe-modal-overlay">
+      <div class="paper-card w-full max-w-[440px] max-h-[86vh] rounded-[18px] overflow-hidden shadow-2xl flex flex-col">
+        <div class="bg-gradient-to-r from-[#0E1F4F] via-[#1D4ED8] to-[#9333EA] text-white px-4 py-3.5 flex items-center justify-between shrink-0 border-b-2 border-sumi-900">
+          <div>
+            <div class="font-mono text-[10px] text-[#A3E635] font-extrabold">ANNUAL_SUMMARY.LOG</div>
+            <h3 class="font-serif font-black text-base">山行年度回顧與統計圖表</h3>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="annual-year-select" onchange="renderAnnualReviewModal()" class="bg-white text-sumi-900 border border-sumi-900 rounded-[8px] px-2 py-1 font-mono text-xs font-black"></select>
+            <button type="button" onclick="closeAnnualReviewModal()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
+          </div>
+        </div>
+        <div id="annual-review-body" class="p-4 space-y-3.5 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+
     <!-- ==================== MODAL B: 編輯時間軸節點 ==================== -->
     <div id="node-edit-modal" class="fixed inset-0 bg-sumi-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 safe-modal-overlay">
       <div class="paper-card w-full max-w-[410px] rounded-[18px] overflow-hidden shadow-2xl">
@@ -760,7 +790,6 @@
             <p id="hf-detect-hint" class="text-[11px] font-bold text-moss-700 mt-1"></p>
           </div>
 
-          <!-- 自由勾選是否列入小百岳 / 百岳認證山岳 -->
           <div id="hf-peak-candidates-box" class="bg-moss-50/75 border border-moss-700/20 rounded-[12px] p-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-moss-950">認證山岳勾選（自由選擇是否列入）</span>
@@ -1084,7 +1113,6 @@
           </div>
         </div>
 
-        <!-- 加大 3D 衛星地形視窗高度 -->
         <div class="relative bg-sumi-900" style="height: 29rem;">
           <div id="hike-video-3d-map" class="w-full h-full z-10"></div>
 
@@ -1144,7 +1172,7 @@
                   <span>衛星</span><span id="chk-layer-satellite" class="hidden text-moss-700">✓</span>
                 </button>
                 <button type="button" onclick="setAnalysisMapLayer('osm')" class="w-full text-left px-3.5 py-2 hover:bg-moss-50 flex items-center justify-between">
-                  <span>OSM</span><span id="chk-layer-osm" class="hidden text-moss-700">✓</span>
+                  <span>通用地圖</span><span id="chk-layer-osm" class="hidden text-moss-700">✓</span>
                 </button>
               </div>
             </div>
@@ -1186,7 +1214,6 @@
               </div>
             </div>
 
-            <!-- 海拔高度剖面圖（比對山頭座標標註＋自訂山頭名稱） -->
             <div class="p-3 bg-white border-t border-washi-200 space-y-2">
               <div class="text-[10px] font-extrabold text-sumi-500 flex items-center justify-between">
                 <span>山頭座標比對與海拔高度剖面</span>
@@ -1202,7 +1229,6 @@
             </div>
           </div>
 
-          <!-- OSM 路線分析下方：沿途節點行程時間軸 -->
           <div class="paper-card rounded-[16px] p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="font-serif text-xs font-black text-moss-950 flex items-center gap-1.5">
@@ -1298,100 +1324,50 @@
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
-    // ==================== 登山分級建議評估（僅供行前參考） ====================
+    // ==================== 登山分級建議評估 ====================
     function evaluateDifficultyGrade({ category = '郊山', distance = 0, elevation = 0, peakAlt = 0, gradeHint = '' }) {
       if (gradeHint === '新手級') {
-        return {
-          grade: '新手級',
-          badgeClass: 'bg-moss-100 text-moss-900 border border-moss-700/30',
-          advice: '短程平緩郊山，適合剛開始培養規律健行習慣，建議先建立基礎體能再往入門路線推進。'
-        };
+        return { grade: '新手級', badgeClass: 'bg-moss-100 text-moss-900 border border-moss-700/30', advice: '短程平緩郊山，適合剛開始培養規律健行習慣，建議先建立基礎體能再往入門路線推進。' };
       }
       if (gradeHint === '入門級') {
-        return {
-          grade: '入門級',
-          badgeClass: 'bg-sky-100/80 text-sky-900 border border-sky-700/25',
-          advice: '有明顯階梯或連續爬升，適合已完成新手郊山者訓練心肺與下坡肌力。'
-        };
+        return { grade: '入門級', badgeClass: 'bg-sky-100/80 text-sky-900 border border-sky-700/25', advice: '有明顯階梯或連續爬升，適合已完成新手郊山者訓練心肺與下坡肌力。' };
       }
       if (gradeHint === '進階級') {
-        return {
-          grade: '進階級',
-          badgeClass: 'bg-hojicha-100 text-hojicha-800 border border-hojicha-700/30',
-          advice: '爬升較高或地形／海拔具挑戰性，建議具備穩定完走入門路線經驗再行安排。'
-        };
+        return { grade: '進階級', badgeClass: 'bg-hojicha-100 text-hojicha-800 border border-hojicha-700/30', advice: '爬升較高或地形／海拔具挑戰性，建議具備穩定完走入門路線經驗再行安排。' };
       }
       if (gradeHint === '縱走級') {
-        return {
-          grade: '縱走級',
-          badgeClass: 'bg-persimmon-100 text-persimmon-700 border border-persimmon-700/30',
-          advice: '長距離或高強度連走／縱走路線，需充足體能、完整裝備與行前天氣／撤退評估。'
-        };
+        return { grade: '縱走級', badgeClass: 'bg-persimmon-100 text-persimmon-700 border border-persimmon-700/30', advice: '長距離或高強度連走／縱走路線，需充足體能、完整裝備與行前天氣／撤退評估。' };
       }
-
       const d = Number(distance || 0);
       const e = Number(elevation || 0);
       const alt = Number(peakAlt || 0);
-
       if (category === '縱走' || d >= 13 || e >= 1200 || alt >= 3400) {
-        return {
-          grade: '縱走級',
-          badgeClass: 'bg-persimmon-100 text-persimmon-700 border border-persimmon-700/30',
-          advice: '里程或爬升強度較高，需完整裝備、體能儲備與周全行前風險評估。'
-        };
+        return { grade: '縱走級', badgeClass: 'bg-persimmon-100 text-persimmon-700 border border-persimmon-700/30', advice: '里程或爬升強度較高，需完整裝備、體能儲備與周全行前風險評估。' };
       }
       if (category === '百岳' || category === '中級山' || e >= 650 || d >= 8.5 || alt >= 1800) {
-        return {
-          grade: '進階級',
-          badgeClass: 'bg-hojicha-100 text-hojicha-800 border border-hojicha-700/30',
-          advice: '具一定爬升或山徑起伏，建議具備入門步道完走經驗再挑戰。'
-        };
+        return { grade: '進階級', badgeClass: 'bg-hojicha-100 text-hojicha-800 border border-hojicha-700/30', advice: '具一定爬升或山徑起伏，建議具備入門步道完走經驗再挑戰。' };
       }
       if (d >= 4.5 || e >= 320 || alt >= 900) {
-        return {
-          grade: '入門級',
-          badgeClass: 'bg-sky-100/80 text-sky-900 border border-sky-700/25',
-          advice: '適合新手進階練習，可逐步適應連續爬升與下坡節奏。'
-        };
+        return { grade: '入門級', badgeClass: 'bg-sky-100/80 text-sky-900 border border-sky-700/25', advice: '適合新手進階練習，可逐步適應連續爬升與下坡節奏。' };
       }
-      return {
-        grade: '新手級',
-        badgeClass: 'bg-moss-100 text-moss-900 border border-moss-700/30',
-        advice: '路線相對平緩好走，適合初學者建立規律健行與裝備打包習慣。'
-      };
+      return { grade: '新手級', badgeClass: 'bg-moss-100 text-moss-900 border border-moss-700/30', advice: '路線相對平緩好走，適合初學者建立規律健行與裝備打包習慣。' };
     }
 
-    // ==================== 天氣資訊與「是否建議前往」評估（僅供參考） ====================
+    // ==================== 天氣資訊與「是否建議前往」評估 ====================
     function evaluateGoAdvice(plan) {
       const rain = plan && typeof plan.rainProb === 'number' ? plan.rainProb : 20;
       const weatherText = (plan && plan.weather) || '';
       const cat = (plan && plan.category) || '郊山';
-
       const hasSevereKeyword = /(豪雨|颱風|強風|雷雨|暴風|封山|落石|結冰)/.test(weatherText);
       const hasCautionKeyword = /(起霧|陣雨|風大|濕滑|低溫|午後)/.test(weatherText);
 
       if (hasSevereKeyword || rain >= 70) {
-        return {
-          level: 'red',
-          label: '不建議前往',
-          badgeClass: 'bg-persimmon-100 text-persimmon-700 border-persimmon-700/35',
-          detail: `降雨機率 ${rain}% 或天候條件不佳，建議改期或改走低風險備案。`
-        };
+        return { level: 'red', label: '不建議前往', badgeClass: 'bg-persimmon-100 text-persimmon-700 border-persimmon-700/35', detail: `降雨機率 ${rain}% 或天候條件不佳，建議改期或改走低風險備案。` };
       }
       if (rain >= 40 || hasCautionKeyword || ((cat === '百岳' || cat === '縱走') && rain >= 30)) {
-        return {
-          level: 'yellow',
-          label: '留意調整',
-          badgeClass: 'bg-hojicha-100 text-hojicha-800 border-hojicha-700/35',
-          detail: `降雨機率 ${rain}% 或山區易起霧／起風，建議提早起登、備妥雨具並視狀況調整折返。`
-        };
+        return { level: 'yellow', label: '留意調整', badgeClass: 'bg-hojicha-100 text-hojicha-800 border-hojicha-700/35', detail: `降雨機率 ${rain}% 或山區易起霧／起風，建議提早起登、備妥雨具並視狀況調整折返。` };
       }
-      return {
-        level: 'green',
-        label: '建議前往',
-        badgeClass: 'bg-moss-100 text-moss-900 border-moss-700/35',
-        detail: `降雨機率 ${rain}%、天候相對穩定，可依原定時間軸出發（仍需留意山區微氣候）。`
-      };
+      return { level: 'green', label: '建議前往', badgeClass: 'bg-moss-100 text-moss-900 border-moss-700/35', detail: `降雨機率 ${rain}%、天候相對穩定，可依原定時間軸出發（仍需留意山區微氣候）。` };
     }
 
     // ==================== 台灣小百岳 001～100 標準名錄 ====================
@@ -1498,7 +1474,6 @@
       { id: '100', name: '蛇頭山', alt: 20, county: '澎湖縣', town: '馬公市', lat: 23.5489, lng: 119.5461 }
     ];
 
-    /* 縣市標籤座標與錯開方向（避免全台視角相近縣市重疊） */
     const COUNTY_CENTERS = {
       '基隆市': { lat: 25.20, lng: 121.84, icon: '⚓', color: '#3E5E4C', align: 'right' },
       '台北市': { lat: 25.13, lng: 121.46, icon: '🏙️', color: '#2F483A', align: 'left' },
@@ -1685,10 +1660,7 @@
           let minKm = Infinity;
           for (let i = 0; i < points.length; i++) {
             const d = calcHaversineKm(points[i], { lat: m.lat, lng: m.lng });
-            if (d < minKm) {
-              minKm = d;
-              bestIdx = i;
-            }
+            if (d < minKm) { minKm = d; bestIdx = i; }
           }
           if (minKm <= radiusKm && bestIdx >= 0) {
             xbyMap.set(m.id, { ...m, pointIdx: bestIdx, matchSource: `軌跡距三角點 ${Math.round(minKm * 1000)}m` });
@@ -1701,10 +1673,7 @@
           let minKm = Infinity;
           for (let i = 0; i < points.length; i++) {
             const d = calcHaversineKm(points[i], { lat: b.lat, lng: b.lng });
-            if (d < minKm) {
-              minKm = d;
-              bestIdx = i;
-            }
+            if (d < minKm) { minKm = d; bestIdx = i; }
           }
           if (minKm <= radiusKm && bestIdx >= 0) {
             byMap.set(b.id, { ...b, pointIdx: bestIdx, matchSource: `軌跡距三角點 ${Math.round(minKm * 1000)}m` });
@@ -1712,10 +1681,7 @@
         });
       }
 
-      return {
-        xbyList: Array.from(xbyMap.values()),
-        byList: Array.from(byMap.values())
-      };
+      return { xbyList: Array.from(xbyMap.values()), byList: Array.from(byMap.values()) };
     }
 
     function detectMountainCategory({ name = '', peakAlt = null, distance = null, points = null }) {
@@ -1724,421 +1690,39 @@
       const distNum = distance !== null && distance !== '' && !Number.isNaN(Number(distance)) ? Number(distance) : null;
       const matched = detectPeaksByGpxAndName({ nameStr: n, peakAlt: altNum, points });
 
-      if (n.includes('縱走') || n.includes('連走') || (distNum !== null && distNum >= 12)) {
-        return '縱走';
-      }
-      if ((altNum !== null && altNum >= 3000) || matched.byList.length > 0) {
-        return '百岳';
-      }
-      if (altNum !== null && altNum >= 1500) {
-        return '中級山';
-      }
-      if (matched.xbyList.some(m => m.alt >= 1500)) {
-        return '中級山';
-      }
+      if (n.includes('縱走') || n.includes('連走') || (distNum !== null && distNum >= 12)) return '縱走';
+      if ((altNum !== null && altNum >= 3000) || matched.byList.length > 0) return '百岳';
+      if (altNum !== null && altNum >= 1500) return '中級山';
+      if (matched.xbyList.some(m => m.alt >= 1500)) return '中級山';
       return '郊山';
     }
 
-    // ==================== 24 條推薦路線模板（新手／入門／進階／縱走分級） ====================
+    // ==================== 24 條推薦路線模板 ====================
     const ROUTE_TEMPLATES = [
-      {
-        key: 'jiantan',
-        title: '劍潭山親山步道（新手級 • 郊山）',
-        category: '郊山',
-        grade: '新手級',
-        durationEst: '約 2 小時 • 3.2 km • 爬升 140m',
-        transport: '捷運劍潭站 1 號出口步行約 5 分鐘至登山口',
-        rainProb: 20,
-        tempWind: '18–23°C • 微風',
-        weather: '老地方觀景台視野開闊，適合剛開始培養規律健行的新手',
-        timeline: [
-          { time: '08:00', title: '劍潭山登山口起登', note: '暖身出發，沿林蔭石階上行', done: false },
-          { time: '08:45', title: '老地方觀景台', note: '眺望松山機場與基隆河景', done: false },
-          { time: '09:50', title: '返抵登山口', note: '完成新手健行訓練', done: false }
-        ]
-      },
-      {
-        key: 'nangang',
-        title: '南港山親山步道＋九五峰（新手級 • 郊山）',
-        category: '郊山',
-        grade: '新手級',
-        durationEst: '約 2.5 小時 • 4.0 km • 爬升 260m',
-        transport: '捷運後山埤站或象山站步行前往',
-        rainProb: 25,
-        tempWind: '17–22°C • 微風',
-        weather: '路線明確補給方便，可依體力彈性選擇九五峰或原路折返',
-        timeline: [
-          { time: '08:00', title: '登山口起登', note: '調整呼吸穩步前行', done: false },
-          { time: '09:15', title: '南港山九五峰 (375m)', note: '展望台北101與群山', done: false },
-          { time: '10:30', title: '下山賦歸', note: '補充水分與伸展', done: false }
-        ]
-      },
-      {
-        key: 'guanyin',
-        title: '觀音山硬漢嶺步道（新手級 • 小百岳 #005）',
-        category: '郊山',
-        grade: '新手級',
-        durationEst: '約 2.5 小時 • 4.2 km • 爬升 390m',
-        transport: '蘆洲站搭橘20公車至凌雲禪寺',
-        rainProb: 20,
-        tempWind: '17–21°C • 微風',
-        weather: '全線石階好走，適合新手建立連續爬升與下坡經驗',
-        timeline: [
-          { time: '08:00', title: '凌雲禪寺登山口起登', note: '穩步上階不求快', done: false },
-          { time: '09:15', title: '登頂硬漢嶺 (616m)', note: '俯瞰淡水河口與台北盆地', done: false },
-          { time: '10:30', title: '返抵登山口', note: '順利完登', done: false }
-        ]
-      },
-      {
-        key: 'shibajian',
-        title: '新竹十八尖山散步環線（新手級 • 小百岳 #026）',
-        category: '郊山',
-        grade: '新手級',
-        durationEst: '約 2 小時 • 3.8 km • 爬升 110m',
-        transport: '新竹市區搭公車或步行至博愛街入口',
-        rainProb: 15,
-        tempWind: '19–24°C • 舒適',
-        weather: '柏油與木棧道平緩好走，適合輕鬆走走與日常活動',
-        timeline: [
-          { time: '08:30', title: '博愛街入口起登', note: '輕鬆散步暖身', done: false },
-          { time: '09:20', title: '幸福亭＆十八尖山高點', note: '休息喝水', done: false },
-          { time: '10:30', title: '返回入口', note: '輕鬆完成', done: false }
-        ]
-      },
-      {
-        key: 'shoushan',
-        title: '壽山北峰觀景線（新手級 • 小百岳 #077）',
-        category: '郊山',
-        grade: '新手級',
-        durationEst: '約 2.5 小時 • 4.5 km • 爬升 220m',
-        transport: '高雄鼓山元亨寺或龍泉寺登山口',
-        rainProb: 15,
-        tempWind: '21–26°C • 海風',
-        weather: '珊瑚礁林徑注意防蚊與防曬，留意獼猴互動距離',
-        timeline: [
-          { time: '07:30', title: '龍泉寺登山口起登', note: '走入珊瑚礁林道', done: false },
-          { time: '08:45', title: '北峰觀景平台', note: '眺望高雄港與市區', done: false },
-          { time: '10:00', title: '返抵登山口', note: '補充水分', done: false }
-        ]
-      },
-      {
-        key: 'maolan',
-        title: '貓囒山步道（新手級 • 小百岳 #049）',
-        category: '郊山',
-        grade: '新手級',
-        durationEst: '約 2 小時 • 4.6 km • 爬升 250m',
-        transport: '日月潭水社中興停車場步行至明潭國中旁步道口',
-        rainProb: 25,
-        tempWind: '17–22°C • 微風',
-        weather: '茶園與錫蘭杉林相優美，適合清晨或午後輕鬆走',
-        timeline: [
-          { time: '08:00', title: '貓囒山步道口起登', note: '沿茶園緩坡上行', done: false },
-          { time: '09:00', title: '貓囒山氣象站與觀景台', note: '俯瞰日月潭湖光山色', done: false },
-          { time: '10:00', title: '返抵步道口', note: '行程輕鬆愜意', done: false }
-        ]
-      },
-      {
-        key: 'qixing',
-        title: '七星山主東峰連走（入門級 • 小百岳 #002）',
-        category: '郊山',
-        grade: '入門級',
-        durationEst: '約 3.5 小時 • 4.8 km • 爬升 520m',
-        transport: '劍潭站搭小15公車至小油坑服務站',
-        rainProb: 35,
-        tempWind: '13–17°C • 稜線陣風5級',
-        weather: '山頂風大易起霧，適合入門訓練連續石階爬升與下坡',
-        timeline: [
-          { time: '07:30', title: '小油坑登山口起登', note: '熱身出發，開啟離線軌跡', done: false },
-          { time: '09:00', title: '登頂七星山主峰 (1,120m)', note: '台北市最高峰拍照休息', done: false },
-          { time: '09:40', title: '七星山東峰 (1,107m)', note: '沿石階往冷水坑下行', done: false },
-          { time: '11:00', title: '返抵冷水坑登山口', note: '泡足湯放鬆後搭公車', done: false }
-        ]
-      },
-      {
-        key: 'teapot',
-        title: '無耳茶壺山＋半平山連走（入門級 • 郊山）',
-        category: '郊山',
-        grade: '入門級',
-        durationEst: '約 4 小時 • 5.5 km • 爬升 580m',
-        transport: '瑞芳站轉乘公車至勸濟堂停車場',
-        rainProb: 35,
-        tempWind: '15–19°C • 稜線風大',
-        weather: '含部分攀爬與稜線展望，適合入門建立手腳協調與膽量',
-        timeline: [
-          { time: '07:30', title: '勸濟堂登山口起登', note: '欣賞陰陽海景觀', done: false },
-          { time: '09:00', title: '無耳茶壺山 (599m)', note: '鑽岩洞攀繩往半平山', done: false },
-          { time: '10:00', title: '半平山 (713m)', note: '360度山海大景展望', done: false },
-          { time: '11:30', title: '返抵勸濟堂', note: '順遊祈堂老街', done: false }
-        ]
-      },
-      {
-        key: 'matcha',
-        title: '聖母山莊步道（入門級 • 小百岳 #083）',
-        category: '郊山',
-        grade: '入門級',
-        durationEst: '約 5 小時 • 11.0 km • 爬升 780m',
-        transport: '礁溪轉運站搭台灣好行至五峰旗風景區',
-        rainProb: 40,
-        tempWind: '14–18°C • 午後易起霧',
-        weather: '總里程較長且後段階梯陡，建議早起避開午後雲霧',
-        timeline: [
-          { time: '07:00', title: '五峰旗停車場起登', note: '前段 4km 產業道路緩上', done: false },
-          { time: '08:30', title: '通天橋登山口', note: '補充水分，開始陡上階梯', done: false },
-          { time: '09:50', title: '聖母山莊觀景平台', note: '欣賞翠綠稜線與三角崙山', done: false },
-          { time: '12:00', title: '返抵五峰旗', note: '礁溪泡溫泉放鬆', done: false }
-        ]
-      },
-      {
-        key: 'dadong_chiayi',
-        title: '大凍山步道（入門級 • 小百岳 #060）',
-        category: '郊山',
-        grade: '入門級',
-        durationEst: '約 3.5 小時 • 5.8 km • 爬升 560m',
-        transport: '嘉義縣阿里山公路轉 169 線至頂湖登山口',
-        rainProb: 30,
-        tempWind: '12–16°C • 山區涼爽',
-        weather: '林相豐富展望佳，適合練習中低海拔連續爬升',
-        timeline: [
-          { time: '07:30', title: '頂湖登山口起登', note: '沿步道穩步上行', done: false },
-          { time: '09:15', title: '登頂大凍山 (1,976m)', note: '展望群山與雲海', done: false },
-          { time: '11:00', title: '返抵登山口', note: '下山注意膝蓋緩衝', done: false }
-        ]
-      },
-      {
-        key: 'manabang',
-        title: '馬那邦山步道（入門級 • 小百岳 #037）',
-        category: '郊山',
-        grade: '入門級',
-        durationEst: '約 4 小時 • 4.2 km • 爬升 600m',
-        transport: '苗栗泰安天然湖或上島登山口',
-        rainProb: 30,
-        tempWind: '14–19°C • 森林微風',
-        weather: '部分石階與岩稜路段，展望聖稜線視野極佳',
-        timeline: [
-          { time: '07:30', title: '登山口起登', note: '林蔭步道暖身', done: false },
-          { time: '09:20', title: '登頂馬那邦山 (1,407m)', note: '眺望雪山與大安溪谷', done: false },
-          { time: '11:30', title: '返抵登山口', note: '平安下山', done: false }
-        ]
-      },
-      {
-        key: 'toukeshan',
-        title: '大坑四號＋三號步道環線（入門級 • 小百岳 #041）',
-        category: '郊山',
-        grade: '入門級',
-        durationEst: '約 3.5 小時 • 5.2 km • 爬升 520m',
-        transport: '台中大坑圓環轉乘公車至中正露營區',
-        rainProb: 20,
-        tempWind: '18–23°C • 微風',
-        weather: '枕木階梯多，適合訓練腿部肌力與節奏控制',
-        timeline: [
-          { time: '07:30', title: '中正露營區起登', note: '走四號枕木步道上行', done: false },
-          { time: '09:10', title: '頭嵙山三角點 (859m)', note: '補充水分與補給', done: false },
-          { time: '11:00', title: '經三號步道下山', note: '注意枕木間距', done: false }
-        ]
-      },
-      {
-        key: 'jiali',
-        title: '加里山單攻（進階級 • 中級山／小百岳 #034）',
-        category: '中級山',
-        grade: '進階級',
-        durationEst: '約 7 小時 • 8.6 km • 爬升 980m',
-        transport: '自行開車至苗栗南庄鹿場登山口',
-        rainProb: 30,
-        tempWind: '10–15°C • 林間濕氣重',
-        weather: '樹根與陡上攀繩路段多，建議具備入門路線經驗再挑戰',
-        timeline: [
-          { time: '07:00', title: '鹿場登山口起登', note: '穿越柳杉林與舊台車鐵軌', done: false },
-          { time: '09:15', title: '避難小屋休息', note: '補充行動糧與鹽糖', done: false },
-          { time: '10:30', title: '登頂加里山 (2,220m)', note: '一等三角點遠眺聖稜線', done: false },
-          { time: '14:00', title: '返抵鹿場登山口', note: '平安下山', done: false }
-        ]
-      },
-      {
-        key: 'yuanzui',
-        title: '鳶嘴山＋稍來山連走（進階級 • 中級山／#039）',
-        category: '中級山',
-        grade: '進階級',
-        durationEst: '約 6.5 小時 • 6.8 km • 爬升 920m',
-        transport: '自行開車至大雪山林道 27K 登山口',
-        rainProb: 25,
-        tempWind: '11–16°C • 稜線風勢',
-        weather: '鳶嘴岩稜暴露感高，需手腳並用並注意天候乾燥再行',
-        timeline: [
-          { time: '07:00', title: '27K 登山口起登', note: '暖身陡上往岩稜區', done: false },
-          { time: '08:45', title: '鳶嘴山 (2,180m)', note: '岩稜攀爬段專心踩穩', done: false },
-          { time: '11:15', title: '稍來山瞭望台 (2,307m)', note: '休息補充能量', done: false },
-          { time: '13:30', title: '出 35K 收費站', note: '搭接駁返回 27K', done: false }
-        ]
-      },
-      {
-        key: 'shuishe',
-        title: '水社大山步道（進階級 • 中級山／#052）',
-        category: '中級山',
-        grade: '進階級',
-        durationEst: '約 7.5 小時 • 11.2 km • 爬升 1,340m',
-        transport: '自行開車至伊達邵組合屋登山口',
-        rainProb: 35,
-        tempWind: '11–16°C • 山徑陡升',
-        weather: '爬升逾 1,300m，建議攜帶頭燈、登山杖與充足飲水',
-        timeline: [
-          { time: '06:30', title: '伊達邵登山口起登', note: '竹林階梯穩步推進', done: false },
-          { time: '09:00', title: '卜吉山觀景台', note: '俯瞰日月潭小休', done: false },
-          { time: '10:45', title: '登頂水社大山 (2,059m)', note: '午餐休息', done: false },
-          { time: '14:00', title: '返抵伊達邵登山口', note: '平安下山', done: false }
-        ]
-      },
-      {
-        key: 'hehuan_north',
-        title: '合歡山北峰單日（進階級 • 百岳 #034）',
-        category: '百岳',
-        grade: '進階級',
-        durationEst: '約 4.5 小時 • 4.6 km • 爬升 460m',
-        transport: '自行開車至台14甲線小風口停車場',
-        rainProb: 30,
-        tempWind: '5–11°C • 高山陣風',
-        weather: '海拔逾 3,400m，注意高山適應、保暖衣物與防曬',
-        timeline: [
-          { time: '07:30', title: '小風口登山口起登', note: '放慢呼吸適應高海拔', done: false },
-          { time: '08:40', title: '反射板地標', note: '拍照休息並補充溫水', done: false },
-          { time: '09:45', title: '登頂合歡山北峰 (3,422m)', note: '合歡群峰最高峰展望', done: false },
-          { time: '12:00', title: '返抵小風口停車場', note: '順利完登', done: false }
-        ]
-      },
-      {
-        key: 'hehuan_east',
-        title: '合歡山東峰單日（進階級 • 百岳 #035）',
-        category: '百岳',
-        grade: '進階級',
-        durationEst: '約 3.5 小時 • 2.8 km • 爬升 420m',
-        transport: '合歡山莊 / 松雪樓旁登山口',
-        rainProb: 30,
-        tempWind: '6–12°C • 高山微風',
-        weather: '前段木棧階梯較陡，適合體驗三千公尺高山氣壓與展望',
-        timeline: [
-          { time: '08:00', title: '合歡東峰登山口起登', note: '穩步爬升木棧道', done: false },
-          { time: '09:30', title: '登頂合歡山東峰 (3,421m)', note: '欣賞奇萊與合歡群峰', done: false },
-          { time: '11:30', title: '返抵登山口', note: '補充熱飲', done: false }
-        ]
-      },
-      {
-        key: 'yushan_front',
-        title: '玉山前峰單攻（進階級 • 百岳 #082）',
-        category: '百岳',
-        grade: '進階級',
-        durationEst: '約 6 小時 • 7.0 km • 爬升 720m',
-        transport: '上東埔搭接駁車至塔塔加登山口',
-        rainProb: 25,
-        tempWind: '6–12°C • 高山冷涼',
-        weather: '最後 800m 石瀑陡升需手腳並用，務必留意入園規定',
-        timeline: [
-          { time: '06:30', title: '塔塔加登山口起登', note: '經孟祿亭緩步上行', done: false },
-          { time: '08:00', title: '玉山前峰登山口 (2.7K)', note: '輕裝準備攻頂石瀑區', done: false },
-          { time: '09:15', title: '登頂玉山前峰 (3,239m)', note: '近距離仰望玉山群峰', done: false },
-          { time: '12:30', title: '返抵塔塔加登山口', note: '搭接駁車回上東埔', done: false }
-        ]
-      },
-      {
-        key: 'yangming_east_west',
-        title: '陽明山東西大縱走（縱走級 • 經典連走）',
-        category: '縱走',
-        grade: '縱走級',
-        durationEst: '約 10 小時 • 24.0 km • 爬升 1,550m',
-        transport: '風櫃嘴起登 → 清天宮搭小6公車下山',
-        rainProb: 35,
-        tempWind: '13–18°C • 山區多變',
-        weather: '長距離連走多座山頭，務必攜帶頭燈、充足飲水與行動糧',
-        timeline: [
-          { time: '06:00', title: '風櫃嘴登山口起登', note: '依序經過頂山、石梯嶺', done: false },
-          { time: '09:30', title: '冷水坑補給休息', note: '補充飲水與午餐', done: false },
-          { time: '12:30', title: '大屯山主峰／南峰／西峰', note: '拉繩路段留意體力分配', done: false },
-          { time: '16:00', title: '面天山／向天山 → 清天宮', note: '完成陽明山東西大縱走', done: false }
-        ]
-      },
-      {
-        key: 'caoling_taoyuan',
-        title: '草嶺古道＋桃源谷大縱走（縱走級 • 經典縱走）',
-        category: '縱走',
-        grade: '縱走級',
-        durationEst: '約 6.5 小時 • 13.5 km • 爬升 880m',
-        transport: '貢寮車站起登 → 大溪車站搭火車返程',
-        rainProb: 35,
-        tempWind: '15–20°C • 稜線強風',
-        weather: '稜線草原無遮蔽，留意風勢與火車班次時間',
-        timeline: [
-          { time: '07:30', title: '貢寮車站出發', note: '經草嶺古道往埡口', done: false },
-          { time: '09:30', title: '埡口涼亭＆虎字碑', note: '休息補充水分', done: false },
-          { time: '11:30', title: '桃源谷大草原＆灣坑頭山', note: '俯瞰太平洋與龜山島', done: false },
-          { time: '14:00', title: '下抵大溪車站', note: '搭區間車賦歸', done: false }
-        ]
-      },
-      {
-        key: 'xueshan_main_east',
-        title: '雪山東峰＋雪山主峰縱走（縱走級 • 經典百岳）',
-        category: '縱走',
-        grade: '縱走級',
-        durationEst: '約 12 小時 • 21.8 km • 爬升 1,760m',
-        transport: '武陵農場登山口起登（需入園與山屋/單攻規劃）',
-        rainProb: 25,
-        tempWind: '2–8°C • 高山低溫',
-        weather: '高海拔長距離縱走，需嚴格評估體能、保暖與天黑前下撤時間',
-        timeline: [
-          { time: '04:00', title: '雪山登山口起登', note: '開啟頭燈上行哭坡前段', done: false },
-          { time: '07:30', title: '雪山東峰 (3,201m)', note: '展望中央山脈北段', done: false },
-          { time: '10:30', title: '登頂雪山主峰 (3,886m)', note: '全台第二高峰午餐休息', done: false },
-          { time: '16:30', title: '返抵雪山登山口', note: '平安完成縱走', done: false }
-        ]
-      },
-      {
-        key: 'hehuan_peaks',
-        title: '合歡群峰連走（縱走級 • 多峰串聯）',
-        category: '縱走',
-        grade: '縱走級',
-        durationEst: '約 9 小時 • 14.5 km • 爬升 1,250m',
-        transport: '合歡山區接駁或自行分段接應',
-        rainProb: 30,
-        tempWind: '4–10°C • 高山風大',
-        weather: '多座三千公尺山頭串聯，注意高山低溫、防曬與水分補充',
-        timeline: [
-          { time: '06:00', title: '起登第一座山峰', note: '掌握節奏保留體力', done: false },
-          { time: '09:30', title: '中段山峰串聯', note: '補充行動糧與電解質', done: false },
-          { time: '12:30', title: '高點展望休息', note: '留意午後雲霧變化', done: false },
-          { time: '15:00', title: '完成連走下撤', note: '安全回到接駁點', done: false }
-        ]
-      },
-      {
-        key: 'qilai_nanhua',
-        title: '奇萊南峰＋南華山縱走（縱走級 • 經典百岳）',
-        category: '縱走',
-        grade: '縱走級',
-        durationEst: '約 11 小時 • 26.0 km • 爬升 1,280m',
-        transport: '屯原登山口（依林保署公告與接駁狀況調整）',
-        rainProb: 30,
-        tempWind: '4–11°C • 草原稜線',
-        weather: '開闊高山草原稜線風大，需留意路況公告與長距離體力',
-        timeline: [
-          { time: '05:00', title: '登山口起登', note: '沿緩坡步道推進', done: false },
-          { time: '08:30', title: '天池山莊附近補給', note: '調整裝備與飲水', done: false },
-          { time: '10:30', title: '奇萊南峰 (3,358m)＆南華山', note: '草原稜線展望', done: false },
-          { time: '16:00', title: '返抵登山口', note: '完成經典縱走', done: false }
-        ]
-      },
-      {
-        key: 'beidawu_traverse',
-        title: '北大武山縱走路線（縱走級 • 南台霸主）',
-        category: '縱走',
-        grade: '縱走級',
-        durationEst: '約 13 小時 • 23.0 km • 爬升 1,680m',
-        transport: '屏東泰武新登山口起登',
-        rainProb: 30,
-        tempWind: '5–12°C • 稜線多風',
-        weather: '里程與爬升皆具挑戰性，需完善規劃行程、留守人與裝備',
-        timeline: [
-          { time: '04:30', title: '新登山口起登', note: '頭燈前行注意路況', done: false },
-          { time: '07:30', title: '舊登山口 / 檜谷山莊方向', note: '補充能量', done: false },
-          { time: '10:30', title: '北大武山 (3,092m)', note: '俯瞰南台灣山海', done: false },
-          { time: '17:00', title: '返抵登山口', note: '平安完登', done: false }
-        ]
-      }
+      { key: 'jiantan', title: '劍潭山親山步道（新手級 • 郊山）', category: '郊山', grade: '新手級', durationEst: '約 2 小時 • 3.2 km • 爬升 140m', transport: '捷運劍潭站 1 號出口步行約 5 分鐘至登山口', rainProb: 20, tempWind: '18–23°C • 微風', weather: '老地方觀景台視野開闊，適合剛開始培養規律健行的新手', timeline: [{ day: 1, time: '08:00', title: '劍潭山登山口起登', note: '暖身出發，沿林蔭石階上行', done: false }, { day: 1, time: '08:45', title: '老地方觀景台', note: '眺望松山機場與基隆河景', done: false }, { day: 1, time: '09:50', title: '返抵登山口', note: '完成新手健行訓練', done: false }] },
+      { key: 'nangang', title: '南港山親山步道＋九五峰（新手級 • 郊山）', category: '郊山', grade: '新手級', durationEst: '約 2.5 小時 • 4.0 km • 爬升 260m', transport: '捷運後山埤站或象山站步行前往', rainProb: 25, tempWind: '17–22°C • 微風', weather: '路線明確補給方便，可依體力彈性選擇九五峰或原路折返', timeline: [{ day: 1, time: '08:00', title: '登山口起登', note: '調整呼吸穩步前行', done: false }, { day: 1, time: '09:15', title: '南港山九五峰 (375m)', note: '展望台北101與群山', done: false }, { day: 1, time: '10:30', title: '下山賦歸', note: '補充水分與伸展', done: false }] },
+      { key: 'guanyin', title: '觀音山硬漢嶺步道（新手級 • 小百岳 #005）', category: '郊山', grade: '新手級', durationEst: '約 2.5 小時 • 4.2 km • 爬升 390m', transport: '蘆洲站搭橘20公車至凌雲禪寺', rainProb: 20, tempWind: '17–21°C • 微風', weather: '全線石階好走，適合新手建立連續爬升與下坡經驗', timeline: [{ day: 1, time: '08:00', title: '凌雲禪寺登山口起登', note: '穩步上階不求快', done: false }, { day: 1, time: '09:15', title: '登頂硬漢嶺 (616m)', note: '俯瞰淡水河口與台北盆地', done: false }, { day: 1, time: '10:30', title: '返抵登山口', note: '順利完登', done: false }] },
+      { key: 'shibajian', title: '新竹十八尖山散步環線（新手級 • 小百岳 #026）', category: '郊山', grade: '新手級', durationEst: '約 2 小時 • 3.8 km • 爬升 110m', transport: '新竹市區搭公車或步行至博愛街入口', rainProb: 15, tempWind: '19–24°C • 舒適', weather: '柏油與木棧道平緩好走，適合輕鬆走走與日常活動', timeline: [{ day: 1, time: '08:30', title: '博愛街入口起登', note: '輕鬆散步暖身', done: false }, { day: 1, time: '09:20', title: '幸福亭＆十八尖山高點', note: '休息喝水', done: false }, { day: 1, time: '10:30', title: '返回入口', note: '輕鬆完成', done: false }] },
+      { key: 'shoushan', title: '壽山北峰觀景線（新手級 • 小百岳 #077）', category: '郊山', grade: '新手級', durationEst: '約 2.5 小時 • 4.5 km • 爬升 220m', transport: '高雄鼓山元亨寺或龍泉寺登山口', rainProb: 15, tempWind: '21–26°C • 海風', weather: '珊瑚礁林徑注意防蚊與防曬，留意獼猴互動距離', timeline: [{ day: 1, time: '07:30', title: '龍泉寺登山口起登', note: '走入珊瑚礁林道', done: false }, { day: 1, time: '08:45', title: '北峰觀景平台', note: '眺望高雄港與市區', done: false }, { day: 1, time: '10:00', title: '返抵登山口', note: '補充水分', done: false }] },
+      { key: 'maolan', title: '貓囒山步道（新手級 • 小百岳 #049）', category: '郊山', grade: '新手級', durationEst: '約 2 小時 • 4.6 km • 爬升 250m', transport: '日月潭水社中興停車場步行至明潭國中旁步道口', rainProb: 25, tempWind: '17–22°C • 微風', weather: '茶園與錫蘭杉林相優美，適合清晨或午後輕鬆走', timeline: [{ day: 1, time: '08:00', title: '貓囒山步道口起登', note: '沿茶園緩坡上行', done: false }, { day: 1, time: '09:00', title: '貓囒山氣象站與觀景台', note: '俯瞰日月潭湖光山色', done: false }, { day: 1, time: '10:00', title: '返抵步道口', note: '行程輕鬆愜意', done: false }] },
+      { key: 'qixing', title: '七星山主東峰連走（入門級 • 小百岳 #002）', category: '郊山', grade: '入門級', durationEst: '約 3.5 小時 • 4.8 km • 爬升 520m', transport: '劍潭站搭小15公車至小油坑服務站', rainProb: 35, tempWind: '13–17°C • 稜線陣風5級', weather: '山頂風大易起霧，適合入門訓練連續石階爬升與下坡', timeline: [{ day: 1, time: '07:30', title: '小油坑登山口起登', note: '熱身出發，開啟離線軌跡', done: false }, { day: 1, time: '09:00', title: '登頂七星山主峰 (1,120m)', note: '台北市最高峰拍照休息', done: false }, { day: 1, time: '09:40', title: '七星山東峰 (1,107m)', note: '沿石階往冷水坑下行', done: false }, { day: 1, time: '11:00', title: '返抵冷水坑登山口', note: '泡足湯放鬆後搭公車', done: false }] },
+      { key: 'teapot', title: '無耳茶壺山＋半平山連走（入門級 • 郊山）', category: '郊山', grade: '入門級', durationEst: '約 4 小時 • 5.5 km • 爬升 580m', transport: '瑞芳站轉乘公車至勸濟堂停車場', rainProb: 35, tempWind: '15–19°C • 稜線風大', weather: '含部分攀爬與稜線展望，適合入門建立手腳協調與膽量', timeline: [{ day: 1, time: '07:30', title: '勸濟堂登山口起登', note: '欣賞陰陽海景觀', done: false }, { day: 1, time: '09:00', title: '無耳茶壺山 (599m)', note: '鑽岩洞攀繩往半平山', done: false }, { day: 1, time: '10:00', title: '半平山 (713m)', note: '360度山海大景展望', done: false }, { day: 1, time: '11:30', title: '返抵勸濟堂', note: '順遊祈堂老街', done: false }] },
+      { key: 'matcha', title: '聖母山莊步道（入門級 • 小百岳 #083）', category: '郊山', grade: '入門級', durationEst: '約 5 小時 • 11.0 km • 爬升 780m', transport: '礁溪轉運站搭台灣好行至五峰旗風景區', rainProb: 40, tempWind: '14–18°C • 午後易起霧', weather: '總里程較長且後段階梯陡，建議早起避開午後雲霧', timeline: [{ day: 1, time: '07:00', title: '五峰旗停車場起登', note: '前段 4km 產業道路緩上', done: false }, { day: 1, time: '08:30', title: '通天橋登山口', note: '補充水分，開始陡上階梯', done: false }, { day: 1, time: '09:50', title: '聖母山莊觀景平台', note: '欣賞翠綠稜線與三角崙山', done: false }, { day: 1, time: '12:00', title: '返抵五峰旗', note: '礁溪泡溫泉放鬆', done: false }] },
+      { key: 'dadong_chiayi', title: '大凍山步道（入門級 • 小百岳 #060）', category: '郊山', grade: '入門級', durationEst: '約 3.5 小時 • 5.8 km • 爬升 560m', transport: '嘉義縣阿里山公路轉 169 線至頂湖登山口', rainProb: 30, tempWind: '12–16°C • 山區涼爽', weather: '林相豐富展望佳，適合練習中低海拔連續爬升', timeline: [{ day: 1, time: '07:30', title: '頂湖登山口起登', note: '沿步道穩步上行', done: false }, { day: 1, time: '09:15', title: '登頂大凍山 (1,976m)', note: '展望群山與雲海', done: false }, { day: 1, time: '11:00', title: '返抵登山口', note: '下山注意膝蓋緩衝', done: false }] },
+      { key: 'manabang', title: '馬那邦山步道（入門級 • 小百岳 #037）', category: '郊山', grade: '入門級', durationEst: '約 4 小時 • 4.2 km • 爬升 600m', transport: '苗栗泰安天然湖或上島登山口', rainProb: 30, tempWind: '14–19°C • 森林微風', weather: '部分石階與岩稜路段，展望聖稜線視野極佳', timeline: [{ day: 1, time: '07:30', title: '登山口起登', note: '林蔭步道暖身', done: false }, { day: 1, time: '09:20', title: '登頂馬那邦山 (1,407m)', note: '眺望雪山與大安溪谷', done: false }, { day: 1, time: '11:30', title: '返抵登山口', note: '平安下山', done: false }] },
+      { key: 'toukeshan', title: '大坑四號＋三號步道環線（入門級 • 小百岳 #041）', category: '郊山', grade: '入門級', durationEst: '約 3.5 小時 • 5.2 km • 爬升 520m', transport: '台中大坑圓環轉乘公車至中正露營區', rainProb: 20, tempWind: '18–23°C • 微風', weather: '枕木階梯多，適合訓練腿部肌力與節奏控制', timeline: [{ day: 1, time: '07:30', title: '中正露營區起登', note: '走四號枕木步道上行', done: false }, { day: 1, time: '09:10', title: '頭嵙山三角點 (859m)', note: '補充水分與補給', done: false }, { day: 1, time: '11:00', title: '經三號步道下山', note: '注意枕木間距', done: false }] },
+      { key: 'jiali', title: '加里山單攻（進階級 • 中級山／小百岳 #034）', category: '中級山', grade: '進階級', durationEst: '約 7 小時 • 8.6 km • 爬升 980m', transport: '自行開車至苗栗南庄鹿場登山口', rainProb: 30, tempWind: '10–15°C • 林間濕氣重', weather: '樹根與陡上攀繩路段多，建議具備入門路線經驗再挑戰', timeline: [{ day: 1, time: '07:00', title: '鹿場登山口起登', note: '穿越柳杉林與舊台車鐵軌', done: false }, { day: 1, time: '09:15', title: '避難小屋休息', note: '補充行動糧與鹽糖', done: false }, { day: 1, time: '10:30', title: '登頂加里山 (2,220m)', note: '一等三角點遠眺聖稜線', done: false }, { day: 1, time: '14:00', title: '返抵鹿場登山口', note: '平安下山', done: false }] },
+      { key: 'yuanzui', title: '鳶嘴山＋稍來山連走（進階級 • 中級山／#039）', category: '中級山', grade: '進階級', durationEst: '約 6.5 小時 • 6.8 km • 爬升 920m', transport: '自行開車至大雪山林道 27K 登山口', rainProb: 25, tempWind: '11–16°C • 稜線風勢', weather: '鳶嘴岩稜暴露感高，需手腳並用並注意天候乾燥再行', timeline: [{ day: 1, time: '07:00', title: '27K 登山口起登', note: '暖身陡上往岩稜區', done: false }, { day: 1, time: '08:45', title: '鳶嘴山 (2,180m)', note: '岩稜攀爬段專心踩穩', done: false }, { day: 1, time: '11:15', title: '稍來山瞭望台 (2,307m)', note: '休息補充能量', done: false }, { day: 1, time: '13:30', title: '出 35K 收費站', note: '搭接駁返回 27K', done: false }] },
+      { key: 'shuishe', title: '水社大山步道（進階級 • 中級山／#052）', category: '中級山', grade: '進階級', durationEst: '約 7.5 小時 • 11.2 km • 爬升 1,340m', transport: '自行開車至伊達邵組合屋登山口', rainProb: 35, tempWind: '11–16°C • 山徑陡升', weather: '爬升逾 1,300m，建議攜帶頭燈、登山杖與充足飲水', timeline: [{ day: 1, time: '06:30', title: '伊達邵登山口起登', note: '竹林階梯穩步推進', done: false }, { day: 1, time: '09:00', title: '卜吉山觀景台', note: '俯瞰日月潭小休', done: false }, { day: 1, time: '10:45', title: '登頂水社大山 (2,059m)', note: '午餐休息', done: false }, { day: 1, time: '14:00', title: '返抵伊達邵登山口', note: '平安下山', done: false }] },
+      { key: 'hehuan_north', title: '合歡山北峰單日（進階級 • 百岳 #034）', category: '百岳', grade: '進階級', durationEst: '約 4.5 小時 • 4.6 km • 爬升 460m', transport: '自行開車至台14甲線小風口停車場', rainProb: 30, tempWind: '5–11°C • 高山陣風', weather: '海拔逾 3,400m，注意高山適應、保暖衣物與防曬', timeline: [{ day: 1, time: '07:30', title: '小風口登山口起登', note: '放慢呼吸適應高海拔', done: false }, { day: 1, time: '08:40', title: '反射板地標', note: '拍照休息並補充溫水', done: false }, { day: 1, time: '09:45', title: '登頂合歡山北峰 (3,422m)', note: '合歡群峰最高峰展望', done: false }, { day: 1, time: '12:00', title: '返抵小風口停車場', note: '順利完登', done: false }] },
+      { key: 'hehuan_east', title: '合歡山東峰單日（進階級 • 百岳 #035）', category: '百岳', grade: '進階級', durationEst: '約 3.5 小時 • 2.8 km • 爬升 420m', transport: '合歡山莊 / 松雪樓旁登山口', rainProb: 30, tempWind: '6–12°C • 高山微風', weather: '前段木棧階梯較陡，適合體驗三千公尺高山氣壓與展望', timeline: [{ day: 1, time: '08:00', title: '合歡東峰登山口起登', note: '穩步爬升木棧道', done: false }, { day: 1, time: '09:30', title: '登頂合歡山東峰 (3,421m)', note: '欣賞奇萊與合歡群峰', done: false }, { day: 1, time: '11:30', title: '返抵登山口', note: '補充熱飲', done: false }] },
+      { key: 'yushan_front', title: '玉山前峰單攻（進階級 • 百岳 #082）', category: '百岳', grade: '進階級', durationEst: '約 6 小時 • 7.0 km • 爬升 720m', transport: '上東埔搭接駁車至塔塔加登山口', rainProb: 25, tempWind: '6–12°C • 高山冷涼', weather: '最後 800m 石瀑陡升需手腳並用，務必留意入園規定', timeline: [{ day: 1, time: '06:30', title: '塔塔加登山口起登', note: '經孟祿亭緩步上行', done: false }, { day: 1, time: '08:00', title: '玉山前峰登山口 (2.7K)', note: '輕裝準備攻頂石瀑區', done: false }, { day: 1, time: '09:15', title: '登頂玉山前峰 (3,239m)', note: '近距離仰望玉山群峰', done: false }, { day: 1, time: '12:30', title: '返抵塔塔加登山口', note: '搭接駁車回上東埔', done: false }] },
+      { key: 'yangming_east_west', title: '陽明山東西大縱走（縱走級 • 經典連走）', category: '縱走', grade: '縱走級', durationEst: '約 10 小時 • 24.0 km • 爬升 1,550m', transport: '風櫃嘴起登 → 清天宮搭小6公車下山', rainProb: 35, tempWind: '13–18°C • 山區多變', weather: '長距離連走多座山頭，務必攜帶頭燈、充足飲水與行動糧', timeline: [{ day: 1, time: '06:00', title: '風櫃嘴登山口起登', note: '依序經過頂山、石梯嶺', done: false }, { day: 1, time: '09:30', title: '冷水坑補給休息', note: '補充飲水與午餐', done: false }, { day: 1, time: '12:30', title: '大屯山主峰／南峰／西峰', note: '拉繩路段留意體力分配', done: false }, { day: 1, time: '16:00', title: '面天山／向天山 → 清天宮', note: '完成陽明山東西大縱走', done: false }] },
+      { key: 'caoling_taoyuan', title: '草嶺古道＋桃源谷大縱走（縱走級 • 經典縱走）', category: '縱走', grade: '縱走級', durationEst: '約 6.5 小時 • 13.5 km • 爬升 880m', transport: '貢寮車站起登 → 大溪車站搭火車返程', rainProb: 35, tempWind: '15–20°C • 稜線強風', weather: '稜線草原無遮蔽，留意風勢與火車班次時間', timeline: [{ day: 1, time: '07:30', title: '貢寮車站出發', note: '經草嶺古道往埡口', done: false }, { day: 1, time: '09:30', title: '埡口涼亭＆虎字碑', note: '休息補充水分', done: false }, { day: 1, time: '11:30', title: '桃源谷大草原＆灣坑頭山', note: '俯瞰太平洋與龜山島', done: false }, { day: 1, time: '14:00', title: '下抵大溪車站', note: '搭區間車賦歸', done: false }] },
+      { key: 'xueshan_main_east', title: '雪山東峰＋雪山主峰縱走（縱走級 • 經典百岳）', category: '縱走', grade: '縱走級', durationEst: '約 12 小時 • 21.8 km • 爬升 1,760m', transport: '武陵農場登山口起登（需入園與山屋/單攻規劃）', rainProb: 25, tempWind: '2–8°C • 高山低溫', weather: '高海拔長距離縱走，需嚴格評估體能、保暖與天黑前下撤時間', timeline: [{ day: 1, time: '04:00', title: '雪山登山口起登', note: '開啟頭燈上行哭坡前段', done: false }, { day: 1, time: '07:30', title: '雪山東峰 (3,201m)', note: '展望中央山脈北段', done: false }, { day: 1, time: '10:30', title: '登頂雪山主峰 (3,886m)', note: '全台第二高峰午餐休息', done: false }, { day: 1, time: '16:30', title: '返抵雪山登山口', note: '平安完成縱走', done: false }] },
+      { key: 'hehuan_peaks', title: '合歡群峰連走（縱走級 • 多峰串聯）', category: '縱走', grade: '縱走級', durationEst: '約 9 小時 • 14.5 km • 爬升 1,250m', transport: '合歡山區接駁或自行分段接應', rainProb: 30, tempWind: '4–10°C • 高山風大', weather: '多座三千公尺山頭串聯，注意高山低溫、防曬與水分補充', timeline: [{ day: 1, time: '06:00', title: '起登第一座山峰', note: '掌握節奏保留體力', done: false }, { day: 1, time: '09:30', title: '中段山峰串聯', note: '補充行動糧與電解質', done: false }, { day: 1, time: '12:30', title: '高點展望休息', note: '留意午後雲霧變化', done: false }, { day: 1, time: '15:00', title: '完成連走下撤', note: '安全回到接駁點', done: false }] },
+      { key: 'qilai_nanhua', title: '奇萊南峰＋南華山縱走（縱走級 • 經典百岳）', category: '縱走', grade: '縱走級', durationEst: '約 11 小時 • 26.0 km • 爬升 1,280m', transport: '屯原登山口（依林保署公告與接駁狀況調整）', rainProb: 30, tempWind: '4–11°C • 草原稜線', weather: '開闊高山草原稜線風大，需留意路況公告與長距離體力', timeline: [{ day: 1, time: '05:00', title: '登山口起登', note: '沿緩坡步道推進', done: false }, { day: 1, time: '08:30', title: '天池山莊附近補給', note: '調整裝備與飲水', done: false }, { day: 1, time: '10:30', title: '奇萊南峰 (3,358m)＆南華山', note: '草原稜線展望', done: false }, { day: 1, time: '16:00', title: '返抵登山口', note: '完成經典縱走', done: false }] },
+      { key: 'beidawu_traverse', title: '北大武山縱走路線（縱走級 • 南台霸主）', category: '縱走', grade: '縱走級', durationEst: '約 13 小時 • 23.0 km • 爬升 1,680m', transport: '屏東泰武新登山口起登', rainProb: 30, tempWind: '5–12°C • 稜線多風', weather: '里程與爬升皆具挑戰性，需完善規劃行程、留守人與裝備', timeline: [{ day: 1, time: '04:30', title: '新登山口起登', note: '頭燈前行注意路況', done: false }, { day: 1, time: '07:30', title: '舊登山口 / 檜谷山莊方向', note: '補充能量', done: false }, { day: 1, time: '10:30', title: '北大武山 (3,092m)', note: '俯瞰南台灣山海', done: false }, { day: 1, time: '17:00', title: '返抵登山口', note: '平安完登', done: false }] }
     ];
 
     // ==================== 預設初始資料 ====================
@@ -2146,6 +1730,7 @@
       {
         id: 'p1',
         date: addDaysISO(4),
+        days: 1,
         title: '七星山主東峰連走',
         category: '郊山',
         grade: '入門級',
@@ -2155,11 +1740,11 @@
         weather: '山頂約 13–17°C • 稜線微風易起霧 • 洋蔥式穿法＋防風外套',
         completed: false,
         timeline: [
-          { time: '06:30', title: '劍潭站集合搭車出發', note: '確認悠遊卡餘額與飲水充足', done: false },
-          { time: '07:40', title: '小油坑登山口起登', note: '硫磺噴氣孔熱身，開啟離線地圖', done: false },
-          { time: '09:10', title: '登頂七星山主峰 (1,120m)', note: '台北市最高峰拍照、補充行動糧', done: false },
-          { time: '09:50', title: '七星山東峰 (1,107m)', note: '注意風勢，沿石階往冷水坑下行', done: false },
-          { time: '11:10', title: '返抵冷水坑登山口', note: '泡免費足湯放鬆、搭公車下山', done: false }
+          { day: 1, time: '06:30', title: '劍潭站集合搭車出發', note: '確認悠遊卡餘額與飲水充足', done: false },
+          { day: 1, time: '07:40', title: '小油坑登山口起登', note: '硫磺噴氣孔熱身，開啟離線地圖', done: false },
+          { day: 1, time: '09:10', title: '登頂七星山主峰 (1,120m)', note: '台北市最高峰拍照、補充行動糧', done: false },
+          { day: 1, time: '09:50', title: '七星山東峰 (1,107m)', note: '注意風勢，沿石階往冷水坑下行', done: false },
+          { day: 1, time: '11:10', title: '返抵冷水坑登山口', note: '泡免費足湯放鬆、搭公車下山', done: false }
         ]
       }
     ];
@@ -2250,7 +1835,6 @@
     let activePlanDay = 1;
     let draftHikePhotos = [];
     let draftHikeGpx = null;
-    /* 紀錄表單內自由勾選的小百岳／百岳候選清單 */
     let draftPeakCandidates = [];
     let draftPeakTouched = false;
     let pendingPeakConfirmation = null;
@@ -2355,37 +1939,129 @@
       setTimeout(() => el.classList.add('opacity-0'), 2600);
     }
 
-    /* GPX 直接匯入時彈出可自由勾選／取消的確認視窗 */
+    // ==================== 山行年度回顧與統計圖表 ====================
+    function openAnnualReviewModal() {
+      const selectEl = document.getElementById('annual-year-select');
+      const yearsSet = new Set([new Date().getFullYear()]);
+      state.hikes.forEach(h => {
+        const y = Number((h.date || '').slice(0, 4));
+        if (!Number.isNaN(y) && y > 1990) yearsSet.add(y);
+      });
+      const years = Array.from(yearsSet).sort((a, b) => b - a);
+      selectEl.innerHTML = years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+      renderAnnualReviewModal();
+      const m = document.getElementById('annual-review-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAnnualReviewModal() {
+      const m = document.getElementById('annual-review-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderAnnualReviewModal() {
+      const year = Number(document.getElementById('annual-year-select')?.value || new Date().getFullYear());
+      const yearHikes = state.hikes.filter(h => Number((h.date || '').slice(0, 4)) === year);
+
+      const count = yearHikes.length;
+      const totalDist = yearHikes.reduce((s, h) => s + Number(h.distance || 0), 0);
+      const totalElev = yearHikes.reduce((s, h) => s + Number(h.elevation || 0), 0);
+      const maxAlt = count ? Math.max(...yearHikes.map(h => Number(h.peakAlt || 0))) : 0;
+
+      const monthlyDist = Array.from({ length: 12 }, (_, mIdx) => {
+        const prefix = `${year}-${String(mIdx + 1).padStart(2, '0')}`;
+        return yearHikes
+          .filter(h => (h.date || '').startsWith(prefix))
+          .reduce((s, h) => s + Number(h.distance || 0), 0);
+      });
+      const maxMonthDist = Math.max(1, ...monthlyDist);
+
+      const catCounts = { '郊山': 0, '中級山': 0, '百岳': 0, '縱走': 0 };
+      yearHikes.forEach(h => {
+        if (catCounts[h.category] !== undefined) catCounts[h.category] += 1;
+        else catCounts['郊山'] += 1;
+      });
+
+      const bestDistHike = count ? [...yearHikes].sort((a, b) => Number(b.distance || 0) - Number(a.distance || 0))[0] : null;
+      const bestElevHike = count ? [...yearHikes].sort((a, b) => Number(b.elevation || 0) - Number(a.elevation || 0))[0] : null;
+
+      document.getElementById('annual-review-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-moss-50 border border-moss-700/20 rounded-[12px] p-2.5">
+            <div class="text-[10px] font-bold text-moss-700">${year} 完登座數</div>
+            <div class="font-mono text-xl font-black text-moss-950 mt-0.5">${count} <span class="text-xs font-bold">座</span></div>
+          </div>
+          <div class="bg-washi-100 border border-washi-300 rounded-[12px] p-2.5">
+            <div class="text-[10px] font-bold text-sumi-500">${year} 累計里程</div>
+            <div class="font-mono text-xl font-black text-moss-950 mt-0.5">${Number(totalDist.toFixed(1))} <span class="text-xs font-bold">km</span></div>
+          </div>
+          <div class="bg-washi-100 border border-washi-300 rounded-[12px] p-2.5">
+            <div class="text-[10px] font-bold text-sumi-500">${year} 累計爬升</div>
+            <div class="font-mono text-xl font-black text-moss-950 mt-0.5">+${totalElev.toLocaleString()} <span class="text-xs font-bold">m</span></div>
+          </div>
+          <div class="bg-hojicha-100/75 border border-hojicha-700/25 rounded-[12px] p-2.5">
+            <div class="text-[10px] font-bold text-hojicha-800">${year} 最高海拔</div>
+            <div class="font-mono text-xl font-black text-moss-950 mt-0.5">${maxAlt ? `${maxAlt} m` : '--'}</div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-washi-300 rounded-[12px] p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-moss-950">每月里程分佈長條圖 (km)</span>
+            <span class="font-mono text-[10px] text-sumi-500">單月最高 ${Number(maxMonthDist.toFixed(1))} km</span>
+          </div>
+          <div class="grid grid-cols-12 gap-1 items-end h-28 pt-3 border-b border-washi-200 pb-1">
+            ${monthlyDist.map((val, idx) => {
+              const hPct = val > 0 ? Math.max(10, Math.round((val / maxMonthDist) * 100)) : 0;
+              return `
+                <div class="flex flex-col items-center justify-end h-full gap-1" title="${idx + 1}月：${val.toFixed(1)} km">
+                  <span class="font-mono text-[8px] text-sumi-500">${val > 0 ? val.toFixed(0) : ''}</span>
+                  <div class="w-full rounded-t-[4px] ${val > 0 ? 'bg-moss-800' : 'bg-washi-200'}" style="height: ${val > 0 ? hPct : 4}%"></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="grid grid-cols-12 gap-1 text-center font-mono text-[9px] font-bold text-sumi-500">
+            ${['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].map(m => `<div>${m}</div>`).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white border border-washi-300 rounded-[12px] p-3 space-y-2">
+          <div class="font-black text-moss-950">路線分類組成</div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            ${Object.entries(catCounts).map(([cat, num]) => `
+              <div class="bg-washi-100 rounded-[10px] p-2 border border-washi-300">
+                <div class="text-[10px] font-bold text-sumi-500">${cat}</div>
+                <div class="font-mono text-sm font-black text-moss-950">${num}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="bg-moss-50 border border-moss-700/20 rounded-[12px] p-3 space-y-1.5">
+          <div class="font-black text-moss-950">🏆 ${year} 年度之最</div>
+          <div class="text-[11px] text-sumi-700">最遠里程：${bestDistHike ? `<strong>${bestDistHike.name}</strong>（${bestDistHike.distance} km）` : '尚無紀錄'}</div>
+          <div class="text-[11px] text-sumi-700">最高爬升：${bestElevHike ? `<strong>${bestElevHike.name}</strong>（+${bestElevHike.elevation} m）` : '尚無紀錄'}</div>
+        </div>
+      `;
+    }
+
+    // ==================== 認證山岳確認與初始化 ====================
     function promptConfirmPeakMatch({ nameStr, peakAlt = null, points = null, hikeId = null }) {
       const { xbyList, byList } = detectPeaksByGpxAndName({ nameStr, peakAlt, points });
       if (!xbyList.length && !byList.length) return false;
 
       const items = [
-        ...xbyList.map(x => ({
-          type: 'xby',
-          id: x.id,
-          name: x.name,
-          alt: x.alt,
-          subtitle: `台灣小百岳 #${x.id}（${x.county}） • ${x.matchSource}`,
-          checked: true
-        })),
-        ...byList.map(b => ({
-          type: 'baiyue',
-          id: b.id,
-          name: b.name,
-          alt: b.alt,
-          subtitle: `台灣百岳 #${b.id}（${b.range}） • ${b.matchSource}`,
-          checked: true
-        }))
+        ...xbyList.map(x => ({ type: 'xby', id: x.id, name: x.name, alt: x.alt, subtitle: `台灣小百岳 #${x.id}（${x.county}） • ${x.matchSource}`, checked: true })),
+        ...byList.map(b => ({ type: 'baiyue', id: b.id, name: b.name, alt: b.alt, subtitle: `台灣百岳 #${b.id}（${b.range}） • ${b.matchSource}`, checked: true }))
       ];
-
       pendingPeakConfirmation = { hikeId, items };
 
-      const descEl = document.getElementById('peak-confirm-desc');
-      const badgesEl = document.getElementById('peak-confirm-badges');
-      descEl.textContent = `在「${nameStr}」的軌跡或名稱中比對到以下認證山岳，請自由勾選要列入的項目（也可全部取消）：`;
-
-      badgesEl.innerHTML = items.map((item, idx) => `
+      document.getElementById('peak-confirm-desc').textContent = `在「${nameStr}」的軌跡或名稱中比對到以下認證山岳，請自由勾選要列入的項目（也可全部取消）：`;
+      document.getElementById('peak-confirm-badges').innerHTML = items.map((item, idx) => `
         <label class="cursor-pointer p-2.5 rounded-[12px] ${item.type === 'xby' ? 'bg-moss-50 border-moss-700/25' : 'bg-hojicha-100/75 border-hojicha-700/25'} border flex items-center justify-between gap-2 select-none">
           <div class="flex items-center gap-2 min-w-0">
             <input type="checkbox" checked onchange="togglePendingPeakCandidate(${idx}, this.checked)" class="w-4 h-4 accent-moss-800 rounded shrink-0" />
@@ -2433,9 +2109,7 @@
         });
         if (pendingPeakConfirmation.hikeId) {
           const targetHike = state.hikes.find(h => h.id === pendingPeakConfirmation.hikeId);
-          if (targetHike) {
-            targetHike.certifiedPeaks = { xbyIds, baiyueIds };
-          }
+          if (targetHike) targetHike.certifiedPeaks = { xbyIds, baiyueIds };
         }
         persistState();
         renderAll();
@@ -2445,7 +2119,6 @@
       pendingPeakConfirmation = null;
     }
 
-    // ==================== 初始化與渲染 ====================
     function init() {
       document.getElementById('header-today').textContent = formatShortDateWithDay(getTodayISO());
       bindMonthSwipeGestures();
@@ -2483,7 +2156,6 @@
         const goEval = evaluateGoAdvice(nearest);
         goBadgeEl.textContent = goEval.label;
         goBadgeEl.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-[8px] border ${goEval.badgeClass}`;
-
         document.getElementById('next-hike-countdown').textContent = getCountdownText(nearest.date);
         document.getElementById('next-hike-date-label').textContent = `${formatFullDateWithDay(nearest.date)} • ${nearest.category}`;
         document.getElementById('next-hike-title').textContent = nearest.title;
@@ -2574,7 +2246,7 @@
       renderDashboard();
     }
 
-    // ==================== 2. 行程規劃、24 條推薦模板、天氣評估與分享圖卡 ====================
+    // ==================== 2. 行程規劃（支援多天分頁） ====================
     function shiftYM(ymStr, delta) {
       const [y, m] = ymStr.split('-').map(Number);
       const dt = new Date(y, m - 1 + delta, 1);
@@ -2671,7 +2343,6 @@
       document.getElementById('plan-cal-title').textContent = `${py} 年 ${Number(pm)} 月`;
       document.getElementById('plan-cal-toggle-label').textContent = state.planCalExpanded ? '收合月曆' : '展開月曆';
 
-      // 多天行程：將每一天的日期都標記在月曆上
       const planDatesSet = new Set();
       state.plans.forEach(p => {
         const dCount = Math.max(1, Number(p.days || 1));
@@ -2681,6 +2352,7 @@
           planDatesSet.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`);
         }
       });
+
       const activePlan = state.plans.find(p => p.id === state.selectedPlanId);
       const calGridWrap = document.getElementById('plan-cal-grid-wrap');
       if (state.planCalExpanded) {
@@ -2731,16 +2403,17 @@
       const plan = sortedPlans.find(p => p.id === state.selectedPlanId);
       const totalDays = Math.max(1, Number(plan.days || 1));
       if (activePlanDay > totalDays) activePlanDay = 1;
-      const allNodes = plan.timeline || [];
-      const dayNodes = allNodes
+
+      const dayNodes = (plan.timeline || [])
         .map((node, rawIdx) => ({ ...node, day: Number(node.day || 1), rawIdx }))
         .filter(node => node.day === activePlanDay)
         .sort((a, b) => a.time.localeCompare(b.time));
+
       const goEval = evaluateGoAdvice(plan);
       const gradeInfo = evaluateDifficultyGrade({ category: plan.category, gradeHint: plan.grade || '' });
 
       const dayTabsHtml = totalDays > 1 ? `
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2">
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
           ${Array.from({ length: totalDays }, (_, i) => {
             const dNum = i + 1;
             const dt = new Date(plan.date + 'T00:00:00');
@@ -2850,11 +2523,10 @@
                   `).join('')}
                 </div>
 
-                <!-- 修正小螢幕寬度與換行，避免「加入」按鈕被擠出右邊界 -->
                 <form onsubmit="addTimelineNode(event, '${plan.id}')" class="mt-4 bg-washi-100 border border-washi-300 rounded-[12px] p-3 space-y-2 overflow-hidden">
                   <div class="text-xs font-extrabold text-moss-950 flex items-center gap-1">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-moss-700"></i>
-                    <span>新增時間節點</span>
+                    <span>新增時間節點${totalDays > 1 ? `（DAY ${activePlanDay}）` : ''}</span>
                   </div>
                   <div class="flex flex-wrap sm:flex-nowrap gap-2">
                     <input id="new-node-time" type="time" value="08:00" required class="w-full sm:w-[112px] bg-white border border-washi-300 rounded-[10px] px-2.5 py-1.5 font-mono text-xs font-bold shrink-0" />
@@ -2882,48 +2554,38 @@
       `;
     }
 
-    /* 一鍵匯出行程規劃分享圖卡 (.png) */
     function exportPlanShareCardPNG(planId) {
       const plan = state.plans.find(p => p.id === planId);
       if (!plan) return;
       const canvas = document.getElementById('plan-card-export-canvas');
       if (!canvas) return;
 
-      const timelineSorted = [...(plan.timeline || [])].sort((a, b) => a.time.localeCompare(b.time));
-      const dynamicH = Math.max(980, 560 + timelineSorted.length * 76);
-      canvas.height = dynamicH;
-
+      const timelineSorted = [...(plan.timeline || [])].sort((a, b) => (a.day || 1) - (b.day || 1) || a.time.localeCompare(b.time));
+      canvas.height = Math.max(980, 560 + timelineSorted.length * 76);
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
       const H = canvas.height;
-
       const goEval = evaluateGoAdvice(plan);
       const gradeInfo = evaluateDifficultyGrade({ category: plan.category, gradeHint: plan.grade || '' });
 
-      // 和紙底色與邊框
       ctx.fillStyle = '#F7F4EC';
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = '#E3DDD0';
       ctx.lineWidth = 4;
       ctx.strokeRect(24, 24, W - 48, H - 48);
 
-      // 頂部刊頭
       ctx.fillStyle = '#263B2F';
       ctx.fillRect(48, 48, W - 96, 166);
-
       ctx.fillStyle = '#FDE68A';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText(`山行野帳 • 行前行程卡 • ${formatFullDateWithDay(plan.date)}`, 74, 92);
-
+      ctx.fillText(`山窮水盡又一坡 • 行前行程卡 • ${formatFullDateWithDay(plan.date)}`, 74, 92);
       ctx.fillStyle = '#FAF8F3';
       ctx.font = 'bold 34px serif';
       ctx.fillText(String(plan.title || '').slice(0, 22), 74, 144);
-
       ctx.fillStyle = '#D1FAE5';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText(`分類：${plan.category}  |  難度分級：${gradeInfo.grade}`, 74, 188);
 
-      // 天氣與前往建議卡片
       ctx.fillStyle = '#FFFDF9';
       ctx.fillRect(48, 236, W - 96, 144);
       ctx.strokeStyle = '#E3DDD0';
@@ -2950,12 +2612,9 @@
         ctx.fillText(`備註：${String(plan.weather).slice(0, 44)}`, 74, 358);
       }
 
-      // 交通與集合方式卡片
       ctx.fillStyle = '#FFFDF9';
       ctx.fillRect(48, 400, W - 96, 92);
-      ctx.strokeStyle = '#E3DDD0';
       ctx.strokeRect(48, 400, W - 96, 92);
-
       ctx.fillStyle = '#2F483A';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText('交通與集合方式', 74, 434);
@@ -2963,17 +2622,14 @@
       ctx.font = '19px sans-serif';
       ctx.fillText(String(plan.transport || '尚未填寫交通方式').slice(0, 44), 74, 470);
 
-      // 當日時間軸區塊
       const tlBoxTop = 512;
       const tlBoxH = H - tlBoxTop - 86;
       ctx.fillStyle = '#FFFDF9';
       ctx.fillRect(48, tlBoxTop, W - 96, tlBoxH);
-      ctx.strokeStyle = '#E3DDD0';
       ctx.strokeRect(48, tlBoxTop, W - 96, tlBoxH);
-
       ctx.fillStyle = '#2F483A';
       ctx.font = 'bold 22px sans-serif';
-      ctx.fillText(`當日預計時間軸（共 ${timelineSorted.length} 個節點）`, 74, tlBoxTop + 42);
+      ctx.fillText(`行程時間軸（共 ${timelineSorted.length} 個節點）`, 74, tlBoxTop + 42);
 
       timelineSorted.forEach((node, idx) => {
         const y = tlBoxTop + 88 + idx * 72;
@@ -2990,26 +2646,27 @@
         ctx.arc(96, y, 8, 0, Math.PI * 2);
         ctx.fill();
 
+        const dTag = (plan.days || 1) > 1 ? `D${node.day || 1} ` : '';
         ctx.fillStyle = '#2F483A';
-        ctx.fillRect(122, y - 18, 92, 32);
+        ctx.fillRect(122, y - 18, 128, 32);
         ctx.fillStyle = '#FAF8F3';
-        ctx.font = 'bold 19px monospace';
-        ctx.fillText(node.time, 136, y + 5);
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(`${dTag}${node.time}`, 132, y + 5);
 
         ctx.fillStyle = '#1F221F';
         ctx.font = 'bold 21px sans-serif';
-        ctx.fillText(String(node.title || '').slice(0, 28), 228, y + 5);
+        ctx.fillText(String(node.title || '').slice(0, 26), 262, y + 5);
 
         if (node.note) {
           ctx.fillStyle = '#6C726B';
           ctx.font = '17px sans-serif';
-          ctx.fillText(String(node.note).slice(0, 36), 228, y + 32);
+          ctx.fillText(String(node.note).slice(0, 34), 262, y + 32);
         }
       });
 
       ctx.fillStyle = '#6C726B';
       ctx.font = '18px sans-serif';
-      ctx.fillText('山行日誌 • 日系山岳手帳  |  行前資訊請以最新氣象與林保署公告為準', 48, H - 46);
+      ctx.fillText('山窮水盡又一坡 // SUMMIT_2000.EXE', 48, H - 46);
 
       const link = document.createElement('a');
       link.download = `${plan.date}_${plan.title}_行程分享圖卡.png`;
@@ -3194,6 +2851,7 @@
       state.plans.push({
         id: newId,
         date: targetDate,
+        days: 1,
         title: tpl.title,
         category: tpl.category,
         grade: tpl.grade,
@@ -3205,6 +2863,7 @@
         timeline: tpl.timeline.map(item => ({ ...item }))
       });
       state.selectedPlanId = newId;
+      activePlanDay = 1;
       state.planCalMonth = targetDate.slice(0, 7);
       state.planCalExpanded = true;
       persistState();
@@ -3292,7 +2951,7 @@
       });
     }
 
-    // ==================== 3. 爬過的山、照片縮圖放大檢視、GPX 匯入與自由勾選認證山岳 ====================
+    // ==================== 3. 爬過的山 ====================
     function getCategoryBadge(cat) {
       if (cat === '百岳') return 'bg-hojicha-100 text-hojicha-800 border border-hojicha-700/30';
       if (cat === '中級山') return 'bg-moss-100 text-moss-900 border border-moss-700/30';
@@ -3482,7 +3141,7 @@
             <div class="pt-1 flex items-center justify-between gap-2">
               <button type="button" onclick="openRouteAnalysisModal('${h.id}')" class="flex-1 bg-washi-100 hover:bg-washi-200 border border-washi-300 text-moss-950 text-xs font-extrabold py-2.5 px-3 rounded-[12px] flex items-center justify-center gap-1.5">
                 <i data-lucide="map" class="w-3.5 h-3.5 text-moss-700"></i>
-                <span>${hasGpx ? 'OSM 路線分析／時間軸' : '路線分析／圖卡'}</span>
+                <span>${hasGpx ? '路線分析／時間軸' : '路線分析／圖卡'}</span>
               </button>
               <button type="button" onclick="openVideoReviewModal('${h.id}')" class="flex-1 bg-moss-800 hover:bg-moss-700 text-washi-50 text-xs font-extrabold py-2.5 px-3 rounded-[12px] flex items-center justify-center gap-1.5">
                 <i data-lucide="film" class="w-3.5 h-3.5 text-amber-300"></i>
@@ -3494,7 +3153,7 @@
       }).join('');
     }
 
-    /* ==================== 全螢幕照片大圖燈箱 ==================== */
+    // ==================== 全螢幕照片大圖燈箱 ====================
     function openPhotoLightbox(hikeId, startIdx = 0) {
       const h = state.hikes.find(item => item.id === hikeId);
       if (!h || !Array.isArray(h.photos) || !h.photos.length) return;
@@ -3511,8 +3170,7 @@
       if (!Array.isArray(draftHikePhotos) || !draftHikePhotos.length) return;
       lightboxPhotos = draftHikePhotos;
       lightboxIndex = Math.max(0, Math.min(startIdx, lightboxPhotos.length - 1));
-      const draftTitle = document.getElementById('hf-name')?.value.trim() || '編輯中的山行照片';
-      lightboxTitleText = draftTitle;
+      lightboxTitleText = document.getElementById('hf-name')?.value.trim() || '編輯中的山行照片';
       renderPhotoLightbox();
       const m = document.getElementById('photo-lightbox-modal');
       m.classList.remove('hidden');
@@ -3533,9 +3191,7 @@
     }
 
     function handleLightboxBackdropClick(e) {
-      if (e.target && e.target.id === 'photo-lightbox-modal') {
-        closePhotoLightbox();
-      }
+      if (e.target && e.target.id === 'photo-lightbox-modal') closePhotoLightbox();
     }
 
     function closePhotoLightbox() {
@@ -3580,7 +3236,7 @@
       m.classList.remove('flex');
     }
 
-    /* ==================== 紀錄表單內自由勾選認證山岳 ==================== */
+    // ==================== 紀錄表單內自由勾選認證山岳 ====================
     function syncDraftPeakCandidatesFromDetection({ preserveManual = true } = {}) {
       const nameStr = document.getElementById('hf-name').value.trim();
       const altVal = document.getElementById('hf-alt').value;
@@ -3599,29 +3255,13 @@
       xbyList.forEach(x => {
         const key = `xby:${x.id}`;
         const prevChecked = prevCheckedMap.has(key) ? prevCheckedMap.get(key) : !draftPeakTouched;
-        nextMap.set(key, {
-          type: 'xby',
-          id: x.id,
-          name: x.name,
-          alt: x.alt,
-          subtitle: `台灣小百岳 #${x.id}（${x.county}） • ${x.matchSource}`,
-          checked: prevChecked,
-          manual: false
-        });
+        nextMap.set(key, { type: 'xby', id: x.id, name: x.name, alt: x.alt, subtitle: `台灣小百岳 #${x.id}（${x.county}） • ${x.matchSource}`, checked: prevChecked, manual: false });
       });
 
       byList.forEach(b => {
         const key = `baiyue:${b.id}`;
         const prevChecked = prevCheckedMap.has(key) ? prevCheckedMap.get(key) : !draftPeakTouched;
-        nextMap.set(key, {
-          type: 'baiyue',
-          id: b.id,
-          name: b.name,
-          alt: b.alt,
-          subtitle: `台灣百岳 #${b.id}（${b.range}） • ${b.matchSource}`,
-          checked: prevChecked,
-          manual: false
-        });
+        nextMap.set(key, { type: 'baiyue', id: b.id, name: b.name, alt: b.alt, subtitle: `台灣百岳 #${b.id}（${b.range}） • ${b.matchSource}`, checked: prevChecked, manual: false });
       });
 
       draftPeakCandidates = Array.from(nextMap.values());
@@ -3710,30 +3350,10 @@
         existing.checked = true;
       } else if (type === 'xby') {
         const m = XIAO_BAI_YUE_LIST.find(item => item.id === id);
-        if (m) {
-          draftPeakCandidates.push({
-            type: 'xby',
-            id: m.id,
-            name: m.name,
-            alt: m.alt,
-            subtitle: `台灣小百岳 #${m.id}（${m.county}） • 手動加入`,
-            checked: true,
-            manual: true
-          });
-        }
+        if (m) draftPeakCandidates.push({ type: 'xby', id: m.id, name: m.name, alt: m.alt, subtitle: `台灣小百岳 #${m.id}（${m.county}） • 手動加入`, checked: true, manual: true });
       } else {
         const b = BAI_YUE_LIST.find(item => item.id === id);
-        if (b) {
-          draftPeakCandidates.push({
-            type: 'baiyue',
-            id: b.id,
-            name: b.name,
-            alt: b.alt,
-            subtitle: `台灣百岳 #${b.id}（${b.range}） • 手動加入`,
-            checked: true,
-            manual: true
-          });
-        }
+        if (b) draftPeakCandidates.push({ type: 'baiyue', id: b.id, name: b.name, alt: b.alt, subtitle: `台灣百岳 #${b.id}（${b.range}） • 手動加入`, checked: true, manual: true });
       }
       document.getElementById('hf-manual-peak-search').value = '';
       renderManualPeakCandidateDropdown();
@@ -3752,15 +3372,10 @@
 
       const checkedLabels = draftPeakCandidates.filter(c => c.checked).map(c => c.name);
       const hintEl = document.getElementById('hf-detect-hint');
-      if (checkedLabels.length) {
-        hintEl.textContent = `✓ 目前已勾選認證山岳：${checkedLabels.join('、')}（可下方自由調整或取消）`;
-      } else if (draftPeakCandidates.length) {
-        hintEl.textContent = `• 已比對到候選山岳，目前未勾選列入認證（可下方自由勾選）`;
-      } else if (name.trim()) {
-        hintEl.textContent = `• 自動分類為「${cat}」`;
-      } else {
-        hintEl.textContent = '';
-      }
+      if (checkedLabels.length) hintEl.textContent = `✓ 目前已勾選認證山岳：${checkedLabels.join('、')}（可下方自由調整或取消）`;
+      else if (draftPeakCandidates.length) hintEl.textContent = `• 已比對到候選山岳，目前未勾選列入認證（可下方自由勾選）`;
+      else if (name.trim()) hintEl.textContent = `• 自動分類為「${cat}」`;
+      else hintEl.textContent = '';
     }
 
     function openHikeModal(prefill = null, editHikeId = null) {
@@ -3794,31 +3409,11 @@
           draftPeakTouched = true;
           (h.certifiedPeaks.xbyIds || []).forEach(id => {
             const x = XIAO_BAI_YUE_LIST.find(item => item.id === id);
-            if (x) {
-              draftPeakCandidates.push({
-                type: 'xby',
-                id: x.id,
-                name: x.name,
-                alt: x.alt,
-                subtitle: `台灣小百岳 #${x.id}（${x.county}） • 已儲存勾選`,
-                checked: true,
-                manual: true
-              });
-            }
+            if (x) draftPeakCandidates.push({ type: 'xby', id: x.id, name: x.name, alt: x.alt, subtitle: `台灣小百岳 #${x.id}（${x.county}） • 已儲存勾選`, checked: true, manual: true });
           });
           (h.certifiedPeaks.baiyueIds || []).forEach(id => {
             const b = BAI_YUE_LIST.find(item => item.id === id);
-            if (b) {
-              draftPeakCandidates.push({
-                type: 'baiyue',
-                id: b.id,
-                name: b.name,
-                alt: b.alt,
-                subtitle: `台灣百岳 #${b.id}（${b.range}） • 已儲存勾選`,
-                checked: true,
-                manual: true
-              });
-            }
+            if (b) draftPeakCandidates.push({ type: 'baiyue', id: b.id, name: b.name, alt: b.alt, subtitle: `台灣百岳 #${b.id}（${b.range}） • 已儲存勾選`, checked: true, manual: true });
           });
         }
       } else {
@@ -3857,13 +3452,8 @@
             let w = img.width;
             let h = img.height;
             if (w > maxSide || h > maxSide) {
-              if (w > h) {
-                h = Math.round((h * maxSide) / w);
-                w = maxSide;
-              } else {
-                w = Math.round((w * maxSide) / h);
-                h = maxSide;
-              }
+              if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+              else { w = Math.round((w * maxSide) / h); h = maxSide; }
             }
             const canvas = document.createElement('canvas');
             canvas.width = w;
@@ -3898,7 +3488,6 @@
       renderDraftPhotosPreview();
     }
 
-    /* 放大表單照片縮圖，保留右上角刪除按鈕與點開燈箱放大檢視 */
     function renderDraftPhotosPreview() {
       const box = document.getElementById('hf-photos-preview');
       if (!draftHikePhotos.length) {
@@ -4137,7 +3726,7 @@
       showToast('已刪除該完登紀錄');
     }
 
-    // ==================== 4. 各縣市小百岳＆百岳制霸地圖與六角形徽章牆 ====================
+    // ==================== 4. 制霸地圖與六角形徽章牆 ====================
     function openConquestModal(series = 'xby') {
       const m = document.getElementById('conquest-modal');
       m.classList.remove('hidden');
@@ -4229,8 +3818,7 @@
 
       const rowEl = document.getElementById('conquest-badges-row');
       if (conquestSeries === 'xby') {
-        const counties = Object.keys(COUNTY_CENTERS);
-        rowEl.innerHTML = counties.map(county => {
+        rowEl.innerHTML = Object.keys(COUNTY_CENTERS).map(county => {
           const items = XIAO_BAI_YUE_LIST.filter(m => m.county === county);
           const done = items.filter(m => state.completedXbyIds.includes(m.id)).length;
           const total = items.length;
@@ -4252,8 +3840,7 @@
           `;
         }).join('');
       } else {
-        const ranges = Object.keys(RANGE_CENTERS);
-        rowEl.innerHTML = ranges.map(range => {
+        rowEl.innerHTML = Object.keys(RANGE_CENTERS).map(range => {
           const items = BAI_YUE_LIST.filter(b => b.range === range);
           const done = items.filter(b => state.completedBaiyueIds.includes(b.id)).length;
           const total = items.length;
@@ -4284,16 +3871,9 @@
       if (!mapEl) return;
 
       if (!conquestMapInstance) {
-        conquestMapInstance = L.map(mapEl, {
-          zoomControl: false,
-          attributionControl: false
-        }).setView([23.65, 120.95], 7.4);
-
-        /* 更換為台灣內政部國土測繪中心(NLSC)免費圖磚，避免 OSM 403 Access blocked 阻擋 */
+        conquestMapInstance = L.map(mapEl, { zoomControl: false, attributionControl: false }).setView([23.65, 120.95], 7.4);
         let tileLoaded = false;
-        const primaryTile = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', {
-          maxZoom: 18
-        });
+        const primaryTile = L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', { maxZoom: 18 });
         primaryTile.on('tileload', () => {
           tileLoaded = true;
           if (fallbackEl) fallbackEl.classList.add('hidden');
@@ -4305,10 +3885,7 @@
         }, 4500);
 
         conquestMarkersLayer = L.layerGroup().addTo(conquestMapInstance);
-
-        conquestMapInstance.on('zoomend', () => {
-          renderConquestMapMarkers(false);
-        });
+        conquestMapInstance.on('zoomend', () => renderConquestMapMarkers(false));
       }
 
       conquestMapInstance.invalidateSize();
@@ -4320,14 +3897,10 @@
       conquestMarkersLayer.clearLayers();
       const zoomLevel = conquestMapInstance.getZoom ? conquestMapInstance.getZoom() : 7;
       const q = (document.getElementById('conquest-search-input')?.value || '').trim().toLowerCase();
-
       const bounds = [];
 
       if (conquestSeries === 'xby') {
-        const counties = conquestSelectedGroup === '全部'
-          ? Object.keys(COUNTY_CENTERS)
-          : [conquestSelectedGroup];
-
+        const counties = conquestSelectedGroup === '全部' ? Object.keys(COUNTY_CENTERS) : [conquestSelectedGroup];
         if (conquestMapDisplayMode === 'both') {
           counties.forEach(county => {
             const meta = COUNTY_CENTERS[county];
@@ -4336,38 +3909,27 @@
             const done = items.filter(m => state.completedXbyIds.includes(m.id)).length;
             const total = items.length;
             const isMastered = total > 0 && done === total;
-
-            const shiftClass = meta.align === 'left'
-              ? '-translate-x-2'
-              : meta.align === 'right'
-                ? 'translate-x-2'
-                : '';
-
-            const html = `
-              <div class="county-pin-wrap ${shiftClass}" onclick="selectConquestGroup('${county}')">
-                <div class="w-6 h-6 county-hex-badge flex items-center justify-center text-[11px] shadow-md border border-white ${
-                  isMastered ? 'ring-2 ring-amber-400' : (done > 0 ? '' : 'opacity-85')
-                }" style="background:${meta.color}; color:#FFFDF9;">
-                  ${meta.icon}
-                </div>
-                <div class="mt-0.5 px-1.5 py-0.5 rounded-[6px] bg-white/95 border border-washi-300 shadow-xs text-[9px] font-black text-moss-950 whitespace-nowrap leading-none">
-                  ${county.replace(/[市縣]/, '')} <span class="font-mono text-moss-700">${done}/${total}</span>
-                </div>
-              </div>
-            `;
+            const shiftClass = meta.align === 'left' ? '-translate-x-2' : (meta.align === 'right' ? 'translate-x-2' : '');
 
             const icon = L.divIcon({
-              html,
+              html: `
+                <div class="county-pin-wrap ${shiftClass}" onclick="selectConquestGroup('${county}')">
+                  <div class="w-6 h-6 county-hex-badge flex items-center justify-center text-[11px] shadow-md border border-white ${
+                    isMastered ? 'ring-2 ring-amber-400' : (done > 0 ? '' : 'opacity-85')
+                  }" style="background:${meta.color}; color:#FFFDF9;">${meta.icon}</div>
+                  <div class="mt-0.5 px-1.5 py-0.5 rounded-[6px] bg-white/95 border border-washi-300 shadow-xs text-[9px] font-black text-moss-950 whitespace-nowrap leading-none">
+                    ${county.replace(/[市縣]/, '')} <span class="font-mono text-moss-700">${done}/${total}</span>
+                  </div>
+                </div>
+              `,
               className: '',
               iconSize: [74, 42],
               iconAnchor: [37, 21]
             });
-
             L.marker([meta.lat, meta.lng], { icon, zIndexOffset: 200 }).addTo(conquestMarkersLayer);
           });
         }
 
-        /* 獨立顯示各座小百岳山頭標示（▲ 山名 海拔m），放寬顯示條件確保篩選或縮放時清楚分開 */
         const visiblePeaks = XIAO_BAI_YUE_LIST.filter(m => {
           const matchGroup = conquestSelectedGroup === '全部' || m.county === conquestSelectedGroup;
           const matchSearch = !q || `${m.id} ${m.name} ${m.alias || ''} ${m.county}`.toLowerCase().includes(q);
@@ -4379,34 +3941,19 @@
           const showLabel = conquestSelectedGroup !== '全部' || conquestMapDisplayMode === 'peaks' || zoomLevel >= 8 || Boolean(q);
           const peakHtml = showLabel
             ? `<div class="peak-map-pill ${isDone ? 'bg-moss-800 text-amber-200 border border-amber-300' : 'bg-white/95 text-moss-950 border border-moss-700/40'}">
-                <span>${isDone ? '★' : '▲'}</span>
-                <span>${m.name}</span>
-                <span class="font-mono opacity-85">${m.alt}m</span>
+                <span>${isDone ? '★' : '▲'}</span><span>${m.name}</span><span class="font-mono opacity-85">${m.alt}m</span>
               </div>`
             : `<div class="w-3 h-3 rounded-full border-2 border-white shadow-xs ${isDone ? 'bg-amber-400' : 'bg-moss-700'}" title="${m.name} ${m.alt}m"></div>`;
 
-          const peakIcon = L.divIcon({
-            html: peakHtml,
-            className: '',
-            iconSize: showLabel ? [116, 24] : [12, 12],
-            iconAnchor: showLabel ? [58, 12] : [6, 6]
-          });
-
           const marker = L.marker([m.lat, m.lng], {
-            icon: peakIcon,
+            icon: L.divIcon({ html: peakHtml, className: '', iconSize: showLabel ? [116, 24] : [12, 12], iconAnchor: showLabel ? [58, 12] : [6, 6] }),
             zIndexOffset: isDone ? 500 : 350
           }).addTo(conquestMarkersLayer);
-
-          marker.on('click', () => {
-            toggleCertifiedPeak('xby', m.id);
-          });
+          marker.on('click', () => toggleCertifiedPeak('xby', m.id));
           bounds.push([m.lat, m.lng]);
         });
       } else {
-        const ranges = conquestSelectedGroup === '全部'
-          ? Object.keys(RANGE_CENTERS)
-          : [conquestSelectedGroup];
-
+        const ranges = conquestSelectedGroup === '全部' ? Object.keys(RANGE_CENTERS) : [conquestSelectedGroup];
         if (conquestMapDisplayMode === 'both') {
           ranges.forEach(range => {
             const meta = RANGE_CENTERS[range];
@@ -4414,17 +3961,19 @@
             const items = BAI_YUE_LIST.filter(b => b.range === range);
             const done = items.filter(b => state.completedBaiyueIds.includes(b.id)).length;
             const total = items.length;
-            const html = `
-              <div class="county-pin-wrap" onclick="selectConquestGroup('${range}')">
-                <div class="w-6 h-6 county-hex-badge flex items-center justify-center text-[11px] shadow-md border border-white" style="background:${meta.color}; color:#FFFDF9;">
-                  ${meta.icon}
+            const icon = L.divIcon({
+              html: `
+                <div class="county-pin-wrap" onclick="selectConquestGroup('${range}')">
+                  <div class="w-6 h-6 county-hex-badge flex items-center justify-center text-[11px] shadow-md border border-white" style="background:${meta.color}; color:#FFFDF9;">${meta.icon}</div>
+                  <div class="mt-0.5 px-1.5 py-0.5 rounded-[6px] bg-white/95 border border-washi-300 shadow-xs text-[9px] font-black text-moss-950 whitespace-nowrap leading-none">
+                    ${range.replace('中央山脈', '中央')} <span class="font-mono text-hojicha-800">${done}/${total}</span>
+                  </div>
                 </div>
-                <div class="mt-0.5 px-1.5 py-0.5 rounded-[6px] bg-white/95 border border-washi-300 shadow-xs text-[9px] font-black text-moss-950 whitespace-nowrap leading-none">
-                  ${range.replace('中央山脈', '中央')} <span class="font-mono text-hojicha-800">${done}/${total}</span>
-                </div>
-              </div>
-            `;
-            const icon = L.divIcon({ html, className: '', iconSize: [78, 42], iconAnchor: [39, 21] });
+              `,
+              className: '',
+              iconSize: [78, 42],
+              iconAnchor: [39, 21]
+            });
             L.marker([meta.lat, meta.lng], { icon, zIndexOffset: 200 }).addTo(conquestMarkersLayer);
           });
         }
@@ -4441,26 +3990,15 @@
           const showLabel = conquestSelectedGroup !== '全部' || conquestMapDisplayMode === 'peaks' || zoomLevel >= 9 || Boolean(q);
           const peakHtml = showLabel
             ? `<div class="peak-map-pill ${isDone ? 'bg-hojicha-800 text-amber-200 border border-amber-300' : 'bg-white/95 text-moss-950 border border-hojicha-700/40'}">
-                <span>${isDone ? '★' : '▲'}</span>
-                <span>${b.name}</span>
-                <span class="font-mono opacity-85">${b.alt}m</span>
+                <span>${isDone ? '★' : '▲'}</span><span>${b.name}</span><span class="font-mono opacity-85">${b.alt}m</span>
               </div>`
             : `<div class="w-3 h-3 rounded-full border-2 border-white shadow-xs ${isDone ? 'bg-amber-400' : 'bg-hojicha-700'}" title="${b.name} ${b.alt}m"></div>`;
 
-          const icon = L.divIcon({
-            html: peakHtml,
-            className: '',
-            iconSize: showLabel ? [116, 24] : [12, 12],
-            iconAnchor: showLabel ? [58, 12] : [6, 6]
-          });
           const marker = L.marker([b.lat, b.lng], {
-            icon,
+            icon: L.divIcon({ html: peakHtml, className: '', iconSize: showLabel ? [116, 24] : [12, 12], iconAnchor: showLabel ? [58, 12] : [6, 6] }),
             zIndexOffset: isDone ? 500 : 350
           }).addTo(conquestMarkersLayer);
-
-          marker.on('click', () => {
-            toggleCertifiedPeak('baiyue', b.id);
-          });
+          marker.on('click', () => toggleCertifiedPeak('baiyue', b.id));
           bounds.push([b.lat, b.lng]);
         });
       }
@@ -4468,11 +4006,8 @@
       if (fitBounds && bounds.length > 0 && conquestSelectedGroup !== '全部') {
         conquestMapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 11 });
       } else if (fitBounds && conquestSelectedGroup === '全部') {
-        if (includeIslands && bounds.length > 0) {
-          conquestMapInstance.fitBounds(bounds, { padding: [24, 24], maxZoom: 7 });
-        } else {
-          conquestMapInstance.fitBounds([[21.90, 120.05], [25.30, 122.02]], { padding: [18, 18] });
-        }
+        if (includeIslands && bounds.length > 0) conquestMapInstance.fitBounds(bounds, { padding: [24, 24], maxZoom: 7 });
+        else conquestMapInstance.fitBounds([[21.90, 120.05], [25.30, 122.02]], { padding: [18, 18] });
       }
     }
 
@@ -4493,22 +4028,18 @@
             const xby = findMatchingXiaoBaiYue(h.name);
             if (!xby) return;
             if (conquestSelectedGroup !== '全部' && xby.county !== conquestSelectedGroup) return;
-            (h.photos || []).forEach((src, pIdx) => photoCards.push({ src, title: `#${xby.id} ${xby.name}`, date: h.date, hikeId: h.id, photoIdx: pIdx }));
+            (h.photos || []).forEach((src, pIdx) => photoCards.push({ src, title: `#${xby.id} ${xby.name}`, hikeId: h.id, photoIdx: pIdx }));
           });
           if (!photoCards.length) {
             bodyEl.innerHTML = `<div class="text-center text-sumi-500 py-6">此篩選範圍尚無上傳的山行照片，可於「記一座山」新增照片！</div>`;
             return;
           }
-          bodyEl.innerHTML = `
-            <div class="grid grid-cols-3 gap-2">
-              ${photoCards.map(p => `
-                <div onclick="openPhotoLightbox('${p.hikeId}', ${p.photoIdx})" class="relative rounded-[10px] overflow-hidden border border-washi-300 aspect-square bg-white cursor-zoom-in">
-                  <img src="${p.src}" class="w-full h-full object-cover" />
-                  <div class="absolute bottom-0 inset-x-0 bg-sumi-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 truncate">${p.title}</div>
-                </div>
-              `).join('')}
+          bodyEl.innerHTML = `<div class="grid grid-cols-3 gap-2">${photoCards.map(p => `
+            <div onclick="openPhotoLightbox('${p.hikeId}', ${p.photoIdx})" class="relative rounded-[10px] overflow-hidden border border-washi-300 aspect-square bg-white cursor-zoom-in">
+              <img src="${p.src}" class="w-full h-full object-cover" />
+              <div class="absolute bottom-0 inset-x-0 bg-sumi-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 truncate">${p.title}</div>
             </div>
-          `;
+          `).join('')}</div>`;
           return;
         }
 
@@ -4544,22 +4075,18 @@
             const by = findMatchingBaiYue(h.name, h.peakAlt);
             if (!by) return;
             if (conquestSelectedGroup !== '全部' && by.range !== conquestSelectedGroup) return;
-            (h.photos || []).forEach((src, pIdx) => photoCards.push({ src, title: `#${by.id} ${by.name}`, date: h.date, hikeId: h.id, photoIdx: pIdx }));
+            (h.photos || []).forEach((src, pIdx) => photoCards.push({ src, title: `#${by.id} ${by.name}`, hikeId: h.id, photoIdx: pIdx }));
           });
           if (!photoCards.length) {
             bodyEl.innerHTML = `<div class="text-center text-sumi-500 py-6">此山脈尚無上傳的百岳山行照片！</div>`;
             return;
           }
-          bodyEl.innerHTML = `
-            <div class="grid grid-cols-3 gap-2">
-              ${photoCards.map(p => `
-                <div onclick="openPhotoLightbox('${p.hikeId}', ${p.photoIdx})" class="relative rounded-[10px] overflow-hidden border border-washi-300 aspect-square bg-white cursor-zoom-in">
-                  <img src="${p.src}" class="w-full h-full object-cover" />
-                  <div class="absolute bottom-0 inset-x-0 bg-sumi-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 truncate">${p.title}</div>
-                </div>
-              `).join('')}
+          bodyEl.innerHTML = `<div class="grid grid-cols-3 gap-2">${photoCards.map(p => `
+            <div onclick="openPhotoLightbox('${p.hikeId}', ${p.photoIdx})" class="relative rounded-[10px] overflow-hidden border border-washi-300 aspect-square bg-white cursor-zoom-in">
+              <img src="${p.src}" class="w-full h-full object-cover" />
+              <div class="absolute bottom-0 inset-x-0 bg-sumi-900/75 text-white text-[10px] font-bold px-1.5 py-0.5 truncate">${p.title}</div>
             </div>
-          `;
+          `).join('')}</div>`;
           return;
         }
 
@@ -4602,32 +4129,19 @@
       renderConquestMapMarkers(false);
     }
 
-    // ==================== 5. 路線分析（魯地圖/衛星/OSM ＋ 山頭座標比對 ＋ 沿途時間軸 ＋ 分享圖卡匯出） ====================
+    // ==================== 5. 路線分析 ====================
     function getAnalysisLayerTileConfig(layerKey) {
       if (layerKey === 'satellite') {
-        return {
-          label: '衛星',
-          url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          options: { maxZoom: 18 }
-        };
+        return { label: '衛星', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', options: { maxZoom: 18 } };
       }
       if (layerKey === 'osm') {
-        return {
-          label: '通用地圖',
-          url: 'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',
-          options: { maxZoom: 18 }
-        };
+        return { label: '通用地圖', url: 'https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}', options: { maxZoom: 18 } };
       }
-      return {
-        label: '魯地圖',
-        url: 'https://tile.happyman.idv.tw/map/rudy/{z}/{x}/{y}.png',
-        options: { maxZoom: 18 }
-      };
+      return { label: '魯地圖', url: 'https://tile.happyman.idv.tw/map/rudy/{z}/{x}/{y}.png', options: { maxZoom: 18 } };
     }
 
     function toggleAnalysisLayerMenu() {
-      const menu = document.getElementById('analysis-layer-menu');
-      menu.classList.toggle('hidden');
+      document.getElementById('analysis-layer-menu').classList.toggle('hidden');
     }
 
     function setAnalysisMapLayer(layerKey) {
@@ -4635,12 +4149,10 @@
       document.getElementById('analysis-layer-menu').classList.add('hidden');
       const cfg = getAnalysisLayerTileConfig(layerKey);
       document.getElementById('analysis-layer-label').textContent = cfg.label;
-
       ['rudy', 'satellite', 'osm'].forEach(k => {
         const el = document.getElementById(`chk-layer-${k}`);
         if (el) el.classList.toggle('hidden', k !== layerKey);
       });
-
       if (analysisMapInstance && analysisTileLayer) {
         analysisMapInstance.removeLayer(analysisTileLayer);
         analysisTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(analysisMapInstance);
@@ -4687,23 +4199,14 @@
 
       const minAlt = Math.min(...points.map(p => p.ele || 0));
       const maxAlt = Math.max(...points.map(p => p.ele || 0), Number(hike.peakAlt || 0));
-
-      const matched = detectPeaksByGpxAndName({
-        nameStr: hike.name,
-        peakAlt: maxAlt,
-        points
-      });
+      const matched = detectPeaksByGpxAndName({ nameStr: hike.name, peakAlt: maxAlt, points });
 
       const autoMarkers = [];
       matched.xbyList.forEach(x => {
-        if (typeof x.pointIdx === 'number') {
-          autoMarkers.push({ idx: x.pointIdx, label: `${x.name} ${x.alt}m`, badge: `小百岳 #${x.id}` });
-        }
+        if (typeof x.pointIdx === 'number') autoMarkers.push({ idx: x.pointIdx, label: `${x.name} ${x.alt}m`, badge: `小百岳 #${x.id}` });
       });
       matched.byList.forEach(b => {
-        if (typeof b.pointIdx === 'number') {
-          autoMarkers.push({ idx: b.pointIdx, label: `${b.name} ${b.alt}m`, badge: `百岳 #${b.id}` });
-        }
+        if (typeof b.pointIdx === 'number') autoMarkers.push({ idx: b.pointIdx, label: `${b.name} ${b.alt}m`, badge: `百岳 #${b.id}` });
       });
 
       if (!autoMarkers.length) {
@@ -4711,35 +4214,13 @@
         points.forEach((p, idx) => {
           if ((p.ele || 0) >= (points[peakIdx].ele || 0)) peakIdx = idx;
         });
-        autoMarkers.push({
-          idx: peakIdx,
-          label: `${normalizeMountainName(hike.name) || hike.name} ${maxAlt}m`,
-          badge: '最高點'
-        });
+        autoMarkers.push({ idx: peakIdx, label: `${normalizeMountainName(hike.name) || hike.name} ${maxAlt}m`, badge: '最高點' });
       }
 
       const customList = Array.isArray(hike.customPeaks) ? hike.customPeaks : [];
-
-      return {
-        dist,
-        elev,
-        hours,
-        ep,
-        eph,
-        speedCoef,
-        upCoef,
-        downCoef,
-        speedLabel,
-        styleTags,
-        points,
-        minAlt,
-        maxAlt,
-        autoMarkers,
-        customList
-      };
+      return { dist, elev, hours, ep, eph, speedCoef, upCoef, downCoef, speedLabel, styleTags, points, minAlt, maxAlt, autoMarkers, customList };
     }
 
-    /* 依據 GPX 時間戳記、海拔與山頭自動整理沿途行程時間軸 */
     function buildRouteTimelineFromGpx(hike, analytics) {
       const pts = analytics.points || [];
       if (!pts.length) return { mode: '里程節點', nodes: [] };
@@ -4763,11 +4244,9 @@
         const distVal = typeof pt.dist === 'number'
           ? pt.dist
           : Number(((safeIdx / Math.max(1, pts.length - 1)) * analytics.dist).toFixed(2));
-        const timeOrDistBadge = clockStr || `${distVal.toFixed(1)} km`;
-
         eventMap.set(safeIdx, {
           idx: safeIdx,
-          badge: timeOrDistBadge,
+          badge: clockStr || `${distVal.toFixed(1)} km`,
           distKm: distVal,
           ele: pt.ele || 0,
           title,
@@ -4776,41 +4255,29 @@
         });
       };
 
-      // 起點
       addEvent(0, '起登出發點', `海拔 ${pts[0].ele || 0}m • 軌跡起點`, 'start');
-
-      // 比對到的山頭／地標
       analytics.autoMarkers.forEach(m => {
         const pt = pts[m.idx] || pts[0];
         const dKm = typeof pt.dist === 'number' ? `${pt.dist.toFixed(1)} km • ` : '';
         addEvent(m.idx, `登頂／經過 ${m.label}`, `${m.badge} • ${dKm}海拔 ${pt.ele || 0}m`, 'peak');
       });
-
-      // 使用者自訂標註山頭
       analytics.customList.forEach(c => {
         const pt = pts[c.idx] || pts[0];
         addEvent(c.idx, `地標：${c.name}`, `自訂山頭標記 • 海拔 ${pt.ele || 0}m`, 'peak');
       });
-
-      // 若中途節點較少，自動補入中繼海拔轉折／半程休息提示
       if (eventMap.size < 3 && pts.length >= 4) {
         const midIdx = Math.floor(pts.length / 2);
         const midPt = pts[midIdx];
-        const midDist = typeof midPt.dist === 'number'
-          ? midPt.dist.toFixed(1)
-          : (analytics.dist / 2).toFixed(1);
+        const midDist = typeof midPt.dist === 'number' ? midPt.dist.toFixed(1) : (analytics.dist / 2).toFixed(1);
         addEvent(midIdx, '中段行進／補給檢查點', `累計約 ${midDist} km • 海拔 ${midPt.ele || 0}m`, 'mid');
       }
-
-      // 終點
       const lastIdx = pts.length - 1;
       const lastPt = pts[lastIdx];
       addEvent(lastIdx, '返抵終點／完登', `總里程 ${analytics.dist} km • 終點海拔 ${lastPt.ele || 0}m`, 'end');
 
-      const sortedNodes = Array.from(eventMap.values()).sort((a, b) => a.idx - b.idx);
       return {
         mode: hasClock ? 'GPX 時間戳記' : '里程與海拔節點',
-        nodes: sortedNodes
+        nodes: Array.from(eventMap.values()).sort((a, b) => a.idx - b.idx)
       };
     }
 
@@ -4857,7 +4324,7 @@
       document.getElementById('ra-ele-range').textContent = `最低 ${analytics.minAlt}m • 最高 ${analytics.maxAlt}m`;
 
       const barEl = document.getElementById('ra-matched-peaks-bar');
-      const allTags = [
+      barEl.innerHTML = [
         ...analytics.autoMarkers.map(m => `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-[7px] bg-moss-100 text-moss-950 border border-moss-700/25">⛰️ ${m.badge} ${m.label}</span>`),
         ...analytics.customList.map((c, idx) => `
           <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-[7px] bg-hojicha-100 text-hojicha-800 border border-hojicha-700/25 inline-flex items-center gap-1">
@@ -4865,8 +4332,7 @@
             <button type="button" onclick="removeCustomPeakFromAnalysis(${idx})" class="text-persimmon-700 font-black">✕</button>
           </span>
         `)
-      ];
-      barEl.innerHTML = allTags.join('');
+      ].join('');
 
       const w = 380;
       const h = 76;
@@ -4901,34 +4367,28 @@
         </svg>
       `;
 
-      // 渲染 OSM 路線分析下方的沿途行程時間軸
       const routeTl = buildRouteTimelineFromGpx(hike, analytics);
-      const modeBadgeEl = document.getElementById('ra-timeline-mode-badge');
-      const tlListEl = document.getElementById('ra-route-timeline-list');
-      if (modeBadgeEl) modeBadgeEl.textContent = routeTl.mode;
-      if (tlListEl) {
-        tlListEl.innerHTML = routeTl.nodes.map(n => `
-          <div class="relative rounded-[12px] p-2.5 bg-washi-50 border border-washi-300">
-            <span class="w-2.5 h-2.5 rounded-full border-2 border-washi-50 absolute -left-[25px] top-3.5 ${
-              n.tagType === 'peak' ? 'bg-hojicha-700' : 'bg-moss-700'
-            }"></span>
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[7px] bg-moss-800 text-washi-50 shrink-0">${n.badge}</span>
-                <span class="text-xs font-extrabold text-moss-950 truncate">${n.title}</span>
-              </div>
-              <span class="font-mono text-[10px] font-bold text-sumi-500 shrink-0">${n.ele}m</span>
+      document.getElementById('ra-timeline-mode-badge').textContent = routeTl.mode;
+      document.getElementById('ra-route-timeline-list').innerHTML = routeTl.nodes.map(n => `
+        <div class="relative rounded-[12px] p-2.5 bg-washi-50 border border-washi-300">
+          <span class="w-2.5 h-2.5 rounded-full border-2 border-washi-50 absolute -left-[25px] top-3.5 ${
+            n.tagType === 'peak' ? 'bg-hojicha-700' : 'bg-moss-700'
+          }"></span>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[7px] bg-moss-800 text-washi-50 shrink-0">${n.badge}</span>
+              <span class="text-xs font-extrabold text-moss-950 truncate">${n.title}</span>
             </div>
-            <div class="text-[11px] text-sumi-500 mt-1 pl-0.5">${n.note}</div>
+            <span class="font-mono text-[10px] font-bold text-sumi-500 shrink-0">${n.ele}m</span>
           </div>
-        `).join('');
-      }
+          <div class="text-[11px] text-sumi-500 mt-1 pl-0.5">${n.note}</div>
+        </div>
+      `).join('');
 
       const m = document.getElementById('route-analysis-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
       lucide.createIcons();
-
       setTimeout(() => initOrUpdateAnalysisMap(hike, analytics), 70);
     }
 
@@ -4987,34 +4447,16 @@
         L.polyline(latlngs, { color: '#FFFDF9', weight: 6, opacity: 0.9 }).addTo(analysisOverlayGroup);
         const trackLine = L.polyline(latlngs, { color: '#2F483A', weight: 3.5, opacity: 0.95 }).addTo(analysisOverlayGroup);
 
-        const startIcon = L.divIcon({
-          html: `<div class="route-callout-tag start">起登點</div>`,
-          className: '',
-          iconSize: [52, 22],
-          iconAnchor: [26, 26]
-        });
-        L.marker(latlngs[0], { icon: startIcon }).addTo(analysisOverlayGroup);
+        L.marker(latlngs[0], { icon: L.divIcon({ html: `<div class="route-callout-tag start">起登點</div>`, className: '', iconSize: [52, 22], iconAnchor: [26, 26] }) }).addTo(analysisOverlayGroup);
 
         analytics.autoMarkers.forEach(m => {
           const pt = latlngs[m.idx] || latlngs[Math.floor(latlngs.length / 2)];
-          const peakIcon = L.divIcon({
-            html: `<div class="route-callout-tag dark">${m.label}</div>`,
-            className: '',
-            iconSize: [110, 22],
-            iconAnchor: [55, 26]
-          });
-          L.marker(pt, { icon: peakIcon }).addTo(analysisOverlayGroup);
+          L.marker(pt, { icon: L.divIcon({ html: `<div class="route-callout-tag dark">${m.label}</div>`, className: '', iconSize: [110, 22], iconAnchor: [55, 26] }) }).addTo(analysisOverlayGroup);
         });
 
         analytics.customList.forEach(c => {
           const pt = latlngs[c.idx] || latlngs[Math.floor(latlngs.length / 2)];
-          const cIcon = L.divIcon({
-            html: `<div class="route-callout-tag">${c.name}</div>`,
-            className: '',
-            iconSize: [96, 22],
-            iconAnchor: [48, 26]
-          });
-          L.marker(pt, { icon: cIcon }).addTo(analysisOverlayGroup);
+          L.marker(pt, { icon: L.divIcon({ html: `<div class="route-callout-tag">${c.name}</div>`, className: '', iconSize: [96, 22], iconAnchor: [48, 26] }) }).addTo(analysisOverlayGroup);
         });
 
         analysisMapInstance.fitBounds(trackLine.getBounds(), { padding: [32, 32], maxZoom: 15 });
@@ -5040,30 +4482,23 @@
 
       ctx.fillStyle = '#F7F4EC';
       ctx.fillRect(0, 0, W, H);
-
       ctx.strokeStyle = '#E3DDD0';
       ctx.lineWidth = 4;
       ctx.strokeRect(24, 24, W - 48, H - 48);
 
       ctx.fillStyle = '#263B2F';
       ctx.fillRect(48, 48, W - 96, 150);
-
       ctx.fillStyle = '#FDE68A';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText(`山行野帳 • ${hike.date} • ${hike.category} • ${gradeInfo.grade}`, 74, 92);
-
+      ctx.fillText(`山窮水盡又一坡 • ${hike.date} • ${hike.category} • ${gradeInfo.grade}`, 74, 92);
       ctx.fillStyle = '#FAF8F3';
       ctx.font = 'bold 34px serif';
       ctx.fillText(hike.name.slice(0, 22), 74, 142);
-
       ctx.fillStyle = '#D1FAE5';
       ctx.font = 'bold 22px monospace';
       ctx.fillText(`總距離 ${analytics.dist} km   |   總爬升 +${analytics.elev} m   |   ${hike.duration || `${analytics.hours.toFixed(1)}h`}`, 74, 182);
 
-      const boxX = 48;
-      const boxY = 220;
-      const boxW = W - 96;
-      const boxH = 440;
+      const boxX = 48, boxY = 220, boxW = W - 96, boxH = 440;
       ctx.fillStyle = '#EAE4D7';
       ctx.fillRect(boxX, boxY, boxW, boxH);
       ctx.strokeStyle = '#D5CBB8';
@@ -5071,15 +4506,9 @@
       ctx.strokeRect(boxX, boxY, boxW, boxH);
 
       const pts = analytics.points;
-      const lats = pts.map(p => p.lat);
-      const lngs = pts.map(p => p.lng);
-      const minLat = Math.min(...lats);
-      const maxLat = Math.max(...lats);
-      const minLng = Math.min(...lngs);
-      const maxLng = Math.max(...lngs);
-      const spanLat = Math.max(0.002, maxLat - minLat);
-      const spanLng = Math.max(0.002, maxLng - minLng);
-
+      const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+      const spanLat = Math.max(0.002, maxLat - minLat), spanLng = Math.max(0.002, maxLng - minLng);
       const toXY = p => ({
         x: boxX + 90 + ((p.lng - minLng) / spanLng) * (boxW - 180),
         y: boxY + boxH - 80 - ((p.lat - minLat) / spanLat) * (boxH - 160)
@@ -5096,15 +4525,13 @@
         else ctx.lineTo(pt.x, pt.y);
       });
       ctx.stroke();
-
       ctx.strokeStyle = '#2F483A';
       ctx.lineWidth = 5;
       ctx.stroke();
 
       const drawCallout = (pt, text, dark = false) => {
         ctx.font = 'bold 18px sans-serif';
-        const tw = ctx.measureText(text).width + 24;
-        const th = 34;
+        const tw = ctx.measureText(text).width + 24, th = 34;
         const rx = Math.max(boxX + 16, Math.min(boxX + boxW - tw - 16, pt.x - tw / 2));
         const ry = Math.max(boxY + 16, pt.y - 46);
         ctx.fillStyle = dark ? '#2F483A' : '#FFFDF9';
@@ -5125,19 +4552,15 @@
       ctx.fillRect(48, cardY, W - 96, 145);
       ctx.strokeStyle = '#E3DDD0';
       ctx.strokeRect(48, cardY, W - 96, 145);
-
       ctx.fillStyle = '#6C726B';
       ctx.font = 'bold 20px sans-serif';
       ctx.fillText('速度係數與體能指數', 74, cardY + 38);
-
       ctx.fillStyle = '#192820';
       ctx.font = 'bold 46px monospace';
       ctx.fillText(`${analytics.speedCoef.toFixed(2)}`, 74, cardY + 95);
-
       ctx.fillStyle = '#2F483A';
       ctx.font = 'bold 24px sans-serif';
       ctx.fillText(analytics.speedLabel, 210, cardY + 92);
-
       ctx.fillStyle = '#3D423D';
       ctx.font = 'bold 20px monospace';
       ctx.fillText(`上坡 ${analytics.upCoef.toFixed(2)} • 下坡 ${analytics.downCoef.toFixed(2)} • EP ${analytics.ep} • EPH ${analytics.eph}`, 74, cardY + 130);
@@ -5145,9 +4568,7 @@
       const eleY = 846;
       ctx.fillStyle = '#FFFDF9';
       ctx.fillRect(48, eleY, W - 96, 136);
-      ctx.strokeStyle = '#E3DDD0';
       ctx.strokeRect(48, eleY, W - 96, 136);
-
       ctx.fillStyle = '#6C726B';
       ctx.font = 'bold 18px sans-serif';
       ctx.fillText(`海拔剖面（最低 ${analytics.minAlt}m  →  最高 ${analytics.maxAlt}m）`, 74, eleY + 32);
@@ -5166,7 +4587,7 @@
 
       ctx.fillStyle = '#6C726B';
       ctx.font = '18px sans-serif';
-      ctx.fillText('山行日誌 • 日系山岳手帳', 48, H - 36);
+      ctx.fillText('山窮水盡又一坡 // SUMMIT_2000.EXE', 48, H - 36);
 
       const link = document.createElement('a');
       link.download = `${hike.date}_${hike.name}_路線分析圖卡.png`;
@@ -5175,15 +4596,13 @@
       showToast('已儲存高解析路線分析圖卡 (.png)');
     }
 
-    // ==================== 6. 3D 衛星地形飛越回顧影片（平滑跟隨＋局部路段聚焦＋手動 drag/zoom 不打架） ====================
+    // ==================== 6. 3D 衛星地形飛越回顧影片 ====================
     function buildFallbackGpxPoints(hike) {
       const xby = findMatchingXiaoBaiYue(hike.name);
       const by = findMatchingBaiYue(hike.name, hike.peakAlt);
-      const center = xby
-        ? { lat: xby.lat, lng: xby.lng, alt: xby.alt }
-        : by
-          ? { lat: by.lat, lng: by.lng, alt: by.alt }
-          : { lat: 25.1705, lng: 121.5536, alt: Number(hike.peakAlt || 1000) };
+      const center = xby ? { lat: xby.lat, lng: xby.lng, alt: xby.alt }
+        : by ? { lat: by.lat, lng: by.lng, alt: by.alt }
+        : { lat: 25.1705, lng: 121.5536, alt: Number(hike.peakAlt || 1000) };
 
       const peakAlt = Number(hike.peakAlt || center.alt || 1000);
       const baseAlt = Math.max(80, peakAlt - Number(hike.elevation || 400));
@@ -5227,10 +4646,7 @@
 
     function recenterVideo3DCamera() {
       videoUserOverrideCamera = false;
-      if (activeVideoPeak) {
-        const pts = get3DPointsForHike(activeVideoPeak);
-        update3DPlaybackVisuals(pts, videoCurrentRatio, true);
-      }
+      if (activeVideoPeak) update3DPlaybackVisuals(get3DPointsForHike(activeVideoPeak), videoCurrentRatio, true);
       showToast('已重新鎖定鏡頭跟隨軌跡');
     }
 
@@ -5270,17 +4686,11 @@
 
       renderVideoElevationSvg(pts, 0);
       lucide.createIcons();
-
-      setTimeout(() => {
-        initOrUpdate3DTerrainMap(h, pts);
-      }, 60);
+      setTimeout(() => initOrUpdate3DTerrainMap(h, pts), 60);
     }
 
     function initOrUpdate3DTerrainMap(hike, pts) {
       if (typeof maplibregl === 'undefined') return;
-      const container = document.getElementById('hike-video-3d-map');
-      if (!container) return;
-
       const coords = pts.map(p => [p.lng, p.lat]);
       let peakIdx = 0;
       pts.forEach((p, i) => {
@@ -5293,68 +4703,31 @@
         video3DMarkers.forEach(mk => mk.remove());
         video3DMarkers = [];
 
-        const fullGeoJson = {
-          type: 'Feature',
-          geometry: { type: 'LineString', coordinates: coords }
-        };
-        const progressGeoJson = {
-          type: 'Feature',
-          geometry: { type: 'LineString', coordinates: [coords[0]] }
-        };
+        const fullGeoJson = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords } };
+        const progressGeoJson = { type: 'Feature', geometry: { type: 'LineString', coordinates: [coords[0]] } };
 
         if (video3DMap.getSource('hike-full-route')) {
           video3DMap.getSource('hike-full-route').setData(fullGeoJson);
           video3DMap.getSource('hike-prog-route').setData(progressGeoJson);
         } else {
           video3DMap.addSource('hike-full-route', { type: 'geojson', data: fullGeoJson });
-          video3DMap.addLayer({
-            id: 'hike-full-route-line',
-            type: 'line',
-            source: 'hike-full-route',
-            paint: {
-              'line-color': '#FDE68A',
-              'line-width': 3.5,
-              'line-opacity': 0.55
-            }
-          });
-
+          video3DMap.addLayer({ id: 'hike-full-route-line', type: 'line', source: 'hike-full-route', paint: { 'line-color': '#FDE68A', 'line-width': 3.5, 'line-opacity': 0.55 } });
           video3DMap.addSource('hike-prog-route', { type: 'geojson', data: progressGeoJson });
-          video3DMap.addLayer({
-            id: 'hike-prog-route-line',
-            type: 'line',
-            source: 'hike-prog-route',
-            paint: {
-              'line-color': '#22C55E',
-              'line-width': 5.5
-            }
-          });
+          video3DMap.addLayer({ id: 'hike-prog-route-line', type: 'line', source: 'hike-prog-route', paint: { 'line-color': '#22C55E', 'line-width': 5.5 } });
         }
 
         const labelEl = document.createElement('div');
         labelEl.className = 'peak-3d-label';
         labelEl.innerHTML = `${normalizeMountainName(hike.name) || hike.name}<span>${peakPt.ele || hike.peakAlt || ''} m</span>`;
-        const peakLabelMarker = new maplibregl.Marker({ element: labelEl, anchor: 'bottom', offset: [0, -14] })
-          .setLngLat([peakPt.lng, peakPt.lat])
-          .addTo(video3DMap);
-        video3DMarkers.push(peakLabelMarker);
+        video3DMarkers.push(new maplibregl.Marker({ element: labelEl, anchor: 'bottom', offset: [0, -14] }).setLngLat([peakPt.lng, peakPt.lat]).addTo(video3DMap));
 
         const pinEl = document.createElement('div');
         pinEl.className = 'relive-pin';
         pinEl.textContent = '🥾';
-        const hikerMarker = new maplibregl.Marker({ element: pinEl, anchor: 'bottom' })
-          .setLngLat(coords[0])
-          .addTo(video3DMap);
-        video3DMarkers.push(hikerMarker);
+        video3DMarkers.push(new maplibregl.Marker({ element: pinEl, anchor: 'bottom' }).setLngLat(coords[0]).addTo(video3DMap));
 
-        // 鏡頭聚焦起登局部路段（zoom ~14.8），清晰呈現該段地形起伏
         const initBearing = coords.length > 2 ? computeBearingDeg(pts[0], pts[Math.min(4, pts.length - 1)]) : 15;
-        video3DMap.jumpTo({
-          center: coords[0],
-          zoom: 14.8,
-          pitch: 62,
-          bearing: initBearing
-        });
-
+        video3DMap.jumpTo({ center: coords[0], zoom: 14.8, pitch: 62, bearing: initBearing });
         setTimeout(() => playHikeVideoPreview(false), 180);
       };
 
@@ -5370,34 +4743,16 @@
           style: {
             version: 8,
             sources: {
-              satellite: {
-                type: 'raster',
-                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-                tileSize: 256
-              },
-              terrainDem: {
-                type: 'raster-dem',
-                tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-                tileSize: 256,
-                encoding: 'terrarium',
-                maxzoom: 15
-              }
+              satellite: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256 },
+              terrainDem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, encoding: 'terrarium', maxzoom: 15 }
             },
-            layers: [
-              { id: 'satellite-layer', type: 'raster', source: 'satellite' }
-            ],
+            layers: [{ id: 'satellite-layer', type: 'raster', source: 'satellite' }],
             terrain: { source: 'terrainDem', exaggeration: 1.55 }
           }
         });
 
-        // 偵測使用者手動拖曳或縮放，避免鏡頭自動拉扯打架
-        const markUserControl = () => {
-          videoUserInteracting = true;
-          videoUserOverrideCamera = true;
-        };
-        const clearUserDragging = () => {
-          videoUserInteracting = false;
-        };
+        const markUserControl = () => { videoUserInteracting = true; videoUserOverrideCamera = true; };
+        const clearUserDragging = () => { videoUserInteracting = false; };
         video3DMap.on('dragstart', markUserControl);
         video3DMap.on('zoomstart', markUserControl);
         video3DMap.on('rotatestart', markUserControl);
@@ -5406,10 +4761,7 @@
         video3DMap.on('zoomend', clearUserDragging);
         video3DMap.on('rotateend', clearUserDragging);
         video3DMap.on('pitchend', clearUserDragging);
-
-        video3DMap.on('load', () => {
-          setupLayersAndCamera();
-        });
+        video3DMap.on('load', setupLayersAndCamera);
       } else {
         video3DMap.resize();
         if (video3DReady) setupLayersAndCamera();
@@ -5420,15 +4772,11 @@
       const svg = document.getElementById('video-hud-ele-svg');
       if (!svg || !pts.length) return;
       const eles = pts.map(p => p.ele || 0);
-      const minE = Math.min(...eles);
-      const maxE = Math.max(...eles);
-      const span = Math.max(15, maxE - minE);
-
+      const minE = Math.min(...eles), maxE = Math.max(...eles), span = Math.max(15, maxE - minE);
       document.getElementById('video-ele-max-label').textContent = `${maxE} m`;
       document.getElementById('video-ele-min-label').textContent = `${minE} m`;
 
-      const w = 280;
-      const h = 42;
+      const w = 280, h = 42;
       const coords = pts.map((p, i) => {
         const x = (i / Math.max(1, pts.length - 1)) * w;
         const y = h - 4 - (((p.ele || minE) - minE) / span) * (h - 10);
@@ -5446,9 +4794,7 @@
       `;
     }
 
-    function setHikeVideoSpeed(val) {
-      videoPlaybackSpeed = Number(val) || 1;
-    }
+    function setHikeVideoSpeed(val) { videoPlaybackSpeed = Number(val) || 1; }
 
     function toggleHikeVideoPlayPause() {
       if (videoIsPlaying) {
@@ -5467,14 +4813,12 @@
       if (videoAnimFrame) cancelAnimationFrame(videoAnimFrame);
       document.getElementById('video-play-toggle-btn').textContent = '▶';
       videoCurrentRatio = Math.max(0, Math.min(1, Number(sliderVal) / 1000));
-      const pts = get3DPointsForHike(activeVideoPeak);
-      update3DPlaybackVisuals(pts, videoCurrentRatio, true);
+      update3DPlaybackVisuals(get3DPointsForHike(activeVideoPeak), videoCurrentRatio, true);
     }
 
     function handleEleSvgClick(e) {
       if (!activeVideoPeak) return;
-      const svg = document.getElementById('video-hud-ele-svg');
-      const rect = svg.getBoundingClientRect();
+      const rect = document.getElementById('video-hud-ele-svg').getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       document.getElementById('video-scrubber').value = Math.round(ratio * 1000);
       scrubHikeVideo(ratio * 1000);
@@ -5506,18 +4850,12 @@
         const hikerMarker = video3DMarkers[video3DMarkers.length - 1];
         if (hikerMarker) hikerMarker.setLngLat([curPt.lng, curPt.lat]);
 
-        // 鏡頭平滑跟隨軌跡前方局部視角；若使用者手動操作則暫停自動移動，避免打架
         if (!videoUserInteracting && (!videoUserOverrideCamera || forceCamera)) {
           const lookAheadIdx = Math.min(pts.length - 1, curIdx + 3);
           const targetBearing = computeBearingDeg(curPt, pts[lookAheadIdx]);
           const curBearing = video3DMap.getBearing();
           const diffB = ((targetBearing - curBearing + 540) % 360) - 180;
-          const nextBearing = curBearing + diffB * 0.06;
-
-          video3DMap.jumpTo({
-            center: [curPt.lng, curPt.lat],
-            bearing: nextBearing
-          });
+          video3DMap.jumpTo({ center: [curPt.lng, curPt.lat], bearing: curBearing + diffB * 0.06 });
         }
       }
     }
@@ -5539,34 +4877,27 @@
         lastTs = now;
         videoCurrentRatio = Math.min(1, videoCurrentRatio + (dt * videoPlaybackSpeed) / baseDurationMs);
         update3DPlaybackVisuals(pts, videoCurrentRatio, false);
-
-        if (videoCurrentRatio < 1) {
-          videoAnimFrame = requestAnimationFrame(step);
-        } else {
+        if (videoCurrentRatio < 1) videoAnimFrame = requestAnimationFrame(step);
+        else {
           videoIsPlaying = false;
           document.getElementById('video-play-toggle-btn').textContent = '▶';
         }
       }
       videoAnimFrame = requestAnimationFrame(step);
-
-      if (recordWebm) {
-        exportHikeSummaryCanvasVideo(activeVideoPeak, pts);
-      }
+      if (recordWebm) exportHikeSummaryCanvasVideo(activeVideoPeak, pts);
     }
 
     function exportHikeSummaryCanvasVideo(hike, pts) {
       const canvas = document.getElementById('video-export-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
+      const W = canvas.width, H = canvas.height;
       let recorder = null;
       const chunks = [];
 
       if (typeof MediaRecorder !== 'undefined' && canvas.captureStream) {
         try {
-          const stream = canvas.captureStream(30);
-          recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+          recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' });
           recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
           recorder.onstop = () => {
             const blob = new Blob(chunks, { type: 'video/webm' });
@@ -5580,26 +4911,18 @@
           };
           recorder.start();
           showToast('正在錄製山行回顧影片...');
-        } catch (_) {
-          recorder = null;
-        }
+        } catch (_) { recorder = null; }
       }
 
-      const lats = pts.map(p => p.lat);
-      const lngs = pts.map(p => p.lng);
-      const minLat = Math.min(...lats);
-      const maxLat = Math.max(...lats);
-      const minLng = Math.min(...lngs);
-      const maxLng = Math.max(...lngs);
-      const spanLat = Math.max(0.002, maxLat - minLat);
-      const spanLng = Math.max(0.002, maxLng - minLng);
+      const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+      const spanLat = Math.max(0.002, maxLat - minLat), spanLng = Math.max(0.002, maxLng - minLng);
       const toXY = p => ({
         x: 64 + ((p.lng - minLng) / spanLng) * (W - 128),
         y: H - 72 - ((p.lat - minLat) / spanLat) * (H - 144)
       });
 
-      const start = performance.now();
-      const dur = 3600;
+      const start = performance.now(), dur = 3600;
       function drawFrame(now) {
         const ratio = Math.min(1, (now - start) / dur);
         ctx.fillStyle = '#192820';
@@ -5607,22 +4930,14 @@
         ctx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
         ctx.lineWidth = 4;
         ctx.beginPath();
-        pts.forEach((p, i) => {
-          const pt = toXY(p);
-          if (i === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        });
+        pts.forEach((p, i) => { const pt = toXY(p); if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
         ctx.stroke();
 
         const curIdx = Math.max(1, Math.floor(ratio * (pts.length - 1)));
         ctx.strokeStyle = '#22C55E';
         ctx.lineWidth = 5;
         ctx.beginPath();
-        for (let i = 0; i <= curIdx; i++) {
-          const pt = toXY(pts[i]);
-          if (i === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        }
+        for (let i = 0; i <= curIdx; i++) { const pt = toXY(pts[i]); if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); }
         ctx.stroke();
 
         ctx.fillStyle = '#FAF8F3';
@@ -5658,10 +4973,7 @@
     }
 
     function isGearItemChecked(item) {
-      if (state.gearPreviewMode) {
-        return Boolean(state.previewGearChecks[item.id]);
-      }
-      return Boolean(item.checked);
+      return state.gearPreviewMode ? Boolean(state.previewGearChecks[item.id]) : Boolean(item.checked);
     }
 
     function toggleGearItem(id) {
@@ -5679,12 +4991,8 @@
     }
 
     function resetGearChecks() {
-      if (state.gearPreviewMode) {
-        state.gear.forEach(g => { state.previewGearChecks[g.id] = false; });
-      } else {
-        state.gear.forEach(g => { g.checked = false; });
-        persistState();
-      }
+      if (state.gearPreviewMode) state.gear.forEach(g => { state.previewGearChecks[g.id] = false; });
+      else { state.gear.forEach(g => { g.checked = false; }); persistState(); }
       renderAll();
       showToast('已重設勾選狀態');
     }
@@ -5733,9 +5041,7 @@
       }
 
       const cats = ['核心安全與照明', '飲水與行動糧', '穿著與雨具', '證件與電子設備'];
-      const container = document.getElementById('gear-categories-container');
-
-      container.innerHTML = cats.map(cat => {
+      document.getElementById('gear-categories-container').innerHTML = cats.map(cat => {
         const items = state.gear.filter(g => g.category === cat);
         if (!items.length) return '';
         return `
@@ -5812,7 +5118,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `山行日誌備份_${getTodayISO()}.json`;
+      a.download = `山窮水盡又一坡備份_${getTodayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('已匯出 JSON 備份檔');
@@ -5914,6 +5220,136 @@
     }
 
     window.onload = init;
+  </script>
+
+  <!-- 雲端資料庫即時同步模組 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUserId = null;
+    let isCloudReady = false;
+    let isApplyingRemote = false;
+    let syncTimer = null;
+
+    function setCloudStatus(text, colorClass = 'bg-amber-300', pulse = false) {
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+      if (txt) txt.textContent = text;
+      if (dot) dot.className = `w-2 h-2 rounded-full shrink-0 ${colorClass} ${pulse ? 'animate-pulse' : ''}`;
+    }
+
+    function buildSyncPayload() {
+      return {
+        plans: state.plans || [],
+        selectedPlanId: state.selectedPlanId || '',
+        hikes: state.hikes || [],
+        gear: state.gear || [],
+        power: state.power || { 1: true, 2: true },
+        emergency: state.emergency || { name: '', phone: '', insurance: '' },
+        note: typeof state.note === 'string' ? state.note : '',
+        completedXbyIds: state.completedXbyIds || [],
+        completedBaiyueIds: state.completedBaiyueIds || [],
+        updatedAt: Date.now()
+      };
+    }
+
+    async function pushToCloudNow() {
+      if (!isCloudReady || !db || !currentUserId || isApplyingRemote) return;
+      try {
+        setCloudStatus('雲端同步中...', 'bg-amber-300', true);
+        const ref = doc(db, 'artifacts', appId, 'users', currentUserId, 'hiking_journal', 'state');
+        await setDoc(ref, buildSyncPayload());
+        setCloudStatus('已同步雲端', 'bg-[#A3E635]', false);
+      } catch (err) {
+        console.error('雲端寫入失敗:', err);
+        setCloudStatus('雲端同步異常', 'bg-rose-400', false);
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!isCloudReady || isApplyingRemote) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(pushToCloudNow, 350);
+    }
+
+    const originalPersistState = window.persistState;
+    window.persistState = function () {
+      if (typeof originalPersistState === 'function') originalPersistState();
+      scheduleCloudSync();
+    };
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setCloudStatus('未偵測到雲端設定（本機模式）', 'bg-slate-300', false);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        let userCredential;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          userCredential = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          userCredential = await signInAnonymously(auth);
+        }
+
+        const user = userCredential?.user || auth.currentUser;
+        if (!user) return;
+
+        currentUserId = user.uid;
+        isCloudReady = true;
+
+        const idBadge = document.getElementById('cloud-user-id-badge');
+        if (idBadge) idBadge.textContent = `ID: ${currentUserId}`;
+
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'hiking_journal', 'state');
+
+        onSnapshot(
+          docRef,
+          (snap) => {
+            if (!snap.exists()) {
+              pushToCloudNow();
+              return;
+            }
+            const data = snap.data();
+            isApplyingRemote = true;
+            try {
+              if (Array.isArray(data.plans)) state.plans = data.plans;
+              if (typeof data.selectedPlanId === 'string' && data.selectedPlanId) state.selectedPlanId = data.selectedPlanId;
+              if (Array.isArray(data.hikes)) state.hikes = data.hikes;
+              if (Array.isArray(data.gear)) state.gear = data.gear;
+              if (data.power) state.power = data.power;
+              if (data.emergency) state.emergency = data.emergency;
+              if (typeof data.note === 'string') state.note = data.note;
+              if (Array.isArray(data.completedXbyIds)) state.completedXbyIds = data.completedXbyIds;
+              if (Array.isArray(data.completedBaiyueIds)) state.completedBaiyueIds = data.completedBaiyueIds;
+
+              if (typeof window.renderAll === 'function') window.renderAll();
+              setCloudStatus('已同步雲端', 'bg-[#A3E635]', false);
+            } finally {
+              isApplyingRemote = false;
+            }
+          },
+          (err) => {
+            console.error('雲端監聽失敗:', err);
+            setCloudStatus('雲端連線中斷', 'bg-rose-400', false);
+          }
+        );
+      } catch (err) {
+        console.error('雲端初始化失敗:', err);
+        setCloudStatus('雲端初始化失敗', 'bg-rose-400', false);
+      }
+    }
+
+    initCloudSync();
   </script>
 </body>
 </html>
